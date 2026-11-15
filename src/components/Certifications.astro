@@ -1,0 +1,75 @@
+---
+import { ArrowUpRight, BadgeCheck, Star } from '@lucide/astro';
+import { profile } from '@/data/profile';
+import { formatMonth } from '@/lib/dates';
+import Section from './Section.astro';
+
+const all = profile.certifications.flatMap((g) => g.items);
+const golden = all.filter((c) => c.golden).length;
+const { award } = profile;
+---
+
+<Section
+  id="certifications"
+  kicker="certifications"
+  title="Certifications"
+  lead={`${all.length} active certifications: all ${golden} required for Golden Kubestronaut, plus HashiCorp Terraform Associate.`}
+>
+  <article data-reveal class="relative overflow-hidden rounded-2xl border border-gold/40 bg-gold-soft p-6 sm:p-8">
+    <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <div class="flex items-start gap-5">
+        <div class="grid size-14 shrink-0 place-items-center rounded-xl border border-gold/40 bg-bg text-gold">
+          <Star class="size-7" fill="currentColor" aria-hidden="true" />
+        </div>
+        <div>
+          <h3 class="text-2xl font-semibold tracking-tight text-gold">{award.name}</h3>
+          <p class="mt-1 text-sm text-dim">{award.issuer} · {formatMonth(award.issued)} · <span class="text-ink">{award.claim}</span></p>
+          <p class="mt-3 max-w-2xl leading-relaxed text-pretty text-dim">{award.text}</p>
+        </div>
+      </div>
+      <div class="shrink-0 md:text-right">
+        <p class="font-mono text-4xl font-semibold text-gold">{golden}/{golden}</p>
+        <p class="text-sm text-dim">certifications in the programme</p>
+        <a href={profile.links.kubestronaut} class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline" data-print-hide>
+          What is Golden Kubestronaut?<ArrowUpRight class="size-4" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <div class="mt-12 space-y-10">
+    {
+      profile.certifications.map((group) => (
+        <div data-reveal>
+          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <h3 class="text-lg font-semibold">{group.title}</h3>
+            {group.note && <p class="text-sm text-faint">{group.note}</p>}
+          </div>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {group.items.map((c) => (
+              <li class="flex flex-col rounded-xl border border-line bg-surface p-4">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="font-mono text-sm font-semibold text-accent">{c.code}</span>
+                  {c.issued && <span class="font-mono text-xs text-faint">{formatMonth(c.issued)}</span>}
+                </div>
+                <p class="mt-2 text-sm leading-snug font-semibold text-pretty text-ink">{c.name}</p>
+                <p class="mt-1 text-xs text-faint">{c.issuer}</p>
+                {c.note && <p class="mt-2 text-xs text-gold">{c.note}</p>}
+                {c.verifyUrl && (
+                  <a
+                    href={c.verifyUrl}
+                    class="mt-auto inline-flex items-center gap-1 pt-3 text-xs text-accent hover:underline"
+                    aria-label={`Verify ${c.code} on Credly`}
+                  >
+                    <BadgeCheck class="size-3.5" aria-hidden="true" />
+                    Verify on Credly
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</Section>

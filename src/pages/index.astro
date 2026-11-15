@@ -1,0 +1,30 @@
+---
+import About from '@/components/About.astro';
+import Certifications from '@/components/Certifications.astro';
+import Contact from '@/components/Contact.astro';
+import Experience from '@/components/Experience.astro';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import Hero from '@/components/Hero.astro';
+import Projects from '@/components/Projects.astro';
+import Recommendations from '@/components/Recommendations.astro';
+import Skills from '@/components/Skills.astro';
+import Stats from '@/components/Stats.astro';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base>
+  <Header />
+  <main id="main">
+    <Hero />
+    <Stats />
+    <Experience />
+    <Certifications />
+    <Skills />
+    <Projects />
+    <Recommendations />
+    <About />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

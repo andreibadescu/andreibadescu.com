@@ -1,0 +1,32 @@
+---
+import { Clock, Mail, MapPin } from '@lucide/astro';
+import { profile } from '@/data/profile';
+import GitHub from './icons/GitHub.astro';
+import LinkedIn from './icons/LinkedIn.astro';
+---
+
+<section id="contact" aria-labelledby="contact-title" class="relative overflow-hidden border-t border-line py-24 sm:py-28">
+  <div class="bg-glow pointer-events-none absolute inset-0 opacity-80" aria-hidden="true"></div>
+  <div class="relative mx-auto max-w-6xl px-5 sm:px-8">
+    <p class="font-mono text-sm text-accent" aria-hidden="true">~/contact</p>
+    <h2 id="contact-title" class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Let’s talk.</h2>
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed text-pretty text-dim">{profile.availability}</p>
+
+    <a
+      href={`mailto:${profile.email}`}
+      class="mt-10 inline-flex items-center gap-3 text-2xl font-semibold tracking-tight break-all text-ink decoration-accent decoration-2 hover:text-accent hover:underline sm:text-3xl"
+    >
+      <Mail class="size-7 shrink-0 text-accent" aria-hidden="true" />{profile.email}
+    </a>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={profile.links.linkedin} class="btn btn-ghost" rel="me"><LinkedIn class="size-4" />linkedin.com/in/andreibadescu</a>
+      <a href={profile.links.github} class="btn btn-ghost" rel="me"><GitHub class="size-4" />github.com/andreibadescu</a>
+    </div>
+
+    <ul class="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-dim">
+      <li class="flex items-center gap-2"><MapPin class="size-4 text-faint" aria-hidden="true" />{profile.location.city}, {profile.location.country}</li>
+      <li class="flex items-center gap-2"><Clock class="size-4 text-faint" aria-hidden="true" />{profile.location.timezone}</li>
+    </ul>
+  </div>
+</section>

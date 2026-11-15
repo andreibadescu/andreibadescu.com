@@ -1,0 +1,22 @@
+---
+import { profile } from '@/data/profile';
+import Section from './Section.astro';
+import Tag from './Tag.astro';
+---
+
+<Section id="skills" kicker="skills" title="Skills" lead="What I use to build, ship, secure and run platforms, grouped the way the work is.">
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      profile.skills.map((group) => (
+        <li data-reveal class="rounded-xl border border-line bg-surface p-5">
+          <h3 class="text-sm font-semibold text-ink">{group.area}</h3>
+          <ul class="mt-4 flex flex-wrap gap-2" aria-label={group.area}>
+            {group.items.map((item) => (
+              <Tag>{item}</Tag>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

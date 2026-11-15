@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import { Mail, Star } from '@lucide/astro';
+import photo from '@/assets/andrei.jpg';
+import { profile } from '@/data/profile';
+import GitHub from './icons/GitHub.astro';
+import LinkedIn from './icons/LinkedIn.astro';
+import Terminal from './Terminal.astro';
+
+
+---
+
+<section id="top" class="relative overflow-hidden">
+  <div class="bg-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-5 pt-14 pb-20 sm:px-8 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pb-28">
+    <div>
+      <a
+        href="#certifications"
+        class="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold-soft px-3 py-1.5 text-sm text-gold hover:border-gold/70"
+      >
+        <Star class="size-4" fill="currentColor" aria-hidden="true" />
+        {profile.award.name} · {profile.award.claim}
+      </a>
+
+      <div class="mt-8 flex items-center gap-4">
+        <Image
+          src={photo}
+          alt={profile.photo.alt}
+          width={64}
+          height={64}
+          widths={[64, 128]}
+          sizes="64px"
+          loading="eager"
+          class="size-16 rounded-full border border-line-strong object-cover"
+        />
+        <div>
+          <p class="font-semibold text-ink">{profile.role}</p>
+          <p class="text-sm text-dim">{profile.employer} · {profile.location.city}, {profile.location.country}</p>
+        </div>
+      </div>
+
+      <h1 class="mt-6 text-5xl font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl">{profile.name}</h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-dim sm:text-xl">
+        {profile.years} years building and running production platforms. I manage and modernise the Kubernetes, cloud and CI/CD
+        infrastructure behind <strong class="font-semibold text-ink">{profile.devices} healthcare and personal-safety IoT devices</strong> across the
+        UK and Spain, and I am <strong class="font-semibold text-ink">Romania’s first Golden Kubestronaut</strong>.
+      </p>
+
+      <div class="mt-9 flex flex-wrap gap-3" data-print-hide>
+        <a href={`mailto:${profile.email}`} class="btn btn-primary"><Mail class="size-4" aria-hidden="true" />Email me</a>
+        <a href={profile.links.linkedin} class="btn btn-ghost" rel="me"><LinkedIn class="size-4" />LinkedIn</a>
+        <a href={profile.links.github} class="btn btn-ghost" rel="me"><GitHub class="size-4" />GitHub</a>
+      </div>
+    </div>
+
+    <div data-print-hide>
+      <Terminal />
+    </div>
+  </div>
+</section>

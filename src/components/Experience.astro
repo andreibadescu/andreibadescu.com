@@ -1,0 +1,74 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { profile } from '@/data/profile';
+import { formatDuration, formatMonth, monthsBetween, type YearMonth } from '@/lib/dates';
+import Section from './Section.astro';
+import Tag from './Tag.astro';
+
+const range = (start: YearMonth, end?: YearMonth) => `${formatMonth(start)} – ${end ? formatMonth(end) : 'Present'}`;
+---
+
+<Section
+  id="experience"
+  kicker="experience"
+  title="Experience"
+  lead={`${profile.years} years in DevOps, from intern to senior engineer, across cybersecurity, IT services and healthcare IoT.`}
+>
+  <ol class="relative space-y-6 lg:space-y-8">
+    {
+      profile.experience.map((role) => {
+        const start = role.positions.at(-1)!.start;
+        const end = role.positions[0]!.end;
+        return (
+          <li data-reveal class="grid grid-cols-1 gap-4 rounded-xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-[13rem_1fr] lg:gap-10">
+            <div class="text-sm">
+              <p class="font-mono text-ink">{range(start, end)}</p>
+              {end && <p class="mt-1 text-faint">{formatDuration(monthsBetween(start, end))}</p>}
+              <p class="mt-1 text-faint">{role.location}</p>
+            </div>
+            <article>
+              <h3 class="text-xl font-semibold tracking-tight">
+                <a href={role.url} class="group inline-flex items-center gap-1 hover:text-accent">
+                  {role.company}
+                  <ArrowUpRight class="size-4 text-faint group-hover:text-accent" aria-hidden="true" />
+                </a>
+              </h3>
+              <ul class="mt-2 space-y-1">
+                {role.positions.map((pos) => (
+                  <li class="flex flex-wrap items-baseline gap-x-3">
+                    <span class="font-semibold text-accent">{pos.title}</span>
+                    {role.positions.length > 1 && <span class="font-mono text-xs text-faint">{range(pos.start, pos.end)}</span>}
+                  </li>
+                ))}
+              </ul>
+              <p class="mt-4 max-w-3xl leading-relaxed text-pretty text-dim">{role.summary}</p>
+              {role.projects && (
+                <p class="mt-3 text-sm text-dim">
+                  <span class="text-faint">Projects: </span>
+                  {role.projects.join(' · ')}
+                </p>
+              )}
+              {role.highlights && (
+                <ul class="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2">
+                  {role.highlights.map((h) => (
+                    <li class="border-l-2 border-line-strong pl-4">
+                      <p class="font-semibold text-ink">{h.title}</p>
+                      <p class="mt-1 text-sm leading-relaxed text-pretty text-dim">{h.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {role.stack && (
+                <ul class="mt-6 flex flex-wrap gap-2" aria-label={`Stack at ${role.company}`}>
+                  {role.stack.map((t) => (
+                    <Tag>{t}</Tag>
+                  ))}
+                </ul>
+              )}
+            </article>
+          </li>
+        );
+      })
+    }
+  </ol>
+</Section>

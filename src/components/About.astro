@@ -1,0 +1,57 @@
+---
+import { GraduationCap, Languages } from '@lucide/astro';
+import { profile } from '@/data/profile';
+import Section from './Section.astro';
+---
+
+<Section id="about" kicker="about" title="From Facebook games at 13 to Golden Kubestronaut at 24">
+  <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr]">
+    <ol class="relative border-l border-line-strong" aria-label="Journey">
+      {
+        profile.journey.map((step) => (
+          <li data-reveal class="relative pb-7 pl-8 last:pb-0">
+            <span class="absolute top-1.5 -left-[5px] size-2.5 rounded-full border-2 border-bg bg-accent" aria-hidden="true" />
+            <p class="font-mono text-xs text-accent">Age {step.age}</p>
+            <p class="mt-1 leading-relaxed text-pretty text-dim">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="space-y-8">
+      <div data-reveal>
+        <h3 class="flex items-center gap-2 text-lg font-semibold">
+          <GraduationCap class="size-5 text-accent" aria-hidden="true" />Education
+        </h3>
+        <ul class="mt-4 space-y-3">
+          {
+            profile.education.map((e) => (
+              <li class="rounded-xl border border-line bg-surface p-5">
+                <p class="font-semibold text-ink">{e.school}</p>
+                <p class="mt-1 text-sm text-dim">{e.degree}</p>
+                <p class="mt-2 font-mono text-xs text-faint">
+                  {e.years} · {e.detail}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div data-reveal>
+        <h3 class="flex items-center gap-2 text-lg font-semibold">
+          <Languages class="size-5 text-accent" aria-hidden="true" />Languages
+        </h3>
+        <ul class="mt-4 divide-y divide-line rounded-xl border border-line bg-surface">
+          {
+            profile.languages.map((l) => (
+              <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
+                <span class="font-semibold text-ink">{l.name}</span>
+                <span class="text-dim">{l.level}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</Section>

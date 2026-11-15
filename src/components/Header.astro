@@ -1,0 +1,42 @@
+---
+const links = [
+  ['Experience', '#experience'],
+  ['Certifications', '#certifications'],
+  ['Skills', '#skills'],
+  ['Projects', '#projects'],
+  ['About', '#about'],
+] as const;
+---
+
+<header data-print-hide class="sticky top-0 z-50 border-b border-line/80 bg-bg/85 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+    <a href="#top" class="font-mono text-sm text-ink hover:text-accent"><span class="text-accent">~/</span>andrei-badescu</a>
+    <nav aria-label="Sections" class="hidden md:block">
+      <ul class="flex items-center gap-1 text-sm text-dim">
+        {
+          links.map(([label, href]) => (
+            <li>
+              <a href={href} class="rounded-md px-3 py-2 hover:bg-raised hover:text-ink">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a href="#contact" class="btn btn-primary py-2 text-sm">Contact</a>
+  </div>
+  <nav aria-label="Sections (mobile)" class="overflow-x-auto border-t border-line/80 md:hidden">
+    <ul class="flex h-11 items-center gap-5 px-5 text-sm whitespace-nowrap text-dim">
+      {
+        links.map(([label, href]) => (
+          <li>
+            <a href={href} class="py-2 hover:text-ink">
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>

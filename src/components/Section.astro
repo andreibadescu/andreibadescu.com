@@ -1,0 +1,22 @@
+---
+interface Props {
+  id: string;
+  /** Short path-style label above the title, e.g. "experience". */
+  kicker: string;
+  title: string;
+  lead?: string;
+}
+
+const { id, kicker, title, lead } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class="border-t border-line py-20 sm:py-24">
+  <div class="mx-auto max-w-6xl px-5 sm:px-8">
+    <p class="font-mono text-sm text-accent" aria-hidden="true">~/{kicker}</p>
+    <h2 id={`${id}-title`} class="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+    {lead && <p class="mt-4 max-w-2xl text-lg leading-relaxed text-pretty text-dim">{lead}</p>}
+    <div class="mt-12">
+      <slot />
+    </div>
+  </div>
+</section>

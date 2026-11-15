@@ -42,11 +42,12 @@ tests/unit, tests/e2e     Vitest and Playwright
 
 ## Deployment
 
-Cloudflare Pages project `andreibadescu-portfolio`, connected to this repository through Cloudflare's GitHub app:
+Cloudflare Pages project `andreibadescu-portfolio` (build `pnpm build`, output `dist`, linked to this repository):
 
-- Every push to `main` builds with `pnpm build` and publishes `dist/` to production; andreibadescu.com serves it within a minute.
-- Other branches and pull requests get preview URLs on `*.andreibadescu-portfolio.pages.dev`.
-- GitHub Actions (`.github/workflows/ci.yml`) runs check, unit tests, build and browser tests on every push and pull request, with actions pinned to commit SHAs. Dependabot updates them monthly, after a 7-day cooldown.
+- GitHub Actions (`.github/workflows/ci.yml`) runs check, unit tests, build and browser tests on every push and pull request, with actions pinned to commit SHAs.
+- On `main`, once they all pass, the `deploy` job calls the Pages deploy hook (repository secret `CLOUDFLARE_DEPLOY_HOOK`). Cloudflare then builds the commit and publishes it; andreibadescu.com serves it a minute later. A commit that fails CI never reaches production.
+- Cloudflare's GitHub app does not have access to this repository, so there are no automatic preview URLs. To get them for branches and pull requests, add the repository to the app (GitHub → Settings → Applications → Cloudflare Workers and Pages → Configure). The app would then also build `main` on push, alongside the hook.
+- Dependabot opens grouped dependency updates monthly, after a 7-day cooldown. TypeScript stays on 6 until `astro check` supports 7.
 
 How andreibadescu.com reaches the Pages project:
 

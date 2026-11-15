@@ -211,7 +211,7 @@ export const profile = {
     {
       name: 'andreibadescu.com',
       kind: 'This site',
-      text: 'Static Astro build that ships no JavaScript, behind a strict hash-based Content Security Policy. Every push is type-checked and unit- and browser-tested in GitHub Actions with SHA-pinned actions; Cloudflare Pages builds it and serves it from the edge.',
+      text: 'Static Astro build that ships no JavaScript, behind a strict hash-based Content Security Policy. Every push is type-checked and unit- and browser-tested in GitHub Actions with SHA-pinned actions, and only a passing commit is deployed to Cloudflare Pages.',
       tags: ['Astro', 'GitHub Actions', 'Playwright', 'Cloudflare Pages'],
       url: 'https://github.com/andreibadescu/andreibadescu.com',
       linkLabel: 'View the source',

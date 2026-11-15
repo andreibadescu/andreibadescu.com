@@ -35,6 +35,7 @@ src/components/           one component per section, composed in src/pages/index
 src/layouts/Base.astro    <head>: meta, Open Graph, JSON-LD (src/lib/schema.ts)
 src/lib/brand.ts          build-time OG image and icons (src/pages/*.png.ts, *.ico.ts, *.svg.ts)
 src/styles/global.css     theme tokens, scroll reveal, print stylesheet
+edge/                     the Worker route that serves andreibadescu.com from Pages (see Deployment)
 public/_headers           security and cache headers; CSP placeholders filled by scripts/csp.mjs
 tests/unit, tests/e2e     Vitest and Playwright
 ```
@@ -43,11 +44,19 @@ tests/unit, tests/e2e     Vitest and Playwright
 
 Cloudflare Pages project `andreibadescu-portfolio`, connected to this repository through Cloudflare's GitHub app:
 
-- Every push to `main` builds with `pnpm build` and publishes `dist/` to production on andreibadescu.com and www.andreibadescu.com.
+- Every push to `main` builds with `pnpm build` and publishes `dist/` to production; andreibadescu.com serves it within a minute.
 - Other branches and pull requests get preview URLs on `*.andreibadescu-portfolio.pages.dev`.
 - GitHub Actions (`.github/workflows/ci.yml`) runs check, unit tests, build and browser tests on every push and pull request, with actions pinned to commit SHAs. Dependabot updates them monthly, after a 7-day cooldown.
 
+How andreibadescu.com reaches the Pages project:
+
+- **Apex:** a Worker route, `andreibadescu.com/*` → Worker `andreibadescu-apex` (`edge/`), passes every request to the Pages production deployment, headers and status codes unchanged. It is there because attaching the apex to the Pages project directly needs the zone's CNAME for `andreibadescu.com` pointed at `andreibadescu-portfolio.pages.dev`, which takes DNS edit rights. The Worker never needs redeploying; content changes go through Pages. Redeploy after editing it: `pnpm exec wrangler deploy --config edge/wrangler.jsonc`.
+- **www:** a zone Redirect Rule sends `www.andreibadescu.com` to the apex (301).
+- **To remove the Worker:** in the dashboard, open DNS → Records, point the `andreibadescu.com` CNAME at `andreibadescu-portfolio.pages.dev` (or remove and re-add the domain under Pages → `andreibadescu-portfolio` → Custom domains, which does it for you). Once the custom domain shows Active, run `pnpm exec wrangler delete --config edge/wrangler.jsonc`.
+
 The andreibadescu.com zone is on Cloudflare DNS (mail stays on Zoho). Keep Email Address Obfuscation off; `Base.astro` also wraps the page in `<!--email_off-->`. Cloudflare Web Analytics is enabled on the zone and allowed by the CSP.
+
+The old Pages project `andreibadescu` (the B2B site, now `b2b-andreibadescu.com`) has no custom domains left and only answers on `andreibadescu.pages.dev`.
 
 ## Security
 

@@ -16,6 +16,7 @@ Andrei Badescu's DevOps portfolio, used to market him for senior DevOps, platfor
 - `pnpm perf`: Lighthouse. Run after changes to the first screen, fonts or images; all four scores should stay at 100.
 - Restart any running `wrangler pages dev` after a rebuild: it caches `_headers`, so new style hashes look like CSP violations.
 - Pushing to `main` deploys to production on andreibadescu.com. Never push unless asked.
+- andreibadescu.com reaches Pages through the Worker in `edge/` (README → Deployment). Content changes never need it redeployed; do not change its route or DNS without asking.
 
 ## Rules
 

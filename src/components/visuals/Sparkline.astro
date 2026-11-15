@@ -1,0 +1,51 @@
+---
+/** Observability: a latency line drawing itself under a dashed objective. */
+const line = 'M0 86 C 20 84, 30 80, 45 82 S 70 90, 85 76 S 105 30, 120 34 S 140 78, 160 72 S 190 60, 205 64 S 235 70, 250 58 S 280 52, 300 54';
+---
+
+<div class="flex h-full flex-col justify-center gap-3 px-6 sm:px-8" aria-hidden="true">
+  <div class="flex items-center justify-between font-mono text-[11px] text-faint">
+    <span>p95 latency</span>
+    <span class="flex items-center gap-1.5"><span class="dot size-1.5 rounded-full bg-ok"></span>live</span>
+  </div>
+  <svg viewBox="0 0 300 110" preserveAspectRatio="none" class="h-24 w-full overflow-visible">
+    <defs>
+      <linearGradient id="spark-fill" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#f3c969" stop-opacity="0.28"></stop>
+        <stop offset="1" stop-color="#f3c969" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+    <line x1="0" x2="300" y1="44" y2="44" stroke="rgb(255 255 255 / 0.18)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"></line>
+    <path class="area" d={`${line} L300 110 L0 110 Z`} fill="url(#spark-fill)"></path>
+    <path class="stroke" d={line} pathLength="1" fill="none" stroke="#f3c969" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+  </svg>
+  <div class="flex justify-between font-mono text-[11px] text-faint"><span>objective</span><span>last hour</span></div>
+</div>
+
+<style>
+  .stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: spark-draw 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .area {
+    animation: spark-area 7s ease infinite;
+  }
+  .dot {
+    animation: spark-dot 1.6s ease-in-out infinite;
+  }
+  @keyframes spark-draw {
+    0% { stroke-dashoffset: 1; opacity: 1; }
+    45%, 85% { stroke-dashoffset: 0; opacity: 1; }
+    95%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes spark-area {
+    0%, 30% { opacity: 0; }
+    50%, 85% { opacity: 1; }
+    95%, 100% { opacity: 0; }
+  }
+  @keyframes spark-dot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgb(82 214 138 / 0.6); }
+    50% { opacity: 0.6; box-shadow: 0 0 0 5px rgb(82 214 138 / 0); }
+  }
+</style>

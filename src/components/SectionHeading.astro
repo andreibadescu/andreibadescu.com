@@ -1,0 +1,23 @@
+---
+interface Props {
+  id: string;
+  eyebrow: string;
+  align?: 'left' | 'center';
+}
+
+const { id, eyebrow, align = 'left' } = Astro.props;
+---
+
+<div class:list={['max-w-3xl', align === 'center' && 'mx-auto text-center']}>
+  <p data-reveal class="eyebrow">{eyebrow}</p>
+  <h2 id={`${id}-title`} data-reveal class="d-1 mt-5 text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.03] font-semibold tracking-[-0.038em] text-balance">
+    <slot name="title" />
+  </h2>
+  {
+    Astro.slots.has('lead') && (
+      <p data-reveal class:list={['d-2 mt-5 text-lg leading-relaxed text-pretty text-dim', align === 'center' && 'mx-auto max-w-2xl']}>
+        <slot name="lead" />
+      </p>
+    )
+  }
+</div>

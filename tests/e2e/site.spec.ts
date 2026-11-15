@@ -1,18 +1,20 @@
 import { expect, test } from '@playwright/test';
 
-test('the home page loads cleanly, with no JavaScript and no console errors', async ({ page }) => {
+test('the home page loads cleanly, with one small same-origin script and no console errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
 
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
-  await expect(page.locator('h1')).toHaveText('Andrei Badescu');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toContainText('Reliable platforms');
+  await expect(page.locator('h1')).toContainText('can’t go down.');
   // Every image declares its size, so nothing shifts while it loads.
   expect(await page.locator('img:not([width]), img:not([height])').count()).toBe(0);
-  // No scripts: the only <script> is the JSON-LD data block.
-  expect(await page.locator('script:not([type="application/ld+json"])').count()).toBe(0);
-  // Scroll through so every lazy image loads, then check nothing complained (CSP violations included).
+  // Scripts: only same-origin files (plus the CSP-hashed head snippet and the JSON-LD data block).
+  for (const src of await page.locator('script[src]').evaluateAll((els) => els.map((e) => e.getAttribute('src')))) expect(src).toMatch(/^\/_astro\//);
+  // Scroll through so every lazy image loads and every reveal plays, then check nothing complained (CSP included).
   await page.evaluate(async () => {
     for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
       window.scrollTo(0, y);
@@ -20,6 +22,13 @@ test('the home page loads cleanly, with no JavaScript and no console errors', as
     }
   });
   await page.waitForLoadState('networkidle');
+  const js = await page.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .filter((e) => (e as PerformanceResourceTiming).initiatorType === 'script')
+      .reduce((sum, e) => sum + (e as PerformanceResourceTiming).transferSize, 0),
+  );
+  expect(js).toBeLessThan(10_000);
   expect(errors).toEqual([]);
 });
 
@@ -27,7 +36,7 @@ test('security headers are served, with no unsafe-inline', async ({ request }) =
   const headers = (await request.get('/')).headers();
   const csp = headers['content-security-policy'] ?? '';
   expect(csp).toContain("default-src 'none'");
-  expect(csp).toContain("script-src 'self'");
+  expect(csp).toMatch(/script-src 'self' 'sha256-/);
   expect(csp).toMatch(/style-src 'self' 'sha256-/);
   expect(csp).not.toContain('unsafe-inline');
   expect(csp).not.toContain('__INLINE_');
@@ -77,28 +86,87 @@ test('icons, preview image, robots and sitemap are served', async ({ request }) 
 test('unknown paths get the 404 page with a 404 status', async ({ page }) => {
   const res = await page.goto('/no-such-page');
   expect(res?.status()).toBe(404);
-  await expect(page.locator('h1')).toHaveText('This page does not exist.');
+  await expect(page.locator('h1')).toHaveText('This page drifted out of orbit.');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+});
+
+test('under reduced motion nothing animates and everything is visible', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  for (const el of await page.locator('[data-reveal]').all()) await expect(el).toHaveCSS('opacity', '1');
+});
+
+test('without JavaScript every section is still visible', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/');
+  for (const el of await page.locator('[data-reveal]').all()) await expect(el).toHaveCSS('opacity', '1');
+  await context.close();
+});
+
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('sections reveal as they scroll into view', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('#expertise [data-reveal]').nth(3);
+    await expect(card).not.toHaveClass(/is-in/);
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveClass(/is-in/);
+    await expect(card).toHaveCSS('opacity', '1', { timeout: 3000 });
+  });
+
+  test('the numbers count up to their real values', async ({ page }) => {
+    await page.goto('/');
+    const devices = page.locator('[data-count]').first();
+    await devices.scrollIntoViewIfNeeded();
+    await expect(devices).toHaveText('120,000+', { timeout: 5000 });
+  });
+});
+
+test('the email address copies to the clipboard', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const button = page.locator('button[data-copy]');
+  await button.click();
+  await expect(button).toHaveAttribute('data-state', 'copied');
+  await expect(button.getByText('Copied to clipboard')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('andrei@andreibadescu.com');
 });
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 }, isMobile: true });
 
-  test('nothing is wider than the screen, even where a parent clips it', async ({ page }) => {
+  test('nothing readable is wider than the screen', async ({ page }) => {
     await page.goto('/');
     const wide = await page.evaluate(() =>
       [...document.querySelectorAll('body *')]
-        .filter((e) => !e.closest('pre, nav') && e.getBoundingClientRect().right > window.innerWidth + 1)
+        // Only what people read: elements holding text or images. Rotated layout wrappers have big boxes but no content.
+        .filter((e) => e.tagName === 'IMG' || [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim()))
+        // Decorative art and the toolkit marquee run past the edges on purpose; their parents clip them.
+        .filter((e) => !e.closest('pre, [aria-hidden="true"], .marquee, [popover]') && e.getBoundingClientRect().right > window.innerWidth + 1)
         .map((e) => `${e.tagName.toLowerCase()}.${String(e.getAttribute('class') ?? '').slice(0, 40)}`),
     );
     expect(wide).toEqual([]);
   });
+
+  test('the menu opens, and following a link closes it', async ({ page }) => {
+    await page.goto('/');
+    const menu = page.locator('#menu');
+    await expect(menu).toBeHidden();
+    await page.locator('button[popovertarget="menu"]').first().click();
+    await expect(menu).toBeVisible();
+    await menu.getByRole('link', { name: 'Experience' }).click();
+    await expect(menu).toBeHidden();
+    await expect(page).toHaveURL(/#experience$/);
+  });
 });
 
-test('printing hides the navigation and the decorative terminal', async ({ page }) => {
+test('printing hides the navigation and the decorative art', async ({ page }) => {
   await page.goto('/');
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('header')).toBeHidden();
-  await expect(page.locator('#top pre')).toBeHidden();
+  await expect(page.locator('.orbit')).toBeHidden();
   await expect(page.locator('#experience')).toBeVisible();
 });

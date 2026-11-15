@@ -2,7 +2,7 @@
 
 Portfolio of Andrei Badescu, Senior DevOps Engineer and Romania's first Golden Kubestronaut. Its job is to get a recruiter or hiring manager from a LinkedIn click to an email in under a minute.
 
-A static [Astro](https://astro.build) site on Tailwind 4, served by Cloudflare Pages. It ships no JavaScript. The previous B2B sales site lives, unpublished, in [andreibadescu/b2b-andreibadescu.com](https://github.com/andreibadescu/b2b-andreibadescu.com).
+A static [Astro](https://astro.build) site on Tailwind 4, served by Cloudflare Pages. Animations are CSS; the only script is `src/scripts/motion.ts` (about 1 KB gzipped), and the page reads fine without it. The previous B2B sales site lives, unpublished, in [andreibadescu/b2b-andreibadescu.com](https://github.com/andreibadescu/b2b-andreibadescu.com).
 
 ## Commands
 
@@ -12,18 +12,24 @@ Node 24 (`.node-version`) and pnpm 10 (`packageManager`, via Corepack).
 | --- | --- |
 | `pnpm install` | Install. Versions younger than 7 days are refused (`pnpm-workspace.yaml`). |
 | `pnpm dev` | Dev server on `http://localhost:4321`. No security headers here. |
-| `pnpm build` | Build to `dist/`, then `scripts/csp.mjs` writes the inline style hashes into `dist/_headers`. Always build through this script. |
+| `pnpm build` | Build to `dist/`, then `scripts/csp.mjs` writes the inline style and script hashes into `dist/_headers`. Always build through this script. |
 | `pnpm preview` | Build, then serve `dist/` with wrangler on `http://localhost:8788`, with the real headers. Restart it after a rebuild: wrangler caches `_headers`. |
 | `pnpm check` | Type-check `.astro` and `.ts` files. Must report 0 errors, 0 warnings, 0 hints. |
-| `pnpm test` | Unit tests (Vitest): dates, profile data, structured data. |
-| `pnpm test:e2e` | Browser tests (Playwright, installed Google Chrome) against `dist/` under wrangler: CSP, headers, links, 404, phone layout, print. Run `pnpm build` first. |
+| `pnpm test` | Unit tests (Vitest): dates, profile data, page structure, structured data. |
+| `pnpm test:e2e` | Browser tests (Playwright, installed Google Chrome) against `dist/` under wrangler: CSP and headers, links, 404, reveals and counters, reduced motion, no-JavaScript fallback, copy button, phone layout and menu, print. Run `pnpm build` first. |
 | `pnpm perf` | Lighthouse, mobile and desktop, median of 3, against `dist/` under wrangler. Run `pnpm build` first. |
 
 Last measured (`pnpm perf`, Nov 2026): 100 / 100 / 100 / 100 (performance, accessibility, best practices, SEO) on mobile and desktop.
 
+## Design
+
+- **Look:** near-black (`#07070a`), one gold accent for the Golden Kubestronaut and the highlights, cool light for depth, film grain over everything. Tokens live in `src/styles/global.css`.
+- **Type:** Geist for text, Instrument Serif italic for one emphasis phrase per heading, Geist Mono for labels. All from Fontsource, bundled and served from this origin.
+- **Motion:** the hero rises on load with CSS only; everything below reveals on scroll (`data-reveal`, set by the script). The orbit, diagrams, marquee and borders loop in CSS, animating only transform and opacity. Under `prefers-reduced-motion`, nothing animates and every element shows its complete state. Reveals only hide content once the head snippet has marked the page as scripted, and that mark comes off if the script has not run within 3 seconds.
+
 ## Changing the content
 
-Every fact on the page is in `src/data/profile.ts`: roles, highlights, certifications and Credly links, skills, projects, recommendations, education, the availability line. Components only read from it. The source is the public LinkedIn profile; when LinkedIn changes, change this file. The years-of-experience figure is computed from `careerStart` at build time.
+Every fact on the page is in `src/data/profile.ts`: roles, highlights, certifications and Credly links, the capability cards, the orbiting stack, the toolkit band, skills, projects, recommendations, bio, education, the availability line. Components only read from it. The source is the public LinkedIn profile; when LinkedIn changes, change this file. The years-of-experience figure is computed from `careerStart` at build time.
 
 The link-preview image (`/og.png`) and the icons are rendered at build time from the same data by `src/lib/brand.ts` (resvg, the site fonts and `src/assets/andrei.jpg`), so they never go stale.
 
@@ -32,9 +38,12 @@ The link-preview image (`/og.png`) and the icons are rendered at build time from
 ```
 src/data/profile.ts       every fact on the page
 src/components/           one component per section, composed in src/pages/index.astro
-src/layouts/Base.astro    <head>: meta, Open Graph, JSON-LD (src/lib/schema.ts)
+src/components/visuals/   the animated diagrams on the capability cards (CSS and SVG only)
+src/components/logos/     employer logos, one colour (currentColor)
+src/scripts/motion.ts     the only script: scroll reveals, count-ups, card spotlight, nav state, copy email
+src/layouts/Base.astro    <head>: fonts, meta, Open Graph, JSON-LD (src/lib/schema.ts)
 src/lib/brand.ts          build-time OG image and icons (src/pages/*.png.ts, *.ico.ts, *.svg.ts)
-src/styles/global.css     theme tokens, scroll reveal, print stylesheet
+src/styles/global.css     design tokens, fonts, motion primitives, reduced motion, print stylesheet
 edge/                     the Worker route that serves andreibadescu.com from Pages (see Deployment)
 public/_headers           security and cache headers; CSP placeholders filled by scripts/csp.mjs
 tests/unit, tests/e2e     Vitest and Playwright
@@ -61,6 +70,6 @@ The old Pages project `andreibadescu` (the B2B site, now `b2b-andreibadescu.com`
 
 ## Security
 
-- CSP: `default-src 'none'`, scripts only from this origin and Cloudflare Web Analytics, styles only by hash. No `'unsafe-inline'`. A `style=""` attribute fails the build.
+- CSP: `default-src 'none'`, scripts only from this origin, Cloudflare Web Analytics and the hashed head snippet; styles only by hash. No `'unsafe-inline'`. A `style=""` attribute fails the build; the script sets CSS variables through the CSSOM instead, which the CSP allows.
 - HSTS (preload), `X-Frame-Options: DENY`, `nosniff`, strict referrer policy, COOP, a locked-down Permissions-Policy.
-- No forms, no cookies, no third-party fonts or scripts, no secrets in the repository or the build.
+- No forms, no cookies, no third-party fonts or scripts, no secrets in the repository or the build. The clipboard is only written when the visitor presses the copy button.

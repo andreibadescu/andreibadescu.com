@@ -39,13 +39,29 @@ describe('experience', () => {
 describe('facts', () => {
   it('uses one device count everywhere', () => {
     expect(profile.description).toContain(profile.devices);
-    expect(profile.stats[0]?.value).toBe(profile.devices);
+    expect(profile.stats[0]?.count).toBe(profile.devicesCount);
+    expect(profile.devices).toBe(`${profile.devicesCount.toLocaleString('en-US')}+`);
     expect(profile.experience[0]?.summary).toContain(profile.devices);
   });
 
   it('uses https for every link', () => {
     const urls = [...Object.values(profile.links), profile.url, ...profile.experience.map((r) => r.url), ...profile.projects.flatMap((p) => ('url' in p ? [p.url] : []))];
     for (const url of urls) expect(url).toMatch(/^https:\/\//);
+  });
+});
+
+describe('page structure', () => {
+  it('counts every certification in the stats', () => {
+    expect(profile.stats[1]?.count).toBe(certs.length);
+  });
+
+  it('has a capability card for each animated diagram, once each', () => {
+    // Capabilities.astro maps these ids to the components in src/components/visuals.
+    expect(profile.capabilities.map((c) => c.id)).toEqual(['kubernetes', 'gitops', 'iac', 'observability', 'security', 'cicd', 'reliability']);
+  });
+
+  it('fills the orbit rings with 3, 4 and 5 names, the angles Orbit.astro lays out', () => {
+    expect(profile.orbit.map((ring) => ring.length)).toEqual([3, 4, 5]);
   });
 });
 

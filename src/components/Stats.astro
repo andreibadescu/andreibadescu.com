@@ -1,16 +1,22 @@
 ---
 import { profile } from '@/data/profile';
+
+const fmt = new Intl.NumberFormat('en-US');
 ---
 
-<section aria-label="At a glance" class="border-t border-line bg-surface/50">
-  <dl class="mx-auto grid max-w-6xl grid-cols-2 gap-px px-5 sm:px-8 lg:grid-cols-4">
-    {
-      profile.stats.map((s) => (
-        <div class="flex flex-col-reverse justify-end gap-2 py-6 pr-4 sm:py-8 lg:py-10">
-          <dt class="text-sm leading-snug text-pretty text-dim">{s.label}</dt>
-          <dd class="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{s.value}</dd>
-        </div>
-      ))
-    }
-  </dl>
+<section aria-label="At a glance" class="relative">
+  <div class="mx-auto max-w-6xl px-6">
+    <dl class="grid grid-cols-2 gap-y-12 lg:grid-cols-4">
+      {
+        profile.stats.map((s, i) => (
+          <div data-reveal class:list={[`d-${i + 1}`, 'flex flex-col-reverse justify-end gap-3 pr-6', i > 0 && 'lg:border-l lg:border-line lg:pl-8', i % 2 === 1 && 'border-l border-line pl-6 lg:pl-8']}>
+            <dt class="max-w-[16rem] text-sm leading-relaxed text-pretty text-dim">{s.label}</dt>
+            <dd class="text-[clamp(2.2rem,4.2vw,3.25rem)] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+              <span class="text-sheen" data-count={s.count} data-suffix={s.suffix}>{`${fmt.format(s.count)}${s.suffix}`}</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
 </section>

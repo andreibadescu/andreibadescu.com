@@ -2,74 +2,115 @@
 import { ArrowUpRight, BadgeCheck, Star } from '@lucide/astro';
 import { profile } from '@/data/profile';
 import { formatMonth } from '@/lib/dates';
-import Section from './Section.astro';
+import SectionHeading from './SectionHeading.astro';
 
 const all = profile.certifications.flatMap((g) => g.items);
-const golden = all.filter((c) => c.golden).length;
+const golden = all.filter((c) => c.golden);
+const verified = all.filter((c) => c.verifyUrl);
 const { award } = profile;
 ---
 
-<Section
-  id="certifications"
-  kicker="certifications"
-  title="Certifications"
-  lead={`${all.length} active certifications: all ${golden} required for Golden Kubestronaut, plus HashiCorp Terraform Associate.`}
->
-  <article data-reveal class="relative overflow-hidden rounded-2xl border border-gold/40 bg-gold-soft p-6 sm:p-8">
-    <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-      <div class="flex items-start gap-5">
-        <div class="grid size-14 shrink-0 place-items-center rounded-xl border border-gold/40 bg-bg text-gold">
-          <Star class="size-7" fill="currentColor" aria-hidden="true" />
-        </div>
-        <div>
-          <h3 class="text-2xl font-semibold tracking-tight text-gold">{award.name}</h3>
-          <p class="mt-1 text-sm text-dim">{award.issuer} · {formatMonth(award.issued)} · <span class="text-ink">{award.claim}</span></p>
-          <p class="mt-3 max-w-2xl leading-relaxed text-pretty text-dim">{award.text}</p>
-        </div>
-      </div>
-      <div class="shrink-0 md:text-right">
-        <p class="font-mono text-4xl font-semibold text-gold">{golden}/{golden}</p>
-        <p class="text-sm text-dim">certifications in the programme</p>
-        <a href={profile.links.kubestronaut} class="mt-3 inline-flex items-center gap-1 text-sm text-accent hover:underline" data-print-hide>
+<section id="certifications" aria-labelledby="certifications-title" class="relative overflow-hidden py-24 sm:py-32">
+  <div
+    class="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[56rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(243_201_105/0.09),transparent_60%)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 px-6 lg:grid-cols-2">
+    <div>
+      <SectionHeading id="certifications" eyebrow="Certifications">
+        <Fragment slot="title"><span class="text-gold">{award.name}.</span><br /><span class="serif">{award.claim[0]!.toUpperCase() + award.claim.slice(1)}.</span></Fragment>
+        <Fragment slot="lead">{`${award.text} ${all.length} active certifications in total, with HashiCorp Terraform Associate.`}</Fragment>
+      </SectionHeading>
+
+      <div data-reveal class="d-3 mt-10">
+        <p class="font-mono text-xs tracking-[0.18em] text-faint uppercase">Verify on Credly</p>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {
+            verified.map((c) => (
+              <li>
+                <a
+                  href={c.verifyUrl}
+                  class="chip gap-1.5 py-2 text-[13px] text-ink/90 transition-colors hover:border-gold/50 hover:text-gold"
+                  aria-label={`${c.code}: verify ${c.name} on Credly`}
+                >
+                  <BadgeCheck class="size-3.5 text-gold" aria-hidden="true" />
+                  {c.code}
+                  <ArrowUpRight class="size-3 text-faint" aria-hidden="true" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a href={profile.links.kubestronaut} class="mt-6 inline-flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-ink" data-print-hide>
           What is Golden Kubestronaut?<ArrowUpRight class="size-4" aria-hidden="true" />
         </a>
       </div>
     </div>
-  </article>
 
-  <div class="mt-12 space-y-10">
-    {
-      profile.certifications.map((group) => (
-        <div data-reveal>
-          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <h3 class="text-lg font-semibold">{group.title}</h3>
-            {group.note && <p class="text-sm text-faint">{group.note}</p>}
-          </div>
-          <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {group.items.map((c) => (
-              <li class="flex flex-col rounded-xl border border-line bg-surface p-4">
-                <div class="flex items-center justify-between gap-3">
-                  <span class="font-mono text-sm font-semibold text-accent">{c.code}</span>
-                  {c.issued && <span class="font-mono text-xs text-faint">{formatMonth(c.issued)}</span>}
-                </div>
-                <p class="mt-2 text-sm leading-snug font-semibold text-pretty text-ink">{c.name}</p>
-                <p class="mt-1 text-xs text-faint">{c.issuer}</p>
-                {c.note && <p class="mt-2 text-xs text-gold">{c.note}</p>}
-                {c.verifyUrl && (
-                  <a
-                    href={c.verifyUrl}
-                    class="mt-auto inline-flex items-center gap-1 pt-3 text-xs text-accent hover:underline"
-                    aria-label={`Verify ${c.code} on Credly`}
-                  >
-                    <BadgeCheck class="size-3.5" aria-hidden="true" />
-                    Verify on Credly
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
+    <div data-inview class="relative mx-auto aspect-square w-[min(100%,30rem)]" data-print-hide>
+      <svg viewBox="0 0 100 100" class="absolute inset-[9%] size-[82%] -rotate-90 overflow-visible" aria-hidden="true">
+        <defs>
+          <linearGradient id="ring-gold" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#fff1c7"></stop>
+            <stop offset="0.5" stop-color="#f3c969"></stop>
+            <stop offset="1" stop-color="#c99a3b"></stop>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="50" fill="none" stroke="rgb(255 255 255 / 0.08)" stroke-width="0.6"></circle>
+        <circle class="ring-progress" cx="50" cy="50" r="50" fill="none" stroke="url(#ring-gold)" stroke-width="0.9" stroke-linecap="round" pathLength="1"></circle>
+      </svg>
+
+      <ul class="ring16 absolute inset-[9%]" aria-label={`The ${golden.length} Golden Kubestronaut certifications`}>
+        {
+          golden.map((c) => (
+            <li>
+              <span class="ring16-badge">
+                <span
+                  class="ring16-face grid size-11 place-items-center rounded-full border border-gold/45 bg-[#121016] font-mono text-[9.5px] font-semibold tracking-tight text-gold shadow-[0_0_24px_-6px_rgb(243_201_105/0.6)] sm:size-[3.25rem] sm:text-[10.5px]"
+                  title={c.name}
+                >
+                  {c.code}
+                </span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="absolute inset-[30%] grid place-items-center rounded-full border border-line bg-[radial-gradient(circle_at_50%_30%,rgb(243_201_105/0.12),transparent_70%)]" aria-hidden="true">
+        <div class="text-center">
+          <Star class="mx-auto size-6 text-gold" fill="currentColor" stroke-width="1" />
+          <p class="mt-2 text-[clamp(2rem,6vw,3rem)] leading-none font-semibold tracking-[-0.04em]">
+            <span class="text-gold">{golden.length}</span><span class="text-faint">/{golden.length}</span>
+          </p>
+          <p class="mt-2 font-mono text-[10px] tracking-[0.2em] text-faint uppercase">{formatMonth(award.issued)}</p>
         </div>
-      ))
-    }
+      </div>
+    </div>
   </div>
-</Section>
+
+  <div class="mx-auto mt-20 max-w-6xl px-6">
+    <div class="divider" aria-hidden="true"></div>
+    <div class="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        profile.certifications.map((group, gi) => (
+          <div data-reveal class:list={[`d-${gi + 1}`]}>
+            <h3 class="font-mono text-xs tracking-[0.18em] text-faint uppercase">{group.title}</h3>
+            <ul class="mt-5 space-y-3.5">
+              {group.items.map((c) => (
+                <li class="flex gap-3 text-sm">
+                  <span class="w-[4.6rem] shrink-0 font-mono text-[12.5px] font-medium text-gold">{c.code}</span>
+                  <span class="leading-snug text-dim">
+                    {c.name}
+                    {c.note && <span class="mt-0.5 block text-xs text-faint">{c.note}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+---
+/** Infrastructure as code: a terraform plan printing line by line. */
+---
+
+<div class="flex h-full items-center px-6 sm:px-8" aria-hidden="true">
+  <pre class="w-full overflow-hidden font-mono text-[10.5px] leading-[1.9] text-dim sm:text-[12px]"><span class="l l1"><span class="text-faint">$</span> terraform plan</span><span class="l l2"><span class="text-ok">+</span> azurerm_kubernetes_cluster.platform</span><span class="l l3"><span class="text-warn">~</span> azurerm_key_vault.secrets</span><span class="l l4"><span class="text-ok">+</span> helm_release.argo_cd</span><span class="l l5 mt-2 text-ink">Plan: <span class="text-ok">2</span> to add, <span class="text-warn">1</span> to change, 0 to destroy.</span></pre>
+</div>
+
+<style>
+  .l {
+    display: block;
+    animation: 8s infinite;
+  }
+  .l1 { animation-name: plan-1; }
+  .l2 { animation-name: plan-2; }
+  .l3 { animation-name: plan-3; }
+  .l4 { animation-name: plan-4; }
+  .l5 { animation-name: plan-5; }
+  @keyframes plan-1 { 0%, 2% { opacity: 0; transform: translateY(4px); } 6%, 88% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+  @keyframes plan-2 { 0%, 14% { opacity: 0; transform: translateY(4px); } 18%, 88% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+  @keyframes plan-3 { 0%, 22% { opacity: 0; transform: translateY(4px); } 26%, 88% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+  @keyframes plan-4 { 0%, 30% { opacity: 0; transform: translateY(4px); } 34%, 88% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+  @keyframes plan-5 { 0%, 42% { opacity: 0; transform: translateY(4px); } 46%, 88% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; } }
+</style>

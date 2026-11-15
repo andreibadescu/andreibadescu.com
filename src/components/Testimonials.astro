@@ -1,0 +1,46 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { profile } from '@/data/profile';
+import SectionHeading from './SectionHeading.astro';
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((w) => w[0])
+    .join('');
+---
+
+<section id="recommendations" aria-labelledby="recommendations-title" class="relative py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-6">
+    <SectionHeading id="recommendations" eyebrow="Recommendations" align="center">
+      <Fragment slot="title">In the words of <span class="serif text-gold">the people I work with.</span></Fragment>
+    </SectionHeading>
+
+    <ul class="mt-16 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {
+        profile.recommendations.map((r, i) => (
+          <li data-reveal data-spotlight class:list={['card spotlight', `d-${i + 1}`]}>
+            <figure class="relative flex h-full flex-col p-8 sm:p-10">
+              <span class="serif block h-12 text-[5.5rem] leading-[0.9] text-gold select-none" aria-hidden="true">“</span>
+              <blockquote class="serif relative text-[1.65rem] leading-[1.35] text-pretty text-ink/95 sm:text-[1.85rem]">{r.quote}</blockquote>
+              <figcaption class="mt-auto flex items-center gap-3.5 pt-10">
+                <span class="grid size-11 place-items-center rounded-full border border-line-strong bg-white/[0.04] text-sm font-semibold text-ink" aria-hidden="true">
+                  {initials(r.name)}
+                </span>
+                <span>
+                  <span class="block font-medium text-ink">{r.name}</span>
+                  <span class="block text-sm text-faint">{r.context}</span>
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+    <p data-reveal class="mt-10 text-center" data-print-hide>
+      <a href={profile.links.linkedin} class="inline-flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-ink">
+        All {profile.recommendationCount} recommendations on LinkedIn<ArrowUpRight class="size-4" aria-hidden="true" />
+      </a>
+    </p>
+  </div>
+</section>

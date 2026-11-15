@@ -1,0 +1,48 @@
+---
+import { profile } from '@/data/profile';
+import SectionHeading from './SectionHeading.astro';
+import Canary from './visuals/Canary.astro';
+import Pipeline from './visuals/Pipeline.astro';
+import Plan from './visuals/Plan.astro';
+import PodGrid from './visuals/PodGrid.astro';
+import Shield from './visuals/Shield.astro';
+import Sparkline from './visuals/Sparkline.astro';
+import Uptime from './visuals/Uptime.astro';
+
+const visuals = { kubernetes: PodGrid, gitops: Canary, iac: Plan, observability: Sparkline, security: Shield, cicd: Pipeline, reliability: Uptime };
+// Bento: Kubernetes and reliability take two columns; the rest one.
+const wide = new Set(['kubernetes', 'reliability']);
+---
+
+<section id="expertise" aria-labelledby="expertise-title" class="relative py-24 sm:py-32">
+  <div class="mx-auto max-w-6xl px-6">
+    <SectionHeading id="expertise" eyebrow="Expertise">
+      <Fragment slot="title">The whole platform, <span class="serif text-gold">end to end.</span></Fragment>
+      <Fragment slot="lead">From the cluster to the pipeline to the pager. What I build and run every day, on Azure, AWS and bare metal.</Fragment>
+    </SectionHeading>
+
+    <ul class="mt-16 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {
+        profile.capabilities.map((c, i) => {
+          const Visual = visuals[c.id as keyof typeof visuals];
+          return (
+            <li data-reveal data-spotlight class:list={['card spotlight flex flex-col overflow-hidden', `d-${(i % 3) + 1}`, wide.has(c.id) && 'lg:col-span-2', c.id === 'kubernetes' && 'md:col-span-2']}>
+              <div class="relative h-52 border-b border-line bg-[radial-gradient(120%_100%_at_50%_0%,rgb(255_255_255/0.035),transparent)]">
+                <Visual />
+              </div>
+              <div class="flex flex-1 flex-col p-6 sm:p-7">
+                <h3 class="text-lg font-semibold tracking-tight">{c.title}</h3>
+                <p class="mt-2 leading-relaxed text-pretty text-dim">{c.text}</p>
+                <ul class="mt-5 flex flex-wrap gap-2" aria-label={`${c.title}: tools`}>
+                  {c.tags.map((t) => (
+                    <li class="chip">{t}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>

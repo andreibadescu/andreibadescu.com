@@ -1,0 +1,62 @@
+---
+/** Kubernetes: a phased upgrade sweeping across a node pool, column by column. */
+const cols = 20;
+const rows = 4;
+---
+
+<div class="relative flex h-full flex-col justify-center gap-4 px-6 sm:px-8" aria-hidden="true">
+  <div class="pods">
+    {Array.from({ length: cols * rows }, () => <span />)}
+  </div>
+  <div class="flex items-center gap-4 font-mono text-[11px] text-faint">
+    <span class="flex items-center gap-1.5"><span class="size-2 rounded-sm bg-gold/85"></span>upgraded</span>
+    <span class="flex items-center gap-1.5"><span class="size-2 rounded-sm bg-white/15"></span>pending</span>
+    <span class="ml-auto">phased upgrade · node pool</span>
+  </div>
+</div>
+
+<style>
+  .pods {
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .pods span {
+    aspect-ratio: 1;
+    max-height: 26px;
+    border-radius: 5px;
+    background: rgb(255 255 255 / 0.08);
+    --c: 0;
+    --r: 0;
+    animation: pods-upgrade 7.5s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+    animation-delay: calc(var(--c) * 0.22s + var(--r) * 0.08s);
+  }
+  @keyframes pods-upgrade {
+    0%, 4% { background: rgb(255 255 255 / 0.08); transform: scale(1); box-shadow: none; }
+    8% { background: #9fb3ff; transform: scale(1.22); box-shadow: 0 0 16px rgb(109 141 255 / 0.85); }
+    13%, 44% { background: rgb(243 201 105 / 0.85); transform: scale(1); box-shadow: 0 0 12px rgb(243 201 105 / 0.3); }
+    58%, 100% { background: rgb(255 255 255 / 0.08); transform: scale(1); box-shadow: none; }
+  }
+  .pods span:nth-child(20n + 2) { --c: 1; }
+  .pods span:nth-child(20n + 3) { --c: 2; }
+  .pods span:nth-child(20n + 4) { --c: 3; }
+  .pods span:nth-child(20n + 5) { --c: 4; }
+  .pods span:nth-child(20n + 6) { --c: 5; }
+  .pods span:nth-child(20n + 7) { --c: 6; }
+  .pods span:nth-child(20n + 8) { --c: 7; }
+  .pods span:nth-child(20n + 9) { --c: 8; }
+  .pods span:nth-child(20n + 10) { --c: 9; }
+  .pods span:nth-child(20n + 11) { --c: 10; }
+  .pods span:nth-child(20n + 12) { --c: 11; }
+  .pods span:nth-child(20n + 13) { --c: 12; }
+  .pods span:nth-child(20n + 14) { --c: 13; }
+  .pods span:nth-child(20n + 15) { --c: 14; }
+  .pods span:nth-child(20n + 16) { --c: 15; }
+  .pods span:nth-child(20n + 17) { --c: 16; }
+  .pods span:nth-child(20n + 18) { --c: 17; }
+  .pods span:nth-child(20n + 19) { --c: 18; }
+  .pods span:nth-child(20n + 20) { --c: 19; }
+  .pods span:nth-child(n + 21) { --r: 1; }
+  .pods span:nth-child(n + 41) { --r: 2; }
+  .pods span:nth-child(n + 61) { --r: 3; }
+</style>

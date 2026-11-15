@@ -1,0 +1,48 @@
+---
+/** DevSecOps: an image being scanned, then three checks passing. */
+import { Check, ShieldCheck } from '@lucide/astro';
+
+const checks = ['Image scanned', 'Least-privilege RBAC', 'Secrets in Key Vault'];
+---
+
+<div class="flex h-full items-center gap-6 px-6 sm:px-8" aria-hidden="true">
+  <div class="relative grid h-28 w-24 shrink-0 content-center gap-2 overflow-hidden rounded-2xl border border-line bg-white/[0.02] p-3">
+    <span class="h-3 rounded bg-white/10"></span>
+    <span class="h-3 w-4/5 rounded bg-white/10"></span>
+    <span class="h-3 rounded bg-white/10"></span>
+    <span class="h-3 w-3/5 rounded bg-white/10"></span>
+    <span class="beam absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-transparent via-gold/35 to-transparent"></span>
+    <ShieldCheck class="absolute right-2 bottom-2 size-5 text-gold" stroke-width="1.5" />
+  </div>
+  <ul class="grid gap-2.5 font-mono text-[11.5px] text-dim">
+    {
+      checks.map((c, i) => (
+        <li class:list={['check flex items-center gap-2', `c${i + 1}`]}>
+          <span class="grid size-4 place-items-center rounded-full bg-ok/15 text-ok">
+            <Check class="size-3" stroke-width="3" />
+          </span>
+          {c}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .beam {
+    animation: shield-scan 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  @keyframes shield-scan {
+    0% { transform: translateY(-120%); }
+    100% { transform: translateY(420%); }
+  }
+  .check {
+    animation: 6.4s infinite;
+  }
+  .c1 { animation-name: shield-c1; }
+  .c2 { animation-name: shield-c2; }
+  .c3 { animation-name: shield-c3; }
+  @keyframes shield-c1 { 0%, 10% { opacity: 0.25; } 16%, 90% { opacity: 1; } 100% { opacity: 0.25; } }
+  @keyframes shield-c2 { 0%, 30% { opacity: 0.25; } 36%, 90% { opacity: 1; } 100% { opacity: 0.25; } }
+  @keyframes shield-c3 { 0%, 50% { opacity: 0.25; } 56%, 90% { opacity: 1; } 100% { opacity: 0.25; } }
+</style>

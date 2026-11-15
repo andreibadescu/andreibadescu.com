@@ -1,0 +1,31 @@
+---
+import { profile } from '@/data/profile';
+
+const half = Math.ceil(profile.toolkit.length / 2);
+const rows = [profile.toolkit.slice(0, half), profile.toolkit.slice(half)];
+---
+
+<section aria-label="Toolkit" class="relative py-24 sm:py-28">
+  <p data-reveal class="eyebrow mx-auto mb-10 flex w-fit">The toolkit</p>
+  <div class="space-y-4 [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]">
+    {
+      rows.map((row, r) => (
+        <div class:list={['marquee flex overflow-hidden', r === 1 && 'marquee-reverse']}>
+          {[0, 1].map((copy) => (
+            <ul
+              class="marquee-track flex shrink-0 items-center gap-4 pr-4 [--dur:70s]"
+              aria-hidden={copy === 1 ? 'true' : undefined}
+            >
+              {row.map((t) => (
+                <li class="flex items-center gap-3 rounded-full border border-line bg-white/[0.02] px-5 py-2.5 text-[15px] whitespace-nowrap text-dim">
+                  <span class="size-1.5 rounded-full bg-gold/70" aria-hidden="true" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>

@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import serifItalicLatin from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 import photo from '@/assets/andrei.jpg';
 import { profile } from '@/data/profile';
 import { profileSchema } from '@/lib/schema';
@@ -24,20 +26,30 @@ const schema = profileSchema(profile, new URL(avatar.src, profile.url).href);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Marks the page as scripted before first paint, so scroll reveals start hidden instead of flashing.
+         If the motion script has not run after 3 s, the mark comes off and everything shows. -->
+    <script is:inline>
+      (function (d) {
+        d.classList.add('js');
+        setTimeout(function () {
+          if (!window.__motion) d.classList.remove('js');
+        }, 3000);
+      })(document.documentElement);
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0a0d12" />
+    <meta name="theme-color" content="#07070a" />
     <meta name="author" content={profile.name} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preload" href="/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifItalicLatin} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content={profile.name} />
@@ -57,10 +69,15 @@ const schema = profileSchema(profile, new URL(avatar.src, profile.url).href);
 
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
-  <body class="min-h-dvh bg-bg text-ink">
+  <body class="min-h-dvh bg-bg text-ink antialiased">
     <!--email_off-->
     <a class="skip-link" href="#main" data-print-hide>Skip to content</a>
+    <div class="progress fixed inset-x-0 top-0 z-[60] h-px bg-gradient-to-r from-transparent via-gold to-transparent" data-print-hide aria-hidden="true"></div>
     <slot />
+    <div class="grain" aria-hidden="true"></div>
     <!--/email_off-->
+    <script>
+      import '../scripts/motion.ts';
+    </script>
   </body>
 </html>

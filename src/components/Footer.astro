@@ -1,15 +1,23 @@
 ---
+import { ArrowUp } from '@lucide/astro';
 import { profile } from '@/data/profile';
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-line" data-print-hide>
-  <div class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm text-faint sm:flex-row sm:items-center sm:justify-between sm:px-8">
-    <p>© {year} {profile.name}</p>
-    <p>
-      Built with Astro, tested in GitHub Actions, served by Cloudflare Pages ·
-      <a href={profile.links.repo} class="text-dim underline decoration-line-strong hover:text-accent">Source</a>
+<footer class="relative overflow-hidden" data-print-hide>
+  <div class="mx-auto max-w-6xl px-6">
+    <p class="pointer-events-none bg-gradient-to-b from-white/[0.09] to-transparent bg-clip-text text-center text-[clamp(2.4rem,10.4vw,9.2rem)] leading-[0.85] font-semibold tracking-[-0.06em] whitespace-nowrap text-transparent select-none" aria-hidden="true">
+      Andrei Badescu
     </p>
+    <div class="divider" aria-hidden="true"></div>
+    <div class="flex flex-col gap-4 py-8 text-sm text-faint sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {profile.name}</p>
+      <p>
+        Built with Astro · Tested in GitHub Actions · Served by Cloudflare ·
+        <a href={profile.links.repo} class="text-dim underline decoration-white/20 underline-offset-4 transition-colors hover:text-ink">Source</a>
+      </p>
+      <a href="#top" class="inline-flex items-center gap-1.5 text-dim transition-colors hover:text-ink">Back to top<ArrowUp class="size-4" aria-hidden="true" /></a>
+    </div>
   </div>
 </footer>

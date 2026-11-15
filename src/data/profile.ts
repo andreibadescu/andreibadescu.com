@@ -50,11 +50,54 @@ export interface CertificationGroup {
 const LF = 'The Linux Foundation';
 /** First DevOps role; the years-of-experience figure is computed from it at build time. */
 const CAREER_START: YearMonth = '2021-07';
-const DEVICES = '120,000+';
+const DEVICES_COUNT = 120_000;
+const DEVICES = `${DEVICES_COUNT.toLocaleString('en-US')}+`;
 const YEARS = `${yearsSince(CAREER_START)}+`;
 const credly = (id: string) => `https://www.credly.com/badges/${id}`;
 /** Checks a list against its type and widens it, so components see Role[] rather than literal unions. */
 const list = <T>(items: T[]) => items;
+
+const certifications = list<CertificationGroup>([
+  {
+    title: 'Kubernetes',
+    note: 'Kubestronaut: all five Kubernetes certifications.',
+    items: [
+      { code: 'CKA', name: 'Certified Kubernetes Administrator', issuer: LF, golden: true, issued: '2026-08', verifyUrl: credly('f677c530-0852-4b4a-b688-56abbc08e5c0') },
+      { code: 'CKS', name: 'Certified Kubernetes Security Specialist', issuer: LF, golden: true, issued: '2026-08', note: '93/100, six days after the CKA', verifyUrl: credly('377b1bea-a1f6-4f6b-9f37-31f4d0776080') },
+      { code: 'CKAD', name: 'Certified Kubernetes Application Developer', issuer: LF, golden: true, issued: '2026-05', verifyUrl: credly('4c094e7f-fcb3-4449-8e7e-3e0f186dcb21') },
+      { code: 'KCSA', name: 'Kubernetes and Cloud Native Security Associate', issuer: LF, golden: true },
+      { code: 'KCNA', name: 'Kubernetes and Cloud Native Associate', issuer: LF, golden: true },
+    ],
+  },
+  {
+    title: 'Platform engineering and Linux',
+    items: [
+      { code: 'CNPE', name: 'Certified Cloud Native Platform Engineer', issuer: LF, golden: true, issued: '2026-09', verifyUrl: credly('6e61011b-8bc7-4cf8-a8b5-661cb770dd59') },
+      { code: 'CNPA', name: 'Certified Cloud Native Platform Engineering Associate', issuer: LF, golden: true },
+      { code: 'LFCS', name: 'Linux Foundation Certified System Administrator', issuer: LF, golden: true, issued: '2026-09', verifyUrl: credly('3ab2dedc-be80-4a6d-8983-57905184d526') },
+    ],
+  },
+  {
+    title: 'Cloud native projects',
+    items: [
+      { code: 'CAPA', name: 'Certified Argo Project Associate', issuer: LF, golden: true },
+      { code: 'CGOA', name: 'Certified GitOps Associate', issuer: LF, golden: true },
+      { code: 'PCA', name: 'Prometheus Certified Associate', issuer: LF, golden: true },
+      { code: 'OTCA', name: 'OpenTelemetry Certified Associate', issuer: LF, golden: true },
+      { code: 'ICA', name: 'Istio Certified Associate', issuer: LF, golden: true },
+      { code: 'CCA', name: 'Cilium Certified Associate', issuer: LF, golden: true },
+      { code: 'KCA', name: 'Kyverno Certified Associate', issuer: LF, golden: true },
+      { code: 'CBA', name: 'Certified Backstage Associate', issuer: LF, golden: true },
+    ],
+  },
+  {
+    title: 'Infrastructure as code',
+    items: [
+      { code: 'Terraform', name: 'HashiCorp Certified: Terraform Associate (004)', issuer: 'HashiCorp, an IBM company', golden: false, issued: '2026-10', verifyUrl: credly('d2412022-350c-4d65-bb52-822bb1e515cc') },
+    ],
+  },
+]);
+const CERT_COUNT = certifications.flatMap((g) => g.items).length;
 
 export const profile = {
   name: 'Andrei Badescu',
@@ -65,6 +108,7 @@ export const profile = {
   location: { city: 'Bucharest', country: 'Romania', countryCode: 'RO', timezone: 'EET/EEST (UTC+2/+3)' },
   careerStart: CAREER_START,
   devices: DEVICES,
+  devicesCount: DEVICES_COUNT,
   /** '5+', from careerStart. */
   years: YEARS,
 
@@ -93,10 +137,10 @@ export const profile = {
   availability: 'Open to conversations about senior DevOps, platform engineering and SRE roles.',
 
   stats: [
-    { value: DEVICES, label: 'IoT devices on infrastructure I manage across the UK and Spain' },
-    { value: '16/16', label: 'CNCF and Linux Foundation certifications: Romania’s first Golden Kubestronaut' },
-    { value: YEARS, label: 'years of enterprise DevOps at Bitdefender, Luxoft and The Access Group' },
-    { value: '3', label: 'hosting platforms in production: Azure, AWS and bare metal' },
+    { count: DEVICES_COUNT, suffix: '+', label: 'IoT devices on infrastructure I manage across the UK and Spain' },
+    { count: CERT_COUNT, suffix: '', label: 'active certifications, including all 16 for Golden Kubestronaut' },
+    { count: yearsSince(CAREER_START), suffix: '+', label: 'years of enterprise DevOps at Bitdefender, Luxoft and The Access Group' },
+    { count: 3, suffix: '', label: 'hosting platforms in production: Azure, AWS and bare metal' },
   ],
 
   experience: list<Role>([
@@ -141,46 +185,7 @@ export const profile = {
     },
   ]),
 
-  certifications: list<CertificationGroup>([
-    {
-      title: 'Kubernetes',
-      note: 'Kubestronaut: all five Kubernetes certifications.',
-      items: [
-        { code: 'CKA', name: 'Certified Kubernetes Administrator', issuer: LF, golden: true, issued: '2026-08', verifyUrl: credly('f677c530-0852-4b4a-b688-56abbc08e5c0') },
-        { code: 'CKS', name: 'Certified Kubernetes Security Specialist', issuer: LF, golden: true, issued: '2026-08', note: '93/100, six days after the CKA', verifyUrl: credly('377b1bea-a1f6-4f6b-9f37-31f4d0776080') },
-        { code: 'CKAD', name: 'Certified Kubernetes Application Developer', issuer: LF, golden: true, issued: '2026-05', verifyUrl: credly('4c094e7f-fcb3-4449-8e7e-3e0f186dcb21') },
-        { code: 'KCSA', name: 'Kubernetes and Cloud Native Security Associate', issuer: LF, golden: true },
-        { code: 'KCNA', name: 'Kubernetes and Cloud Native Associate', issuer: LF, golden: true },
-      ],
-    },
-    {
-      title: 'Platform engineering and Linux',
-      items: [
-        { code: 'CNPE', name: 'Certified Cloud Native Platform Engineer', issuer: LF, golden: true, issued: '2026-09', verifyUrl: credly('6e61011b-8bc7-4cf8-a8b5-661cb770dd59') },
-        { code: 'CNPA', name: 'Certified Cloud Native Platform Engineering Associate', issuer: LF, golden: true },
-        { code: 'LFCS', name: 'Linux Foundation Certified System Administrator', issuer: LF, golden: true, issued: '2026-09', verifyUrl: credly('3ab2dedc-be80-4a6d-8983-57905184d526') },
-      ],
-    },
-    {
-      title: 'Cloud native projects',
-      items: [
-        { code: 'CAPA', name: 'Certified Argo Project Associate', issuer: LF, golden: true },
-        { code: 'CGOA', name: 'Certified GitOps Associate', issuer: LF, golden: true },
-        { code: 'PCA', name: 'Prometheus Certified Associate', issuer: LF, golden: true },
-        { code: 'OTCA', name: 'OpenTelemetry Certified Associate', issuer: LF, golden: true },
-        { code: 'ICA', name: 'Istio Certified Associate', issuer: LF, golden: true },
-        { code: 'CCA', name: 'Cilium Certified Associate', issuer: LF, golden: true },
-        { code: 'KCA', name: 'Kyverno Certified Associate', issuer: LF, golden: true },
-        { code: 'CBA', name: 'Certified Backstage Associate', issuer: LF, golden: true },
-      ],
-    },
-    {
-      title: 'Infrastructure as code',
-      items: [
-        { code: 'Terraform', name: 'HashiCorp Certified: Terraform Associate (004)', issuer: 'HashiCorp, an IBM company', golden: false, issued: '2026-10', verifyUrl: credly('d2412022-350c-4d65-bb52-822bb1e515cc') },
-      ],
-    },
-  ]),
+  certifications,
 
   skills: [
     { area: 'Cloud and hosting', items: ['Azure', 'AKS', 'AWS', 'Bare metal', 'Entra ID', 'Key Vault', 'Ubuntu Server', 'Talos Linux'] },
@@ -191,6 +196,81 @@ export const profile = {
     { area: 'Security', items: ['Distroless images', 'Vulnerability remediation', 'IAM and RBAC', 'Network security', 'Secrets Store CSI Driver', 'Kyverno'] },
     { area: 'Data and reliability', items: ['PostgreSQL', 'High availability', 'Replication and failover', 'Disaster recovery', 'Incident response', 'Root-cause analysis'] },
     { area: 'Ways of working', items: ['FinOps', 'Capacity planning', 'Release management', 'Developer experience', 'AI-assisted engineering'] },
+  ],
+
+  /** "What I do" cards. The id picks the animated diagram drawn for each one (src/components/visuals). */
+  capabilities: [
+    {
+      id: 'kubernetes',
+      title: 'Kubernetes at scale',
+      text: 'Self-managed clusters and AKS across Azure, AWS and bare metal. Phased upgrades with compatibility checks, etcd recovery rehearsals and tested rollback plans.',
+      tags: ['Kubernetes', 'AKS', 'containerd', 'etcd'],
+    },
+    {
+      id: 'gitops',
+      title: 'GitOps and progressive delivery',
+      text: 'Argo CD and Argo Rollouts with Helm and Kustomize: canary and blue-green releases on trunk-based development.',
+      tags: ['Argo CD', 'Argo Rollouts', 'Helm'],
+    },
+    {
+      id: 'iac',
+      title: 'Infrastructure as code',
+      text: 'Terraform, Terragrunt and Ansible, backed by Bash and Python, so environments are reproducible and drift stays out.',
+      tags: ['Terraform', 'Terragrunt', 'Ansible'],
+    },
+    {
+      id: 'observability',
+      title: 'Observability',
+      text: 'Metrics, logs, dashboards and alerting with OpenTelemetry, Grafana, New Relic and EFK.',
+      tags: ['OpenTelemetry', 'Grafana', 'EFK'],
+    },
+    {
+      id: 'security',
+      title: 'DevSecOps',
+      text: 'Distroless images, vulnerability remediation, RBAC, network security and central secrets with Entra ID and Key Vault.',
+      tags: ['Distroless', 'RBAC', 'Key Vault'],
+    },
+    {
+      id: 'cicd',
+      title: 'CI/CD',
+      text: 'Azure DevOps pipelines with automated tests, private build agents, immutable image promotion and gated database migrations.',
+      tags: ['Azure DevOps', 'GitHub Actions'],
+    },
+    {
+      id: 'reliability',
+      title: 'Reliability and on-call',
+      text: 'Incident response and root-cause analysis across Kubernetes, networking, databases and messaging, turned into preventive fixes and runbooks. PostgreSQL on Azure with high availability and verified disaster recovery.',
+      tags: ['Incident response', 'RCA', 'PostgreSQL HA', 'DR'],
+    },
+  ],
+
+  /** The hero's orbiting stack, inner ring first. Colours are each project's own accent. */
+  orbit: [
+    [
+      { name: 'Kubernetes', color: '#4f86ff' },
+      { name: 'Argo CD', color: '#ef7b4d' },
+      { name: 'Helm', color: '#9aa6ff' },
+    ],
+    [
+      { name: 'Terraform', color: '#a47be8' },
+      { name: 'Azure', color: '#3aa0ff' },
+      { name: 'AWS', color: '#ff9900' },
+      { name: 'Ansible', color: '#ff5a5a' },
+    ],
+    [
+      { name: 'Grafana', color: '#f46800' },
+      { name: 'OpenTelemetry', color: '#f5a800' },
+      { name: 'Istio', color: '#6f95e0' },
+      { name: 'Cilium', color: '#f8c517' },
+      { name: 'PostgreSQL', color: '#6b9bd1' },
+    ],
+  ],
+
+  /** The scrolling toolkit band. */
+  toolkit: [
+    'Kubernetes', 'Terraform', 'Argo CD', 'Helm', 'Azure', 'AKS', 'AWS', 'Ansible', 'Terragrunt', 'Docker', 'containerd',
+    'Kustomize', 'Argo Rollouts', 'Azure DevOps', 'GitHub Actions', 'OpenTelemetry', 'Prometheus', 'Grafana', 'Elasticsearch',
+    'Fluent Bit', 'Kibana', 'Istio', 'Cilium', 'Kyverno', 'PostgreSQL', 'Key Vault', 'Talos Linux', 'Linux', 'Bash', 'Python',
   ],
 
   projects: [
@@ -211,8 +291,8 @@ export const profile = {
     {
       name: 'andreibadescu.com',
       kind: 'This site',
-      text: 'Static Astro build that ships no JavaScript, behind a strict hash-based Content Security Policy. Every push is type-checked and unit- and browser-tested in GitHub Actions with SHA-pinned actions, and only a passing commit is deployed to Cloudflare Pages.',
-      tags: ['Astro', 'GitHub Actions', 'Playwright', 'Cloudflare Pages'],
+      text: 'Static Astro site with CSS-first animations and one tiny script, behind a strict hash-based Content Security Policy. Every push is type-checked and unit- and browser-tested in GitHub Actions with SHA-pinned actions, and only a passing commit is deployed to Cloudflare Pages.',
+      tags: ['Astro', 'Tailwind', 'GitHub Actions', 'Playwright', 'Cloudflare Pages'],
       url: 'https://github.com/andreibadescu/andreibadescu.com',
       linkLabel: 'View the source',
     },
@@ -233,6 +313,11 @@ export const profile = {
     },
   ],
   recommendationCount: 4,
+
+  bio: [
+    'I started writing JavaScript games at 13 and spent high school competing in C++ programming contests across Romania. At 19, still at university, I began my DevOps career at Bitdefender.',
+    'Today I manage and modernise production platforms for healthcare and personal-safety devices at The Access Group, and I hold every certification in the CNCF portfolio. I care about the boring things done well: reproducible infrastructure, safe releases, and incidents that only happen once.',
+  ],
 
   journey: [
     { age: '13', text: 'Started coding in JavaScript, building small Facebook games.' },

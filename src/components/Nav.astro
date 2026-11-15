@@ -1,0 +1,72 @@
+---
+import { ArrowUpRight, Menu, X } from '@lucide/astro';
+import { profile } from '@/data/profile';
+
+const links = [
+  ['Expertise', '#expertise'],
+  ['Experience', '#experience'],
+  ['Certifications', '#certifications'],
+  ['Projects', '#projects'],
+  ['About', '#about'],
+] as const;
+---
+
+<header data-nav data-print-hide class="fade-in fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
+  <div class="nav-shell mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 rounded-full border border-transparent pr-2 pl-2.5 backdrop-blur-xl">
+    <a href="#top" class="group flex items-center gap-2.5 rounded-full pr-2">
+      <span class="grid size-9 place-items-center rounded-full bg-ink text-[13px] font-semibold tracking-tight text-bg transition-transform duration-500 group-hover:rotate-[-8deg]" aria-hidden="true">AB</span>
+      <span class="text-[15px] font-medium tracking-tight max-sm:sr-only">{profile.name}</span>
+    </a>
+
+    <nav aria-label="Sections" class="hidden md:block">
+      <ul class="flex items-center gap-0.5 text-sm text-dim">
+        {
+          links.map(([label, href]) => (
+            <li>
+              <a data-nav-link href={href} class="nav-link rounded-full px-3.5 py-2 transition-colors duration-300 hover:text-ink">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <a href="#contact" class="btn btn-primary h-10 px-4 text-sm">Get in touch</a>
+      <button
+        type="button"
+        popovertarget="menu"
+        class="grid size-10 place-items-center rounded-full border border-line text-dim transition-colors hover:text-ink md:hidden"
+        aria-label="Open the menu"
+      >
+        <Menu class="size-5" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="menu"
+    popover
+    class="inset-x-3 top-20 bottom-auto m-0 h-fit w-auto rounded-3xl border border-line-strong bg-elevated/95 p-2 text-ink shadow-2xl shadow-black/60 backdrop-blur-xl open:animate-[rise_500ms_var(--ease-out-expo)_both] md:hidden"
+  >
+    <div class="flex items-center justify-between px-3 py-2">
+      <span class="eyebrow">Menu</span>
+      <button type="button" popovertarget="menu" popovertargetaction="hide" class="grid size-9 place-items-center rounded-full text-dim hover:text-ink" aria-label="Close the menu">
+        <X class="size-5" aria-hidden="true" />
+      </button>
+    </div>
+    <ul class="grid gap-1 p-1">
+      {
+        links.map(([label, href]) => (
+          <li>
+            <a href={href} class="flex items-center justify-between rounded-2xl px-4 py-3.5 text-lg font-medium tracking-tight hover:bg-white/5">
+              {label}
+              <ArrowUpRight class="size-4 text-faint" aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>

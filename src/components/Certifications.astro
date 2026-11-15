@@ -5,105 +5,88 @@ import { formatMonth } from '@/lib/dates';
 import SectionHeading from './SectionHeading.astro';
 
 const all = profile.certifications.flatMap((g) => g.items);
-const golden = all.filter((c) => c.golden);
+const golden = all.filter((c) => c.golden).length;
 const verified = all.filter((c) => c.verifyUrl);
 const { award } = profile;
 ---
 
-<section id="certifications" aria-labelledby="certifications-title" class="relative overflow-hidden py-24 sm:py-32">
-  <div
-    class="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[56rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(243_201_105/0.09),transparent_60%)]"
-    aria-hidden="true"
-  >
-  </div>
-  <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 px-6 lg:grid-cols-2">
+<section id="certifications" aria-labelledby="certifications-title" class="border-t border-line py-24 sm:py-32">
+  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-16 px-6 lg:grid-cols-2 lg:gap-20">
     <div>
       <SectionHeading id="certifications" eyebrow="Certifications">
-        <Fragment slot="title"><span class="text-gold">{award.name}.</span><br /><span class="serif">{award.claim[0]!.toUpperCase() + award.claim.slice(1)}.</span></Fragment>
+        <Fragment slot="title"><span class="marker">{award.name}</span>, and the first one in Romania.</Fragment>
         <Fragment slot="lead">{`${award.text} ${all.length} active certifications in total, with HashiCorp Terraform Associate.`}</Fragment>
       </SectionHeading>
 
-      <div data-reveal class="d-3 mt-10">
-        <p class="font-mono text-xs tracking-[0.18em] text-faint uppercase">Verify on Credly</p>
+      <div data-reveal class="d-3 mt-10 flex items-center gap-6">
+        <div
+          class="grid size-24 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_32%_28%,#fff3cf,#e9b949_45%,#b07f22_100%)] text-[#4a3507] shadow-[0_14px_30px_-12px_rgb(176_127_34/0.7),inset_0_-6px_14px_rgb(120_80_10/0.35)]"
+          aria-hidden="true"
+        >
+          <Star class="size-10" fill="currentColor" stroke-width="1" />
+        </div>
+        <div>
+          <p class="serif text-5xl leading-none">
+            {golden}<span class="text-muted">/{golden}</span>
+          </p>
+          <p class="mt-2 text-dim">certifications in the programme · {formatMonth(award.issued)}</p>
+        </div>
+      </div>
+
+      <div data-reveal class="d-4 mt-10">
+        <p class="text-xs tracking-[0.2em] text-muted uppercase">Verify on Credly</p>
         <ul class="mt-4 flex flex-wrap gap-2">
           {
             verified.map((c) => (
               <li>
                 <a
                   href={c.verifyUrl}
-                  class="chip gap-1.5 py-2 text-[13px] text-ink/90 transition-colors hover:border-gold/50 hover:text-gold"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-sm transition-colors hover:border-accent hover:text-accent"
                   aria-label={`${c.code}: verify ${c.name} on Credly`}
                 >
-                  <BadgeCheck class="size-3.5 text-gold" aria-hidden="true" />
+                  <BadgeCheck class="size-4 text-accent" aria-hidden="true" />
                   {c.code}
-                  <ArrowUpRight class="size-3 text-faint" aria-hidden="true" />
                 </a>
               </li>
             ))
           }
         </ul>
-        <a href={profile.links.kubestronaut} class="mt-6 inline-flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-ink" data-print-hide>
+        <a href={profile.links.kubestronaut} class="link mt-6 inline-flex items-center gap-1.5 text-dim hover:text-ink" data-print-hide>
           What is Golden Kubestronaut?<ArrowUpRight class="size-4" aria-hidden="true" />
         </a>
       </div>
     </div>
 
-    <div data-inview class="relative mx-auto aspect-square w-[min(100%,30rem)]" data-print-hide>
-      <svg viewBox="0 0 100 100" class="absolute inset-[9%] size-[82%] -rotate-90 overflow-visible" aria-hidden="true">
-        <defs>
-          <linearGradient id="ring-gold" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stop-color="#fff1c7"></stop>
-            <stop offset="0.5" stop-color="#f3c969"></stop>
-            <stop offset="1" stop-color="#c99a3b"></stop>
-          </linearGradient>
-        </defs>
-        <circle cx="50" cy="50" r="50" fill="none" stroke="rgb(255 255 255 / 0.08)" stroke-width="0.6"></circle>
-        <circle class="ring-progress" cx="50" cy="50" r="50" fill="none" stroke="url(#ring-gold)" stroke-width="0.9" stroke-linecap="round" pathLength="1"></circle>
-      </svg>
-
-      <ul class="ring16 absolute inset-[9%]" aria-label={`The ${golden.length} Golden Kubestronaut certifications`}>
+    <div>
+      <p data-reveal class="eyebrow">How it happened</p>
+      <ol class="relative mt-8 border-l border-line-strong">
         {
-          golden.map((c) => (
-            <li>
-              <span class="ring16-badge">
-                <span
-                  class="ring16-face grid size-11 place-items-center rounded-full border border-gold/45 bg-[#121016] font-mono text-[9.5px] font-semibold tracking-tight text-gold shadow-[0_0_24px_-6px_rgb(243_201_105/0.6)] sm:size-[3.25rem] sm:text-[10.5px]"
-                  title={c.name}
-                >
-                  {c.code}
-                </span>
-              </span>
+          profile.certJourney.map((m) => (
+            <li data-reveal class="relative pb-12 pl-9 last:pb-0">
+              <span class="tl-dot absolute top-1 -left-[7px] size-[13px] rounded-full border-2" aria-hidden="true" />
+              <p class="text-sm font-medium tracking-wide text-accent">{formatMonth(m.when)}</p>
+              <h3 class="serif mt-2 text-2xl">{m.title}</h3>
+              <p class="mt-2 leading-relaxed text-pretty text-dim">{m.text}</p>
             </li>
           ))
         }
-      </ul>
-
-      <div class="absolute inset-[30%] grid place-items-center rounded-full border border-line bg-[radial-gradient(circle_at_50%_30%,rgb(243_201_105/0.12),transparent_70%)]" aria-hidden="true">
-        <div class="text-center">
-          <Star class="mx-auto size-6 text-gold" fill="currentColor" stroke-width="1" />
-          <p class="mt-2 text-[clamp(2rem,6vw,3rem)] leading-none font-semibold tracking-[-0.04em]">
-            <span class="text-gold">{golden.length}</span><span class="text-faint">/{golden.length}</span>
-          </p>
-          <p class="mt-2 font-mono text-[10px] tracking-[0.2em] text-faint uppercase">{formatMonth(award.issued)}</p>
-        </div>
-      </div>
+      </ol>
     </div>
   </div>
 
   <div class="mx-auto mt-20 max-w-6xl px-6">
-    <div class="divider" aria-hidden="true"></div>
-    <div class="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <div data-reveal class="card grid gap-10 p-8 sm:grid-cols-2 sm:p-10 lg:grid-cols-4">
       {
-        profile.certifications.map((group, gi) => (
-          <div data-reveal class:list={[`d-${gi + 1}`]}>
-            <h3 class="font-mono text-xs tracking-[0.18em] text-faint uppercase">{group.title}</h3>
+        profile.certifications.map((group) => (
+          <div>
+            <h3 class="text-xs tracking-[0.18em] text-muted uppercase">{group.title}</h3>
             <ul class="mt-5 space-y-3.5">
               {group.items.map((c) => (
                 <li class="flex gap-3 text-sm">
-                  <span class="w-[4.6rem] shrink-0 font-mono text-[12.5px] font-medium text-gold">{c.code}</span>
+                  <span class="w-[4.6rem] shrink-0 font-semibold text-accent">{c.code}</span>
                   <span class="leading-snug text-dim">
                     {c.name}
-                    {c.note && <span class="mt-0.5 block text-xs text-faint">{c.note}</span>}
+                    {c.note && <span class="mt-0.5 block text-xs text-muted">{c.note}</span>}
                   </span>
                 </li>
               ))}

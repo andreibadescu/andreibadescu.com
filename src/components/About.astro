@@ -5,44 +5,42 @@ import { profile } from '@/data/profile';
 import SectionHeading from './SectionHeading.astro';
 ---
 
-<section id="about" aria-labelledby="about-title" class="relative py-24 sm:py-32">
+<section id="about" aria-labelledby="about-title" class="border-t border-line bg-surface/50 py-24 sm:py-32">
   <div class="mx-auto max-w-6xl px-6">
-    <SectionHeading id="about" eyebrow="About">
-      <Fragment slot="title">From Facebook games at 13 to <span class="serif text-gold">Golden Kubestronaut</span> at 24.</Fragment>
+    <SectionHeading id="about" eyebrow="How I got here">
+      <Fragment slot="title">From Facebook games at 13 to <span class="em">{profile.award.name}</span> at 24.</Fragment>
     </SectionHeading>
   </div>
-  <div class="mx-auto mt-16 grid max-w-6xl grid-cols-1 gap-16 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
+  <div class="mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-16 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
     <div>
       <div data-reveal class="flex items-center gap-5">
-        <div class="relative shrink-0 rounded-full bg-gradient-to-br from-gold via-gold/30 to-transparent p-[2px]">
-          <Image src={photo} alt={profile.photo.alt} width={88} height={88} widths={[88, 176]} sizes="88px" class="size-[88px] rounded-full object-cover" />
-        </div>
+        <Image src={photo} alt={profile.photo.alt} width={96} height={96} widths={[96, 192]} sizes="96px" class="size-24 rounded-full object-cover ring-4 ring-accent-soft" />
         <div>
-          <p class="text-lg font-semibold tracking-tight">{profile.name}</p>
-          <p class="text-sm text-dim">{profile.role} · {profile.location.city}, {profile.location.country}</p>
+          <p class="serif text-2xl">{profile.name}</p>
+          <p class="text-dim">{profile.role} · {profile.location.city}, {profile.location.country}</p>
         </div>
       </div>
 
       <div class="mt-8 space-y-5 text-[17px] leading-relaxed text-pretty text-dim">
         {
           profile.bio.map((p, i) => (
-            <p data-reveal class:list={[`d-${i + 2}`]}>
+            <p data-reveal class:list={[`d-${i + 1}`]}>
               {p}
             </p>
           ))
         }
       </div>
 
-      <div data-reveal class="d-3 mt-12 grid gap-8 sm:grid-cols-2">
+      <div data-reveal class="d-2 mt-12 grid gap-8 sm:grid-cols-2">
         <div>
-          <h3 class="font-mono text-xs tracking-[0.18em] text-faint uppercase">Education</h3>
+          <h3 class="text-xs tracking-[0.2em] text-muted uppercase">Education</h3>
           <ul class="mt-4 space-y-4">
             {
               profile.education.map((e) => (
                 <li>
-                  <p class="font-medium text-ink">{e.school}</p>
+                  <p class="font-semibold">{e.school}</p>
                   <p class="text-sm text-dim">{e.degree}</p>
-                  <p class="mt-1 font-mono text-xs text-faint">
+                  <p class="mt-1 text-sm text-muted">
                     {e.years} · {e.detail}
                   </p>
                 </li>
@@ -51,12 +49,12 @@ import SectionHeading from './SectionHeading.astro';
           </ul>
         </div>
         <div>
-          <h3 class="font-mono text-xs tracking-[0.18em] text-faint uppercase">Languages</h3>
+          <h3 class="text-xs tracking-[0.2em] text-muted uppercase">Languages</h3>
           <ul class="mt-4 space-y-3">
             {
               profile.languages.map((l) => (
                 <li>
-                  <p class="font-medium text-ink">{l.name}</p>
+                  <p class="font-semibold">{l.name}</p>
                   <p class="text-sm text-dim">{l.level}</p>
                 </li>
               ))
@@ -66,12 +64,12 @@ import SectionHeading from './SectionHeading.astro';
       </div>
     </div>
 
-    <ol class="relative self-start" aria-label="Journey">
+    <ol class="self-start" aria-label="Journey">
       {
         profile.journey.map((step) => (
-          <li data-reveal class="group grid grid-cols-[5.5rem_1fr] items-baseline gap-6 border-t border-line py-6 first:border-t-0 sm:grid-cols-[7rem_1fr]">
-            <p class="serif text-[2.6rem] leading-none text-faint transition-colors duration-500 group-hover:text-gold sm:text-5xl">{step.age}</p>
-            <p class="text-[16px] leading-relaxed text-pretty text-dim transition-colors duration-500 group-hover:text-ink">{step.text}</p>
+          <li data-reveal class="group grid grid-cols-[5rem_1fr] items-baseline gap-6 border-t border-line py-6 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_1fr]">
+            <p class="serif text-[2.4rem] leading-none text-accent italic sm:text-5xl">{step.age}</p>
+            <p class="leading-relaxed text-pretty text-dim transition-colors duration-300 group-hover:text-ink">{step.text}</p>
           </li>
         ))
       }

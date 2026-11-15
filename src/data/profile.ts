@@ -187,6 +187,22 @@ export const profile = {
 
   certifications,
 
+  /** How the Golden Kubestronaut happened, month by month (public LinkedIn posts and credential dates). */
+  certJourney: [
+    { when: '2026-05' as YearMonth, title: 'CKAD', text: 'Certified Kubernetes Application Developer.' },
+    {
+      when: '2026-08' as YearMonth,
+      title: 'Kubestronaut',
+      text: 'CKA, then CKS six days later with 93/100. In the same month, KCA and CAPA, and two days after that, five more CNCF exams in a single day.',
+    },
+    { when: '2026-09' as YearMonth, title: 'Linux and platform engineering', text: 'LFCS and CNPE, the hands-on Linux and platform engineer exams.' },
+    {
+      when: '2026-10' as YearMonth,
+      title: 'Golden Kubestronaut',
+      text: 'All 16 certifications in the programme, the first in Romania. Plus HashiCorp Terraform Associate.',
+    },
+  ],
+
   skills: [
     { area: 'Cloud and hosting', items: ['Azure', 'AKS', 'AWS', 'Bare metal', 'Entra ID', 'Key Vault', 'Ubuntu Server', 'Talos Linux'] },
     { area: 'Kubernetes and containers', items: ['Kubernetes', 'Docker', 'containerd', 'etcd', 'Helm', 'Kustomize', 'Cilium', 'Istio'] },
@@ -244,29 +260,7 @@ export const profile = {
     },
   ],
 
-  /** The hero's orbiting stack, inner ring first. Colours are each project's own accent. */
-  orbit: [
-    [
-      { name: 'Kubernetes', color: '#4f86ff' },
-      { name: 'Argo CD', color: '#ef7b4d' },
-      { name: 'Helm', color: '#9aa6ff' },
-    ],
-    [
-      { name: 'Terraform', color: '#a47be8' },
-      { name: 'Azure', color: '#3aa0ff' },
-      { name: 'AWS', color: '#ff9900' },
-      { name: 'Ansible', color: '#ff5a5a' },
-    ],
-    [
-      { name: 'Grafana', color: '#f46800' },
-      { name: 'OpenTelemetry', color: '#f5a800' },
-      { name: 'Istio', color: '#6f95e0' },
-      { name: 'Cilium', color: '#f8c517' },
-      { name: 'PostgreSQL', color: '#6b9bd1' },
-    ],
-  ],
-
-  /** The scrolling toolkit band. */
+  /** Everything I work with, shown as a list under "What I do". */
   toolkit: [
     'Kubernetes', 'Terraform', 'Argo CD', 'Helm', 'Azure', 'AKS', 'AWS', 'Ansible', 'Terragrunt', 'Docker', 'containerd',
     'Kustomize', 'Argo Rollouts', 'Azure DevOps', 'GitHub Actions', 'OpenTelemetry', 'Prometheus', 'Grafana', 'Elasticsearch',

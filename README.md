@@ -19,17 +19,20 @@ Node 24 (`.node-version`) and pnpm 10 (`packageManager`, via Corepack).
 | `pnpm test:e2e` | Browser tests (Playwright, installed Google Chrome) against `dist/` under wrangler: CSP and headers, links, 404, reveals and counters, reduced motion, no-JavaScript fallback, copy button, phone layout and menu, print. Run `pnpm build` first. |
 | `pnpm perf` | Lighthouse, mobile and desktop, median of 3, against `dist/` under wrangler. Run `pnpm build` first. |
 
-Last measured (`pnpm perf`, Nov 2026): 100 / 100 / 100 / 100 (performance, accessibility, best practices, SEO) on mobile and desktop.
+Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: mobile 99 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100.
 
 ## Design
 
-- **Look:** near-black (`#07070a`), one gold accent for the Golden Kubestronaut and the highlights, cool light for depth, film grain over everything. Tokens live in `src/styles/global.css`.
-- **Type:** Geist for text, Instrument Serif italic for one emphasis phrase per heading, Geist Mono for labels. All from Fontsource, bundled and served from this origin.
-- **Motion:** the hero rises on load with CSS only; everything below reveals on scroll (`data-reveal`, set by the script). The orbit, diagrams, marquee and borders loop in CSS, animating only transform and opacity. Under `prefers-reduced-motion`, nothing animates and every element shows its complete state. Reveals only hide content once the head snippet has marked the page as scripted, and that mark comes off if the script has not run within 3 seconds.
+Chosen from a set of 100 first-screen variants (branch `design-variants`): the conversational layout with Fraunces and Inter on warm paper.
+
+- **Look:** light only. Warm paper (`#f7f4ee`), ink, one forest-green accent; gold only for the Golden Kubestronaut medal. Tokens live in `src/styles/global.css`.
+- **Voice:** first person throughout. The hero is one sentence with the photo inline; section headings talk like a person ("What I do", "Where I’ve worked", "How I got here").
+- **Type:** Fraunces for headings (italic for the one emphasised phrase), Inter for text. Both from Fontsource, bundled and served from this origin.
+- **Motion:** the first screen rises on load and the photo pops in, with CSS only; below it, sections reveal on scroll and marker highlights draw themselves (`data-reveal`, set by the script); numbers count up; timeline dots fill as roles scroll in. Under `prefers-reduced-motion` nothing animates and every element shows its complete state. Reveals only hide content once the head snippet has marked the page as scripted, and that mark comes off if the script has not run within 3 seconds.
 
 ## Changing the content
 
-Every fact on the page is in `src/data/profile.ts`: roles, highlights, certifications and Credly links, the capability cards, the orbiting stack, the toolkit band, skills, projects, recommendations, bio, education, the availability line. Components only read from it. The source is the public LinkedIn profile; when LinkedIn changes, change this file. The years-of-experience figure is computed from `careerStart` at build time.
+Every fact on the page is in `src/data/profile.ts`: roles, highlights, certifications and Credly links, the capability list, the toolkit, the certification story, skills, projects, recommendations, bio, education, the availability line. Components only read from it. The source is the public LinkedIn profile; when LinkedIn changes, change this file. The years-of-experience figure is computed from `careerStart` at build time.
 
 The link-preview image (`/og.png`) and the icons are rendered at build time from the same data by `src/lib/brand.ts` (resvg, the site fonts and `src/assets/andrei.jpg`), so they never go stale.
 
@@ -38,9 +41,8 @@ The link-preview image (`/og.png`) and the icons are rendered at build time from
 ```
 src/data/profile.ts       every fact on the page
 src/components/           one component per section, composed in src/pages/index.astro
-src/components/visuals/   the animated diagrams on the capability cards (CSS and SVG only)
 src/components/logos/     employer logos, one colour (currentColor)
-src/scripts/motion.ts     the only script: scroll reveals, count-ups, card spotlight, nav state, copy email
+src/scripts/motion.ts     the only script: scroll reveals, count-ups, nav state, mobile menu, copy email
 src/layouts/Base.astro    <head>: fonts, meta, Open Graph, JSON-LD (src/lib/schema.ts)
 src/lib/brand.ts          build-time OG image and icons (src/pages/*.png.ts, *.ico.ts, *.svg.ts)
 src/styles/global.css     design tokens, fonts, motion primitives, reduced motion, print stylesheet

@@ -1,67 +1,51 @@
 ---
-import { ArrowRight, Star } from '@lucide/astro';
+import { Image } from 'astro:assets';
+import { ArrowRight } from '@lucide/astro';
+import photo from '@/assets/andrei.jpg';
 import { profile } from '@/data/profile';
 import GitHub from './icons/GitHub.astro';
 import LinkedIn from './icons/LinkedIn.astro';
 import AccessGroup from './logos/AccessGroup.astro';
 import Bitdefender from './logos/Bitdefender.astro';
 import Luxoft from './logos/Luxoft.astro';
-import Orbit from './Orbit.astro';
 ---
 
-<section id="top" class="relative overflow-hidden">
-  <div class="aurora fade-in" aria-hidden="true"></div>
-  <div class="stars fade-in" aria-hidden="true"></div>
-  <div class="grid-lines" aria-hidden="true"></div>
+<section id="top" class="relative">
+  <div class="mx-auto max-w-6xl px-6 pt-36 pb-20 sm:pt-44 lg:pb-24">
+    <p class="rise eyebrow">Hello, nice to meet you</p>
 
-  <div class="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-6 pt-32 pb-16 sm:pt-40 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-12 lg:pt-44 lg:pb-24 xl:grid-cols-[minmax(0,1fr)_28rem]">
-    <div>
-      <a
-        href="#certifications"
-        class="rise group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-gold/30 bg-gold/[0.07] py-1 pr-3.5 pl-1 text-[13px] text-gold transition-colors hover:border-gold/60 sm:text-sm"
-      >
-        <span class="sheen absolute inset-0" aria-hidden="true"></span>
-        <span class="grid size-6 place-items-center rounded-full bg-gold text-bg">
-          <Star class="size-3.5" fill="currentColor" stroke-width="1" aria-hidden="true" />
-        </span>
-        <span>{profile.award.name} · {profile.award.claim}</span>
-        <ArrowRight class="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-      </a>
+    <h1 class="rise d-1 serif mt-8 text-[clamp(2.25rem,4.9vw,4.35rem)] leading-[1.12]">
+      I’m Andrei<Image
+        src={photo}
+        alt={profile.photo.alt}
+        width={96}
+        height={96}
+        widths={[96, 192]}
+        sizes="96px"
+        loading="eager"
+        class="pop d-3 mx-[0.12em] inline-block size-[0.92em] -translate-y-[0.07em] rounded-full object-cover align-middle ring-4 ring-accent-soft"
+      />a {profile.role} keeping <span class="marker marker-load d-9">{profile.devices} devices</span> online, and Romania’s first <span class="em">{profile.award.name}.</span>
+    </h1>
 
-      <h1 class="mt-8 text-[clamp(2.6rem,5.3vw,4.35rem)] leading-[0.98] font-semibold tracking-[-0.048em]">
-        <span class="rise d-1 block text-sheen">Reliable platforms</span>
-        <span class="rise d-2 block text-sheen">for systems that</span>
-        <span class="rise d-3 block pb-2"><span class="serif text-gold pr-2 text-[1.1em] leading-none">can’t go down.</span></span>
-      </h1>
+    <p class="rise d-3 mt-8 max-w-2xl text-lg leading-relaxed text-pretty text-dim sm:text-xl">
+      I build and run the Kubernetes, cloud and CI/CD platforms behind healthcare and personal-safety devices across the UK and Spain, at {profile.employer} in {
+        profile.location.city
+      }.
+    </p>
 
-      <p class="rise d-4 mt-6 max-w-xl text-lg leading-relaxed text-pretty text-dim sm:text-xl">
-        I’m <span class="font-medium text-ink">{profile.name}</span>, a {profile.role} with {profile.years} years in production.
-        I manage the Kubernetes, cloud and CI/CD infrastructure behind <span class="text-ink">{profile.devices} healthcare and personal-safety devices</span> across
-        the UK and Spain.
-      </p>
-
-      <div class="rise d-5 mt-10 flex flex-wrap items-center gap-3" data-print-hide>
-        <a href="#contact" class="btn btn-primary">Get in touch<ArrowRight class="arrow size-4" aria-hidden="true" /></a>
-        <a href="#experience" class="btn btn-ghost">View experience</a>
-        <span class="mx-1 hidden h-6 w-px bg-line-strong sm:block" aria-hidden="true"></span>
-        <a href={profile.links.linkedin} rel="me" aria-label="LinkedIn" class="btn btn-ghost w-[2.875rem] px-0"><LinkedIn class="size-4" /></a>
-        <a href={profile.links.github} rel="me" aria-label="GitHub" class="btn btn-ghost w-[2.875rem] px-0"><GitHub class="size-4" /></a>
-      </div>
+    <div class="rise d-4 mt-10 flex flex-wrap items-center gap-3" data-print-hide>
+      <a href="#contact" class="btn btn-primary">Get in touch<ArrowRight class="arrow size-4" aria-hidden="true" /></a>
+      <a href="#experience" class="btn btn-secondary">View experience</a>
+      <a href={profile.links.linkedin} rel="me" aria-label="LinkedIn" class="btn btn-secondary w-12 px-0"><LinkedIn class="size-4" /></a>
+      <a href={profile.links.github} rel="me" aria-label="GitHub" class="btn btn-secondary w-12 px-0"><GitHub class="size-4" /></a>
     </div>
 
-    <div class="fade-in d-3" data-print-hide>
-      <Orbit />
-    </div>
-  </div>
-
-  <div class="relative mx-auto max-w-6xl px-6 pb-20">
-    <div class="divider" aria-hidden="true"></div>
-    <div class="rise d-6 flex flex-col items-center gap-6 pt-10 sm:flex-row sm:justify-between">
-      <p class="font-mono text-xs tracking-[0.18em] text-faint uppercase">Where I’ve shipped</p>
-      <ul class="flex flex-wrap items-center justify-center gap-x-12 gap-y-6 text-faint">
-        <li><a href="https://www.theaccessgroup.com/" class="block transition-colors duration-300 hover:text-ink"><AccessGroup class="h-7 w-auto" /></a></li>
-        <li><a href="https://www.luxoft.com/" class="block transition-colors duration-300 hover:text-ink"><Luxoft class="h-7 w-auto" /></a></li>
-        <li><a href="https://www.bitdefender.com/" class="block transition-colors duration-300 hover:text-ink"><Bitdefender class="h-5 w-auto" /></a></li>
+    <div class="rise d-5 mt-20 flex flex-col gap-6 border-t border-line pt-9 sm:flex-row sm:items-center sm:gap-12">
+      <p class="text-xs tracking-[0.2em] text-muted uppercase">Where I’ve shipped</p>
+      <ul class="flex flex-wrap items-center gap-x-12 gap-y-5 text-muted">
+        <li><a href="https://www.theaccessgroup.com/" class="block transition-colors hover:text-ink"><AccessGroup class="h-7 w-auto" /></a></li>
+        <li><a href="https://www.luxoft.com/" class="block transition-colors hover:text-ink"><Luxoft class="h-7 w-auto" /></a></li>
+        <li><a href="https://www.bitdefender.com/" class="block transition-colors hover:text-ink"><Bitdefender class="h-5 w-auto" /></a></li>
       </ul>
     </div>
   </div>

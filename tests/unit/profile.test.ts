@@ -60,8 +60,11 @@ describe('page structure', () => {
     expect(profile.capabilities.map((c) => c.id)).toEqual(['kubernetes', 'gitops', 'iac', 'observability', 'security', 'cicd', 'reliability']);
   });
 
-  it('fills the orbit rings with 3, 4 and 5 names, the angles Orbit.astro lays out', () => {
-    expect(profile.orbit.map((ring) => ring.length)).toEqual([3, 4, 5]);
+  it('tells the certification story in date order, ending with the award', () => {
+    const months = profile.certJourney.map((m) => m.when);
+    expect([...months].sort()).toEqual(months);
+    expect(profile.certJourney.at(-1)?.title).toBe(profile.award.name);
+    expect(profile.certJourney.at(-1)?.when).toBe(profile.award.issued);
   });
 });
 

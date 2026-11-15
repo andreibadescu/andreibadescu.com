@@ -10,26 +10,28 @@ const initials = (name: string) =>
     .join('');
 ---
 
-<section id="recommendations" aria-labelledby="recommendations-title" class="relative py-24 sm:py-32">
+<section id="recommendations" aria-labelledby="recommendations-title" class="border-t border-line py-24 sm:py-32">
   <div class="mx-auto max-w-6xl px-6">
-    <SectionHeading id="recommendations" eyebrow="Recommendations" align="center">
-      <Fragment slot="title">In the words of <span class="serif text-gold">the people I work with.</span></Fragment>
+    <SectionHeading id="recommendations" eyebrow="Kind words" align="center">
+      <Fragment slot="title">What it’s like to <span class="marker">work with me</span>.</Fragment>
     </SectionHeading>
 
-    <ul class="mt-16 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <ul class="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-2">
       {
         profile.recommendations.map((r, i) => (
-          <li data-reveal data-spotlight class:list={['card spotlight', `d-${i + 1}`]}>
-            <figure class="relative flex h-full flex-col p-8 sm:p-10">
-              <span class="serif block h-12 text-[5.5rem] leading-[0.9] text-gold select-none" aria-hidden="true">“</span>
-              <blockquote class="serif relative text-[1.65rem] leading-[1.35] text-pretty text-ink/95 sm:text-[1.85rem]">{r.quote}</blockquote>
-              <figcaption class="mt-auto flex items-center gap-3.5 pt-10">
-                <span class="grid size-11 place-items-center rounded-full border border-line-strong bg-white/[0.04] text-sm font-semibold text-ink" aria-hidden="true">
+          <li data-reveal class:list={['card flex', `d-${i + 1}`]}>
+            <figure class="flex h-full flex-col p-8 sm:p-10">
+              <span class="serif block h-11 text-7xl leading-[0.9] text-accent select-none" aria-hidden="true">
+                “
+              </span>
+              <blockquote class="serif text-[1.45rem] leading-[1.45] text-pretty italic sm:text-[1.6rem]">{r.quote}</blockquote>
+              <figcaption class="mt-auto flex items-center gap-3.5 pt-8">
+                <span class="grid size-11 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent" aria-hidden="true">
                   {initials(r.name)}
                 </span>
                 <span>
-                  <span class="block font-medium text-ink">{r.name}</span>
-                  <span class="block text-sm text-faint">{r.context}</span>
+                  <span class="block font-semibold">{r.name}</span>
+                  <span class="block text-sm text-muted">{r.context}</span>
                 </span>
               </figcaption>
             </figure>
@@ -38,7 +40,7 @@ const initials = (name: string) =>
       }
     </ul>
     <p data-reveal class="mt-10 text-center" data-print-hide>
-      <a href={profile.links.linkedin} class="inline-flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-ink">
+      <a href={profile.links.linkedin} class="link inline-flex items-center gap-1.5 text-dim hover:text-ink">
         All {profile.recommendationCount} recommendations on LinkedIn<ArrowUpRight class="size-4" aria-hidden="true" />
       </a>
     </p>

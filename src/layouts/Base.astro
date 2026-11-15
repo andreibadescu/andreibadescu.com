@@ -1,8 +1,9 @@
 ---
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
-import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import serifItalicLatin from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import serifLatin from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
+import serifItalicLatin from '@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2?url';
+import sansLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import photo from '@/assets/andrei.jpg';
 import { profile } from '@/data/profile';
 import { profileSchema } from '@/lib/schema';
@@ -40,16 +41,17 @@ const schema = profileSchema(profile, new URL(avatar.src, profile.url).href);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#07070a" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f7f4ee" />
     <meta name="author" content={profile.name} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={serifItalicLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content={profile.name} />
@@ -69,12 +71,11 @@ const schema = profileSchema(profile, new URL(avatar.src, profile.url).href);
 
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
-  <body class="min-h-dvh bg-bg text-ink antialiased">
+  <body class="min-h-dvh bg-paper text-ink antialiased">
     <!--email_off-->
     <a class="skip-link" href="#main" data-print-hide>Skip to content</a>
-    <div class="progress fixed inset-x-0 top-0 z-[60] h-px bg-gradient-to-r from-transparent via-gold to-transparent" data-print-hide aria-hidden="true"></div>
+    <div class="progress fixed inset-x-0 top-0 z-[60] h-0.5 bg-accent" data-print-hide aria-hidden="true"></div>
     <slot />
-    <div class="grain" aria-hidden="true"></div>
     <!--/email_off-->
     <script>
       import '../scripts/motion.ts';

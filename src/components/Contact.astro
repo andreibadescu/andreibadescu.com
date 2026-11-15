@@ -5,31 +5,30 @@ import GitHub from './icons/GitHub.astro';
 import LinkedIn from './icons/LinkedIn.astro';
 ---
 
-<section id="contact" aria-labelledby="contact-title" class="relative px-4 py-24 sm:px-6 sm:py-32">
-  <div data-reveal class="border-orbit relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-elevated px-6 py-20 text-center sm:px-12 sm:py-28">
-    <div class="aurora opacity-80" aria-hidden="true"></div>
-    <div class="stars" aria-hidden="true"></div>
+<section id="contact" aria-labelledby="contact-title" class="px-4 py-24 sm:px-6 sm:py-32">
+  <div data-reveal class="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-accent px-6 py-20 text-center text-paper sm:px-12 sm:py-24">
+    <div class="pointer-events-none absolute -top-40 -right-40 size-[28rem] rounded-full bg-white/[0.06]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-white/[0.05]" aria-hidden="true"></div>
     <div class="relative">
-      <p class="eyebrow">Contact</p>
-      <h2 id="contact-title" class="mx-auto mt-6 max-w-4xl text-[clamp(2.5rem,6.5vw,5rem)] leading-[1] font-semibold tracking-[-0.045em] text-balance">
-        <span class="text-sheen">Let’s build something</span>
-        <span class="serif text-gold pr-2">reliable.</span>
+      <p class="text-[15px] text-paper/90">Say hello</p>
+      <h2 id="contact-title" class="serif mx-auto mt-5 max-w-3xl text-[clamp(2.4rem,6vw,4.6rem)] leading-[1.05] text-balance">
+        Hiring for DevOps or platform? <span class="italic">Let’s talk.</span>
       </h2>
-      <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-pretty text-dim">{profile.availability}</p>
+      <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-pretty text-paper/90">{profile.availability}</p>
 
       <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
-        <a href={`mailto:${profile.email}`} class="btn btn-primary">Email me<ArrowRight class="arrow size-4" aria-hidden="true" /></a>
-        <button type="button" data-copy={profile.email} class="group btn btn-ghost font-mono text-[13px] font-normal" aria-live="polite">
+        <a href={`mailto:${profile.email}`} class="btn bg-paper text-ink shadow-[0_12px_30px_-12px_rgb(0_0_0/0.45)]">Email me<ArrowRight class="arrow size-4" aria-hidden="true" /></a>
+        <button type="button" data-copy={profile.email} class="group btn border border-paper/25 text-paper hover:border-paper/50" aria-live="polite">
           <span class="inline-flex items-center gap-2 group-data-[state=copied]:hidden"><Copy class="size-4" aria-hidden="true" />{profile.email}</span>
-          <span class="hidden items-center gap-2 text-ok group-data-[state=copied]:inline-flex"><Check class="size-4" aria-hidden="true" />Copied to clipboard</span>
+          <span class="hidden items-center gap-2 group-data-[state=copied]:inline-flex"><Check class="size-4" aria-hidden="true" />Copied to clipboard</span>
         </button>
       </div>
       <div class="mt-4 flex items-center justify-center gap-3">
-        <a href={profile.links.linkedin} rel="me" class="btn btn-ghost h-10 px-4 text-sm"><LinkedIn class="size-4" />LinkedIn</a>
-        <a href={profile.links.github} rel="me" class="btn btn-ghost h-10 px-4 text-sm"><GitHub class="size-4" />GitHub</a>
+        <a href={profile.links.linkedin} rel="me" class="btn h-10 border border-paper/25 px-4 text-sm text-paper hover:border-paper/50"><LinkedIn class="size-4" />LinkedIn</a>
+        <a href={profile.links.github} rel="me" class="btn h-10 border border-paper/25 px-4 text-sm text-paper hover:border-paper/50"><GitHub class="size-4" />GitHub</a>
       </div>
 
-      <ul class="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-faint">
+      <ul class="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-paper/90">
         <li class="flex items-center gap-2"><MapPin class="size-4" aria-hidden="true" />{profile.location.city}, {profile.location.country}</li>
         <li class="flex items-center gap-2"><Clock class="size-4" aria-hidden="true" />{profile.location.timezone}</li>
         <li class="flex items-center gap-2"><Languages class="size-4" aria-hidden="true" />{profile.languages.map((l) => l.name).join(', ')}</li>

@@ -8,8 +8,8 @@ test('the home page loads cleanly, with one small same-origin script and no cons
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('h1')).toContainText('Reliable platforms');
-  await expect(page.locator('h1')).toContainText('can’t go down.');
+  await expect(page.locator('h1')).toContainText('I’m Andrei');
+  await expect(page.locator('h1')).toContainText('Golden Kubestronaut.');
   // Every image declares its size, so nothing shifts while it loads.
   expect(await page.locator('img:not([width]), img:not([height])').count()).toBe(0);
   // Scripts: only same-origin files (plus the CSP-hashed head snippet and the JSON-LD data block).
@@ -86,7 +86,7 @@ test('icons, preview image, robots and sitemap are served', async ({ request }) 
 test('unknown paths get the 404 page with a 404 status', async ({ page }) => {
   const res = await page.goto('/no-such-page');
   expect(res?.status()).toBe(404);
-  await expect(page.locator('h1')).toHaveText('This page drifted out of orbit.');
+  await expect(page.locator('h1')).toHaveText('This page wandered off.');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
@@ -163,10 +163,10 @@ test.describe('on a phone', () => {
   });
 });
 
-test('printing hides the navigation and the decorative art', async ({ page }) => {
+test('printing hides the navigation and the buttons', async ({ page }) => {
   await page.goto('/');
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('header')).toBeHidden();
-  await expect(page.locator('.orbit')).toBeHidden();
+  await expect(page.locator('#top .btn').first()).toBeHidden();
   await expect(page.locator('#experience')).toBeVisible();
 });

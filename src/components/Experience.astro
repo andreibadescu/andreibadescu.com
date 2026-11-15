@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight } from '@lucide/astro';
+import { ArrowUpRight, Check } from '@lucide/astro';
 import { profile } from '@/data/profile';
 import { formatDuration, formatMonth, monthsBetween, type YearMonth } from '@/lib/dates';
 import AccessGroup from './logos/AccessGroup.astro';
@@ -15,66 +15,66 @@ const logos: Record<string, { component: typeof AccessGroup; cls: string }> = {
 const range = (start: YearMonth, end?: YearMonth) => `${formatMonth(start)} – ${end ? formatMonth(end) : 'Present'}`;
 ---
 
-<section id="experience" aria-labelledby="experience-title" class="relative py-24 sm:py-32">
-  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-14 px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:gap-20">
+<section id="experience" aria-labelledby="experience-title" class="border-t border-line bg-surface/50 py-24 sm:py-32">
+  <div class="mx-auto grid max-w-6xl grid-cols-1 gap-14 px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-20">
     <div class="lg:sticky lg:top-32 lg:self-start">
-      <SectionHeading id="experience" eyebrow="Experience">
-        <Fragment slot="title">{profile.years} years in <span class="serif text-gold">production.</span></Fragment>
+      <SectionHeading id="experience" eyebrow="Where I’ve worked">
+        <Fragment slot="title">{profile.years} years of keeping <span class="em">production</span> calm.</Fragment>
         <Fragment slot="lead">From intern to senior engineer, across cybersecurity, IT services and healthcare IoT.</Fragment>
       </SectionHeading>
-      <a data-reveal href={profile.links.linkedin} class="d-3 mt-8 inline-flex items-center gap-1.5 text-sm text-dim transition-colors hover:text-ink" data-print-hide>
+      <a data-reveal href={profile.links.linkedin} class="d-3 link mt-8 inline-flex items-center gap-1.5 text-dim hover:text-ink" data-print-hide>
         Full history on LinkedIn<ArrowUpRight class="size-4" aria-hidden="true" />
       </a>
     </div>
 
-    <ol class="relative border-l border-line">
+    <ol class="relative border-l border-line-strong">
       {
         profile.experience.map((role) => {
           const start = role.positions.at(-1)!.start;
           const end = role.positions[0]!.end;
           const logo = logos[role.company];
           return (
-            <li data-inview class="relative pb-16 pl-8 last:pb-0 sm:pl-12">
-              <span class="tl-dot absolute top-1.5 -left-[7px] size-[13px] rounded-full border-2" aria-hidden="true" />
-              <div data-reveal>
-                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-                  <a href={role.url} class="text-ink/80 transition-colors hover:text-ink" aria-label={role.company}>
-                    {logo ? <logo.component class:list={['w-auto', logo.cls]} aria-hidden="true" /> : <span class="text-lg font-semibold">{role.company}</span>}
-                  </a>
-                  <p class="font-mono text-xs tracking-wide text-faint">
-                    {range(start, end)}
-                    {end && <span> · {formatDuration(monthsBetween(start, end))}</span>}
-                  </p>
-                </div>
-                <div class="mt-5 space-y-1">
-                  {role.positions.map((p, i) => (
-                    <h3 class:list={['flex flex-wrap items-baseline gap-x-3 tracking-tight', i === 0 ? 'text-2xl font-semibold' : 'text-lg font-medium text-dim']}>
-                      {p.title}
-                      {role.positions.length > 1 && <span class="font-mono text-xs font-normal tracking-wide text-faint">{range(p.start, p.end)}</span>}
-                    </h3>
-                  ))}
-                </div>
-                <p class="mt-1 text-sm text-faint">
-                  {role.company} · {role.location}
+            <li data-reveal class="relative pb-16 pl-8 last:pb-0 sm:pl-12">
+              <span class="tl-dot absolute top-1 -left-[7px] size-[13px] rounded-full border-2" aria-hidden="true" />
+              <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <a href={role.url} class="text-ink/75 transition-colors hover:text-ink" aria-label={role.company}>
+                  {logo ? <logo.component class:list={['w-auto', logo.cls]} aria-hidden="true" /> : <span class="font-semibold">{role.company}</span>}
+                </a>
+                <p class="text-sm text-muted tabular-nums">
+                  {range(start, end)}
+                  {end && <span> · {formatDuration(monthsBetween(start, end))}</span>}
                 </p>
-                <p class="mt-5 max-w-2xl text-[17px] leading-relaxed text-pretty text-dim">{role.summary}</p>
-                {role.projects && (
-                  <ul class="mt-5 flex flex-wrap gap-2" aria-label="Projects">
-                    {role.projects.map((p) => (
-                      <li class="chip border-gold/20 text-gold/90">{p}</li>
-                    ))}
-                  </ul>
-                )}
               </div>
+              <div class="mt-5 space-y-1">
+                {role.positions.map((p, i) => (
+                  <h3 class:list={['flex flex-wrap items-baseline gap-x-3', i === 0 ? 'serif text-[1.75rem] leading-tight' : 'text-lg text-dim']}>
+                    {p.title}
+                    {role.positions.length > 1 && <span class="font-sans text-sm text-muted tabular-nums">{range(p.start, p.end)}</span>}
+                  </h3>
+                ))}
+              </div>
+              <p class="mt-1 text-sm text-muted">
+                {role.company} · {role.location}
+              </p>
+              <p class="mt-5 max-w-2xl text-[17px] leading-relaxed text-pretty text-dim">{role.summary}</p>
+              {role.projects && (
+                <ul class="mt-5 flex flex-wrap gap-2" aria-label="Projects">
+                  {role.projects.map((p) => (
+                    <li class="chip bg-accent-soft text-accent">{p}</li>
+                  ))}
+                </ul>
+              )}
               {role.highlights && (
                 <ul class="mt-10 grid gap-x-10 gap-y-7 sm:grid-cols-2">
-                  {role.highlights.map((h, i) => (
-                    <li data-reveal class:list={[`d-${(i % 2) + 1}`]}>
-                      <p class="flex items-center gap-2.5 font-medium text-ink">
-                        <span class="size-1.5 rounded-full bg-gold" aria-hidden="true" />
-                        {h.title}
-                      </p>
-                      <p class="mt-2 pl-4 text-[15px] leading-relaxed text-pretty text-dim">{h.text}</p>
+                  {role.highlights.map((h) => (
+                    <li class="flex gap-3">
+                      <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft text-accent" aria-hidden="true">
+                        <Check class="size-3" stroke-width="3" />
+                      </span>
+                      <div>
+                        <p class="font-semibold">{h.title}</p>
+                        <p class="mt-1.5 text-[15px] leading-relaxed text-pretty text-dim">{h.text}</p>
+                      </div>
                     </li>
                   ))}
                 </ul>

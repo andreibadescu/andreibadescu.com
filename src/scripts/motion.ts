@@ -48,15 +48,6 @@ if (!reduceMotion) {
   document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => counters.observe(el));
 }
 
-// Spotlight: cards light up under the cursor.
-document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((el) => {
-  el.addEventListener('pointermove', (ev) => {
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--x', `${ev.clientX - r.left}px`);
-    el.style.setProperty('--y', `${ev.clientY - r.top}px`);
-  });
-});
-
 // Navigation: glass once the page scrolls, and the link of the section in view is marked current.
 const nav = document.querySelector('[data-nav]');
 const onScroll = () => nav?.classList.toggle('is-scrolled', window.scrollY > 24);

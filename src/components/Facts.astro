@@ -1,0 +1,20 @@
+---
+import { profile } from '@/data/profile';
+
+const fmt = new Intl.NumberFormat('en-US');
+---
+
+<section aria-label="At a glance" class="border-y border-line bg-surface/70">
+  <dl class="mx-auto grid max-w-6xl grid-cols-2 px-6 lg:grid-cols-4">
+    {
+      profile.stats.map((s, i) => (
+        <div data-reveal class:list={[`d-${i + 1}`, 'flex flex-col-reverse justify-end gap-3 py-10 pr-4', i % 2 === 1 && 'border-l border-line pl-6', i > 1 && 'border-t border-line lg:border-t-0', i === 2 && 'lg:border-l lg:pl-6']}>
+          <dt class="max-w-[15rem] text-[15px] leading-snug text-pretty text-dim">{s.label}</dt>
+          <dd class="serif text-[clamp(2.4rem,4.6vw,3.4rem)] leading-none tabular-nums">
+            <span data-count={s.count} data-suffix={s.suffix}>{`${fmt.format(s.count)}${s.suffix}`}</span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

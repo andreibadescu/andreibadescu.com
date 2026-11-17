@@ -19,7 +19,7 @@ Node 24 (`.node-version`) and pnpm 10 (`packageManager`, via Corepack).
 | `pnpm test:e2e` | Browser tests (Playwright, installed Google Chrome) against `dist/` under wrangler: CSP and headers, links, 404, reveals and counters, reduced motion, no-JavaScript fallback, copy button, phone layout and menu, print. Run `pnpm build` first. |
 | `pnpm perf` | Lighthouse, mobile and desktop, median of 3, against `dist/` under wrangler. Run `pnpm build` first. |
 
-Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: mobile 100 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100.
+Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: mobile 99 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100.
 
 ## Design
 

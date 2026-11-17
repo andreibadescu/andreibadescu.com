@@ -12,13 +12,27 @@ interface Props {
   description?: string;
   path?: string;
   noindex?: boolean;
+  /** Link-preview image path; defaults to the profile card. */
+  image?: string;
+  imageAlt?: string;
+  /** Structured data; defaults to the profile page. */
+  schema?: Record<string, unknown>;
+  article?: { published: Date; tags: string[] };
 }
 
-const { title = `${profile.name} – ${profile.role} | ${profile.award.name}`, description = profile.description, path = '/', noindex = false } = Astro.props;
+const {
+  title = `${profile.name} – ${profile.role} | ${profile.award.name}`,
+  description = profile.description,
+  path = '/',
+  noindex = false,
+  image = '/og.png',
+  imageAlt = `${profile.name}, ${profile.role}. ${profile.award.name}, ${profile.award.claim}.`,
+  article,
+} = Astro.props;
 const canonical = new URL(path, profile.url).href;
-const ogImage = new URL('/og.png', profile.url).href;
+const ogImage = new URL(image, profile.url).href;
 const avatar = await getImage({ src: photo, width: 200, format: 'jpg' });
-const schema = profileSchema(profile, new URL(avatar.src, profile.url).href);
+const schema = Astro.props.schema ?? profileSchema(profile, new URL(avatar.src, profile.url).href);
 ---
 
 <!doctype html>
@@ -48,10 +62,11 @@ const schema = profileSchema(profile, new URL(avatar.src, profile.url).href);
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name} – Devlog`} href="/devlog/rss.xml" />
     <link rel="preload" href={displayLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
 
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content={article ? 'article' : 'profile'} />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -59,9 +74,21 @@ const schema = profileSchema(profile, new URL(avatar.src, profile.url).href);
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${profile.name}, ${profile.role}. ${profile.award.name}, ${profile.award.claim}.`} />
-    <meta property="profile:first_name" content={profile.name.split(' ')[0]} />
-    <meta property="profile:last_name" content={profile.name.split(' ').slice(1).join(' ')} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {
+      article ? (
+        <>
+          <meta property="article:published_time" content={article.published.toISOString()} />
+          <meta property="article:author" content={profile.url} />
+          {article.tags.map((t) => <meta property="article:tag" content={t} />)}
+        </>
+      ) : (
+        <>
+          <meta property="profile:first_name" content={profile.name.split(' ')[0]} />
+          <meta property="profile:last_name" content={profile.name.split(' ').slice(1).join(' ')} />
+        </>
+      )
+    }
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />

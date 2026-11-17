@@ -2,11 +2,21 @@
 import { ArrowUpRight, Menu, X } from '@lucide/astro';
 import { profile } from '@/data/profile';
 
+interface Props {
+  /** On the home page sections are in-page anchors; elsewhere they point back to the home page. */
+  home?: boolean;
+  /** Marks the Devlog link as the current section. */
+  devlog?: boolean;
+}
+
+const { home = false, devlog = false } = Astro.props;
+const to = (hash: string) => (home ? hash : `/${hash}`);
 const links = [
   ['Expertise', '#expertise'],
   ['Experience', '#experience'],
   ['Credentials', '#certifications'],
   ['Projects', '#projects'],
+  ['Devlog', '/devlog'],
   ['About', '#about'],
 ] as const;
 ---
@@ -14,7 +24,7 @@ const links = [
 <header data-nav data-print-hide class="fixed inset-x-0 top-0 z-50">
   <div class="nav-shell backdrop-blur-md">
     <div class="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-6">
-      <a href="#top" class="flex items-center gap-3">
+      <a href={home ? '#top' : '/'} class="flex items-center gap-3">
         <span class="grid size-9 place-items-center border border-accent/50 font-mono text-sm text-accent" aria-hidden="true">{profile.name.split(' ').map((n) => n[0]).join('')}</span>
         <span class="display sr-only text-base sm:not-sr-only">{profile.name}<span class="text-accent">.</span></span>
       </a>
@@ -23,16 +33,22 @@ const links = [
           {
             links.map(([label, href]) => (
               <li>
-                <a data-nav-link href={href} class="nav-link block px-3 py-2 transition-colors hover:text-ink">
-                  {label}
-                </a>
+                {href.startsWith('#') ? (
+                  <a data-nav-link href={to(href)} class="nav-link block px-3 py-2 transition-colors hover:text-ink">
+                    {label}
+                  </a>
+                ) : (
+                  <a href={href} aria-current={devlog ? 'page' : undefined} class="nav-link block px-3 py-2 transition-colors hover:text-ink">
+                    {label}
+                  </a>
+                )}
               </li>
             ))
           }
         </ul>
       </nav>
       <div class="flex items-center gap-2">
-        <a href="#contact" class="btn btn-secondary min-h-10 px-4 text-xs">Get in touch<ArrowUpRight class="size-3.5" aria-hidden="true" /></a>
+        <a href={to('#contact')} class="btn btn-secondary min-h-10 px-4 text-xs">Get in touch<ArrowUpRight class="size-3.5" aria-hidden="true" /></a>
         <button
           type="button"
           popovertarget="menu"
@@ -60,7 +76,7 @@ const links = [
       {
         links.map(([label, href]) => (
           <li>
-            <a href={href} class="flex items-center justify-between rounded px-4 py-3.5 text-lg hover:bg-sunken">
+            <a href={href.startsWith('#') ? to(href) : href} class="flex items-center justify-between rounded px-4 py-3.5 text-lg hover:bg-sunken">
               {label}
               <ArrowUpRight class="size-4 text-muted" aria-hidden="true" />
             </a>

@@ -172,3 +172,48 @@ test('printing hides the navigation and the buttons', async ({ page }) => {
   await expect(page.locator('#top .btn').first()).toBeHidden();
   await expect(page.locator('#experience')).toBeVisible();
 });
+
+test.describe('devlog', () => {
+  test('the home page links to the devlog and its latest posts', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('header nav a[href="/devlog"]')).toHaveCount(1);
+    await expect(page.locator('#devlog a[href^="/devlog/"]').first()).toBeVisible();
+  });
+
+  test('the index lists every post, and every post renders cleanly under the CSP', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/devlog');
+    await expect(page.locator('h1')).toHaveCount(1);
+    const links = [...new Set(await page.locator('main ol a[href^="/devlog/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!)))];
+    expect(links.length).toBeGreaterThanOrEqual(30);
+    for (const href of links) {
+      const res = await page.goto(href);
+      expect(res?.status(), href).toBe(200);
+      await expect(page.locator('h1'), href).toHaveCount(1);
+      await expect(page.locator('.prose h2').first(), href).toBeVisible();
+      expect(await page.locator('meta[property="og:image"]').getAttribute('content'), href).toContain(`${href}.png`);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('code blocks are highlighted with classes, and the article links back home', async ({ page }) => {
+    await page.goto('/devlog/how-containers-are-created');
+    await expect(page.locator('.prose pre code .token').first()).toBeVisible();
+    await expect(page.locator('header nav a[href="/#expertise"]')).toHaveCount(1);
+    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
+    expect(data['@type']).toBe('BlogPosting');
+  });
+
+  test('tag pages, the RSS feed and the article preview images are served', async ({ page, request }) => {
+    const res = await page.goto('/devlog/tags/kubernetes');
+    expect(res?.status()).toBe(200);
+    await expect(page.locator('main ol li').first()).toBeVisible();
+    const rss = await request.get('/devlog/rss.xml');
+    expect(rss.status()).toBe(200);
+    expect(await rss.text()).toContain('<item>');
+    const png = await request.get('/devlog/graceful-termination.png');
+    expect(png.headers()['content-type']).toContain('image/png');
+  });
+});

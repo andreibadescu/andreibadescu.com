@@ -14,6 +14,8 @@ export default defineConfig({
     // /404.html rather than /404/index.html, so Cloudflare Pages serves it directly.
     format: 'file',
   },
+  // Prism marks code up with classes, which the hash-only style-src allows; Shiki would write style attributes.
+  markdown: { syntaxHighlight: 'prism' },
   compressHTML: true,
   devToolbar: { enabled: false },
   vite: {

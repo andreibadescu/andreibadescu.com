@@ -1,0 +1,23 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import { getPosts } from '@/lib/devlog';
+import PostList from './PostList.astro';
+import SectionHeading from './SectionHeading.astro';
+
+const posts = await getPosts();
+---
+
+<section id="devlog" aria-labelledby="devlog-title" class="border-t border-line py-24 sm:py-32" data-print-hide>
+  <div class="mx-auto max-w-6xl px-6">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <SectionHeading id="devlog" eyebrow="07 / Devlog">
+        <Fragment slot="title">Notes from <span class="em">production.</span></Fragment>
+        <Fragment slot="lead">What I learn running Kubernetes, Linux and cloud networking, written down so I only have to learn it once.</Fragment>
+      </SectionHeading>
+      <a data-reveal href="/devlog" class="btn btn-secondary">All {posts.length} posts<ArrowRight class="arrow size-4" aria-hidden="true" /></a>
+    </div>
+    <div data-reveal class="mt-12">
+      <PostList posts={posts.slice(0, 4)} />
+    </div>
+  </div>
+</section>

@@ -1,7 +1,7 @@
 /** Dates on the page are months, written 'YYYY-MM', as on LinkedIn. */
 export type YearMonth = `${number}-${number}${number}`;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const parse = (ym: YearMonth) => {
   const [y, m] = ym.split('-').map(Number);

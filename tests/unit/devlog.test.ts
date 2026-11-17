@@ -1,0 +1,42 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const dir = join(process.cwd(), 'src/content/devlog');
+const posts = readdirSync(dir)
+  .filter((f) => f.endsWith('.md'))
+  .map((file) => {
+    const text = readFileSync(join(dir, file), 'utf8');
+    const front = text.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '';
+    const field = (name: string) => front.match(new RegExp(`^${name}: (.*)$`, 'm'))?.[1];
+    return { slug: file.replace(/\.md$/, ''), text, title: field('title'), date: field('date'), series: field('series') };
+  });
+
+describe('devlog', () => {
+  it('uses URL-safe file names', () => {
+    for (const p of posts) expect(p.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it('gives every post a unique title and a real date', () => {
+    expect(new Set(posts.map((p) => p.title)).size).toBe(posts.length);
+    for (const p of posts) expect(Number.isNaN(Date.parse(p.date ?? '')), p.slug).toBe(false);
+  });
+
+  it('links only to posts that exist', () => {
+    const slugs = new Set(posts.map((p) => p.slug));
+    for (const p of posts) for (const [, target] of p.text.matchAll(/\]\(\/devlog\/([a-z0-9-]+)\)/g)) expect(slugs, `${p.slug} → ${target}`).toContain(target);
+  });
+
+  it('numbers each series 1, 2, 3 without gaps', () => {
+    const parts = new Map<string, number[]>();
+    for (const p of posts) {
+      const m = p.series?.match(/name: '([^']+)', part: (\d+)/);
+      if (m) parts.set(m[1]!, [...(parts.get(m[1]!) ?? []), Number(m[2])]);
+    }
+    for (const list of parts.values()) expect([...list].sort()).toEqual(list.map((_, i) => i + 1));
+  });
+
+  it('never uses table alignment, which renders as a style attribute the CSP blocks', () => {
+    for (const p of posts) expect(p.text, p.slug).not.toMatch(/^\|(\s*:?-+:\s*\|)+\s*$/m);
+  });
+});

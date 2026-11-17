@@ -1,0 +1,35 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { formatDate, type Post, postUrl, readingMinutes } from '@/lib/devlog';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ol class="border-t border-line">
+  {
+    posts.map((p) => (
+      <li class="border-b border-line">
+        <a href={postUrl(p)} class="group grid gap-x-10 gap-y-2 py-7 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
+          <p class="pt-1 font-mono text-[11px] text-muted tabular-nums">
+            <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+          </p>
+          <div class="min-w-0">
+            <h3 class="display text-xl leading-snug text-balance transition-colors group-hover:text-accent sm:text-[1.4rem]">
+              {p.data.series && <span class="text-muted">{`Pt ${p.data.series.part} · `}</span>}
+              {p.data.title}
+            </h3>
+            <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-pretty text-dim">{p.data.description}</p>
+            <p class="mt-3 font-mono text-[10px] tracking-wide text-muted uppercase">
+              {readingMinutes(p.body)} min read · {p.data.tags.join(' · ')}
+            </p>
+          </div>
+          <ArrowUpRight class="hidden size-5 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent sm:block" aria-hidden="true" />
+        </a>
+      </li>
+    ))
+  }
+</ol>

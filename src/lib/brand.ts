@@ -104,3 +104,39 @@ export const ogSvg = async () => {
   <text x="1130" y="566" text-anchor="end" font-family="IBM Plex Mono" font-size="16" fill="${C.accent}">${esc(new URL(profile.url).hostname)}</text>
 </svg>`;
 };
+
+/** Link preview for a devlog article: the title, wrapped to fit, with the author underneath. */
+export const articleOgSvg = async ({ title, meta }: { title: string; meta: string }) => {
+  const { parsed } = await fonts();
+  const photo = readFileSync(join(root, 'src/assets/andrei.jpg')).toString('base64');
+  const maxWidth = 1040;
+  const wrap = (size: number) => {
+    const lines: string[] = [];
+    for (const word of title.split(' ')) {
+      const line = lines.at(-1);
+      if (line !== undefined && parsed.sansBold.getAdvanceWidth(`${line} ${word}`, size) <= maxWidth) lines[lines.length - 1] = `${line} ${word}`;
+      else lines.push(word);
+    }
+    return lines;
+  };
+  let size = 72;
+  let lines = wrap(size);
+  while (lines.length > 3 && size > 48) lines = wrap((size -= 4));
+  const lh = size * 1.18;
+  const top = 290 - ((lines.length - 1) * lh) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><clipPath id="avatar"><circle cx="102" cy="547" r="30"/></clipPath></defs>
+  <rect width="1200" height="630" fill="${C.paper}"/>
+  <rect x="0" y="0" width="1200" height="8" fill="${C.accent}"/>
+  <text x="72" y="104" font-family="IBM Plex Mono" font-size="20" fill="${C.accent}">// DEVLOG</text>
+  <text x="200" y="104" font-family="IBM Plex Mono" font-size="20" fill="${C.muted}">${esc(meta.toUpperCase())}</text>
+  <text font-family="Inter" font-weight="600" font-size="${size}" letter-spacing="${(-size * 0.025).toFixed(1)}" fill="${C.ink}">
+    ${lines.map((l, i) => `<tspan x="72" y="${(top + i * lh).toFixed(0)}">${esc(l)}</tspan>`).join('')}
+  </text>
+  <line x1="72" x2="1128" y1="480" y2="480" stroke="${C.line}"/>
+  <image x="72" y="517" width="60" height="60" clip-path="url(#avatar)" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${photo}"/>
+  <text x="150" y="541" font-family="Inter" font-weight="600" font-size="22" fill="${C.ink}">${esc(profile.name)}</text>
+  <text x="150" y="571" font-family="Inter" font-size="19" fill="${C.dim}">${esc(profile.role)} · ${esc(profile.award.name)}</text>
+  <text x="1128" y="556" text-anchor="end" font-family="IBM Plex Mono" font-size="18" fill="${C.accent}">${esc(new URL(profile.url).hostname)}/devlog</text>
+</svg>`;
+};

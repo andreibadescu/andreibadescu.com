@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { ArrowLeft } from '@lucide/astro';
+import Footer from '@/components/Footer.astro';
+import Nav from '@/components/Nav.astro';
+import PostList from '@/components/PostList.astro';
+import { profile } from '@/data/profile';
+import Base from '@/layouts/Base.astro';
+import { getPosts, type Post, tagSlug, tagsOf } from '@/lib/devlog';
+
+export const getStaticPaths = (async () => tagsOf(await getPosts()).map(([tag, posts]) => ({ params: { tag: tagSlug(tag) }, props: { tag, posts } }))) satisfies GetStaticPaths;
+
+const { tag, posts } = Astro.props as { tag: string; posts: Post[] };
+---
+
+<Base title={`${tag} – Devlog – ${profile.name}`} description={`Devlog posts about ${tag}, by ${profile.name}.`} path={`/devlog/tags/${tagSlug(tag)}`}>
+  <Nav devlog />
+  <main id="main">
+    <header id="top" class="mx-auto max-w-6xl px-6 pt-36 pb-10 sm:pt-44">
+      <a href="/devlog" class="inline-flex items-center gap-2 font-mono text-[11px] text-muted hover:text-accent"><ArrowLeft class="size-3.5" aria-hidden="true" />All posts</a>
+      <h1 class="display mt-6 text-[clamp(2.4rem,5vw,3.8rem)] leading-tight"><span class="text-muted">#</span>{tag}</h1>
+      <p class="mt-3 text-dim">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
+    </header>
+    <div class="mx-auto max-w-6xl px-6 pb-28">
+      <PostList posts={posts} />
+    </div>
+  </main>
+  <Footer />
+</Base>

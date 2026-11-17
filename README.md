@@ -19,7 +19,7 @@ Node 24 (`.node-version`) and pnpm 10 (`packageManager`, via Corepack).
 | `pnpm test:e2e` | Browser tests (Playwright, installed Google Chrome) against `dist/` under wrangler: CSP and headers, links, 404, reveals and counters, reduced motion, no-JavaScript fallback, copy button, phone layout and menu, print. Run `pnpm build` first. |
 | `pnpm perf` | Lighthouse, mobile and desktop, median of 3, against `dist/` under wrangler. Run `pnpm build` first. |
 
-Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: mobile 99 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100.
+Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: mobile 100 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100, for `/`, `/devlog` and an article.
 
 ## Design
 
@@ -29,6 +29,14 @@ The introduction is a conversational sentence beside a large portrait (`src/asse
 - **Voice:** first person, with public experience and credentials from LinkedIn. No invented metrics or testimonials.
 - **Type:** Space Grotesk headings, Inter body text and IBM Plex Mono labels. Fonts are bundled and served from this origin.
 - **Motion:** short CSS entrances, scroll reveals and count-ups. Under `prefers-reduced-motion` everything shows its complete state. Reveals only hide content once the head snippet has marked the page as scripted, and that mark comes off if the script has not run within 3 seconds.
+
+## Devlog
+
+Articles live in `src/content/devlog/`, one Markdown file per post; the file name is the URL (`/devlog/<file-name>`). Frontmatter: `title`, `description` (220 characters at most), `date`, `tags`, and optionally `series: { name: '...', part: 1 }`. The schema is in `src/content.config.ts`.
+
+The index (`/devlog`), tag pages, RSS feed (`/devlog/rss.xml`), each article's link-preview image (`/devlog/<slug>.png`, from `articleOgSvg` in `src/lib/brand.ts`) and the four latest posts on the home page are all generated from those files. Code blocks are highlighted by Prism, which uses classes; don't use column alignment in Markdown tables, because it renders as a `style` attribute that the CSP build check rejects.
+
+The articles are written in Andrei's voice. Some include illustrative anecdotes that are his to edit; the technical content was checked against public sources in November 2026.
 
 ## Changing the content
 
@@ -40,6 +48,8 @@ The link-preview image (`/og.png`) and the icons are rendered at build time from
 
 ```
 src/data/profile.ts       every fact on the page
+src/content/devlog/       devlog articles (Markdown), schema in src/content.config.ts
+src/pages/devlog/         devlog index, articles, tag pages, RSS feed, preview images
 src/components/           one component per section, composed in src/pages/index.astro
 src/components/logos/     employer logos, one colour (currentColor)
 src/scripts/motion.ts     the only script: scroll reveals, count-ups, nav state, mobile menu, copy email

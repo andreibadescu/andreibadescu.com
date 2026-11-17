@@ -101,6 +101,8 @@ const CERT_COUNT = certifications.flatMap((g) => g.items).length;
 
 export const profile = {
   name: 'Andrei Badescu',
+  /** Browser tab and link-preview title of the home page. */
+  siteTitle: 'Andrei Badescu - DevOps',
   role: 'Senior DevOps Engineer',
   employer: 'The Access Group',
   url: 'https://andreibadescu.com',

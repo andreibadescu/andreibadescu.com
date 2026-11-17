@@ -21,7 +21,7 @@ interface Props {
 }
 
 const {
-  title = `${profile.name} – ${profile.role} | ${profile.award.name}`,
+  title = profile.siteTitle,
   description = profile.description,
   path = '/',
   noindex = false,

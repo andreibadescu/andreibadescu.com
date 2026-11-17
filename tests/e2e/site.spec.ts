@@ -7,6 +7,7 @@ test('the home page loads cleanly, with one small same-origin script and no cons
 
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
+  await expect(page).toHaveTitle('Andrei Badescu - DevOps');
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toContainText('I’m Andrei');
   await expect(page.locator('h1')).toContainText('Golden Kubestronaut.');

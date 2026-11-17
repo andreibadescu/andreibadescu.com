@@ -43,4 +43,5 @@ jobs:
       - name: Trigger the Cloudflare Pages production build
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
-        run: curl --fail-with-body --silent --show-error -X POST "$DEPLOY_HOOK" -o /dev/null -w 'Cloudflare answered %{http_code}\n'
+        # Print Cloudflare's reply (a small JSON document, no secrets) so a refusal explains itself.
+        run: curl --fail-with-body --silent --show-error -X POST "$DEPLOY_HOOK" -w '\nCloudflare answered %{http_code}\n'

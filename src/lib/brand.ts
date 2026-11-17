@@ -79,35 +79,28 @@ export const faviconIco = async () => {
   return Buffer.concat([header, png]);
 };
 
-/** The conversational introduction and inline portrait mirror the home page. */
+/** Portrait on the left and the conversational introduction on the right, as on the home page. */
 export const ogSvg = async () => {
   const { parsed } = await fonts();
-  const photo = readFileSync(join(root, 'src/assets/andrei.jpg')).toString('base64');
-  const size = 62;
-  const spacing = -1.5;
+  const photo = readFileSync(join(root, 'src/assets/andrei-portrait.jpg')).toString('base64');
+  const size = 50;
+  const spacing = -1.2;
+  const x = 480;
   const width = (text: string) => parsed.sans.getAdvanceWidth(text, size) + spacing * [...text].length;
-  const lead = `I’m ${profile.name.split(' ')[0]}`;
-  const photoX = 70 + width(lead) + 12;
-  const afterPhoto = photoX + 76;
   const highlight = `${profile.devices} devices`;
-  const line2 = 'Engineer keeping ';
-  const highlightX = 70 + width(line2);
+  const lines = [`I’m ${profile.name.split(' ')[0]}, a Senior`, 'DevOps Engineer keeping', `${highlight} online,`, 'and Romania’s first'];
+  const y = (i: number) => 196 + i * 66;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs><clipPath id="avatar"><circle cx="${photoX + 30}" cy="183" r="30"/></clipPath></defs>
   <rect width="1200" height="630" fill="${C.paper}"/>
-  <text x="70" y="97" font-family="IBM Plex Mono" font-size="17" fill="${C.muted}">// HELLO, NICE TO MEET YOU</text>
-  <rect x="${highlightX - 3}" y="230" width="${width(highlight) + 8}" height="65" rx="4" fill="${C.soft}"/>
+  <image x="0" y="0" width="420" height="630" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${photo}"/>
+  <text x="${x}" y="110" font-family="IBM Plex Mono" font-size="16" fill="${C.muted}">// HELLO, NICE TO MEET YOU</text>
+  <rect x="${x - 3}" y="${y(2) - 44}" width="${(width(highlight) + 8).toFixed(0)}" height="58" rx="4" fill="${C.soft}"/>
   <text font-family="Inter" font-size="${size}" letter-spacing="${spacing}" fill="${C.ink}">
-    <tspan x="70" y="205">${esc(lead)}</tspan><tspan x="${afterPhoto}" y="205">a Senior DevOps</tspan>
-    <tspan x="70" y="285">${esc(line2 + highlight)}</tspan>
-    <tspan x="70" y="365">online, and Romania’s first</tspan>
-    <tspan x="70" y="445" fill="${C.accent}">${esc(profile.award.name)}.</tspan>
+    ${lines.map((l, i) => `<tspan x="${x}" y="${y(i)}">${esc(l)}</tspan>`).join('')}
+    <tspan x="${x}" y="${y(4)}" fill="${C.accent}">${esc(profile.award.name)}.</tspan>
   </text>
-  <circle cx="${photoX + 30}" cy="183" r="34" fill="${C.soft}"/>
-  <image x="${photoX}" y="153" width="60" height="60" clip-path="url(#avatar)" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${photo}"/>
-  <line x1="70" x2="1130" y1="520" y2="520" stroke="${C.line}"/>
-  <text x="70" y="573" font-family="Inter" font-weight="600" font-size="21" fill="${C.ink}">${esc(profile.name)}</text>
-  <text x="260" y="573" font-family="Inter" font-size="20" fill="${C.dim}">${esc(profile.role)} · ${esc(profile.location.city)}</text>
-  <text x="1130" y="573" text-anchor="end" font-family="IBM Plex Mono" font-size="17" fill="${C.accent}">${esc(new URL(profile.url).hostname)}</text>
+  <line x1="${x}" x2="1130" y1="520" y2="520" stroke="${C.line}"/>
+  <text x="${x}" y="566" font-family="Inter" font-weight="600" font-size="20" fill="${C.ink}">${esc(profile.name)}</text>
+  <text x="1130" y="566" text-anchor="end" font-family="IBM Plex Mono" font-size="16" fill="${C.accent}">${esc(new URL(profile.url).hostname)}</text>
 </svg>`;
 };

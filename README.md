@@ -23,7 +23,7 @@ Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practi
 
 ## Design
 
-The introduction is a conversational sentence with an inline portrait. Earlier design explorations remain on the `design-variants` and `design-explorer` branches.
+The introduction is a conversational sentence beside a large portrait (`src/assets/andrei-portrait.jpg`). Earlier design explorations remain on the `design-variants` and `design-explorer` branches.
 
 - **Look:** white, deep ink text and restrained blue (`#2854d8`), with pale neutral sections. Gold distinguishes the Golden Kubestronaut credential. Tokens live in `src/styles/global.css`.
 - **Voice:** first person, with public experience and credentials from LinkedIn. No invented metrics or testimonials.

@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowDown, ArrowUpRight } from '@lucide/astro';
-import photo from '@/assets/andrei.jpg';
+import { ArrowDown, ArrowUpRight, MapPin } from '@lucide/astro';
+import portrait from '@/assets/andrei-portrait.jpg';
 import { profile } from '@/data/profile';
 import GitHub from './icons/GitHub.astro';
 import LinkedIn from './icons/LinkedIn.astro';
@@ -13,33 +13,40 @@ const logos = [AccessGroup, Luxoft, Bitdefender];
 ---
 
 <section id="top" aria-labelledby="intro-title">
-  <div class="mx-auto max-w-6xl px-6 pt-36 pb-12 sm:pt-44 lg:pt-48">
-    <div class="rise flex flex-wrap items-center justify-between gap-4">
-      <p class="eyebrow">Hello, nice to meet you</p>
-      <p class="font-mono text-[11px] text-muted">{profile.location.city}, {profile.location.country}</p>
-    </div>
+  <div class="mx-auto max-w-6xl px-6 pt-28 pb-12 sm:pt-32 lg:pt-36">
+    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <figure class="rise relative mx-auto w-full max-w-md lg:max-w-none">
+        <div class="absolute inset-0 translate-x-3 translate-y-3 rounded-2xl border border-accent/30 bg-accent-soft" aria-hidden="true" data-print-hide></div>
+        <Image
+          src={portrait}
+          alt={profile.photo.alt}
+          widths={[360, 480, 640, 860, 1086]}
+          quality={60}
+          sizes="(min-width: 1024px) 440px, (min-width: 480px) 448px, calc(100vw - 48px)"
+          loading="eager"
+          fetchpriority="high"
+          class="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_35%] lg:aspect-[3/4]"
+        />
+        <figcaption class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-md border border-line bg-paper/95 px-3 py-2 font-mono text-[11px] text-dim">
+          <MapPin class="size-3.5 text-accent" aria-hidden="true" />Based in {profile.location.city}, {profile.location.country}
+        </figcaption>
+      </figure>
 
-    <h1 id="intro-title" class="rise d-1 hero-intro mt-9">
-      I’m {profile.name.split(' ')[0]}<Image
-        src={photo}
-        alt={profile.photo.alt}
-        width={96}
-        height={96}
-        widths={[96, 192]}
-        sizes="72px"
-        loading="eager"
-        class="mx-[0.14em] inline-block size-[0.95em] -translate-y-[0.07em] rounded-full object-cover align-middle ring-4 ring-accent-soft"
-      />a {profile.role} keeping <span class="marker">{profile.devices} devices</span> online, and Romania’s first <a href="#certifications" class="text-accent underline decoration-accent/35 decoration-2 underline-offset-[0.14em] hover:decoration-accent">{profile.award.name}.</a>
-    </h1>
-
-    <p class="rise d-2 mt-8 max-w-2xl text-lg leading-relaxed text-pretty text-dim">
-      {profile.hero.summary}
-    </p>
-    <div class="rise d-3 mt-9 flex flex-wrap items-center gap-3" data-print-hide>
-      <a href="#contact" class="btn btn-primary">Let’s talk<ArrowUpRight class="size-4" aria-hidden="true" /></a>
-      <a href="#experience" class="btn btn-secondary">Explore my work<ArrowDown class="size-4" aria-hidden="true" /></a>
-      <a href={profile.links.linkedin} rel="me" aria-label="LinkedIn" class="btn btn-secondary w-12 px-0"><LinkedIn class="size-4" /></a>
-      <a href={profile.links.github} rel="me" aria-label="GitHub" class="btn btn-secondary w-12 px-0"><GitHub class="size-4" /></a>
+      <div>
+        <p class="rise eyebrow">Hello, nice to meet you</p>
+        <h1 id="intro-title" class="rise d-1 hero-intro mt-7">
+          I’m {profile.name.split(' ')[0]}, a {profile.role} keeping <span class="marker">{profile.devices} devices</span> online, and Romania’s first <a href="#certifications" class="text-accent underline decoration-accent/35 decoration-2 underline-offset-[0.14em] hover:decoration-accent">{profile.award.name}.</a>
+        </h1>
+        <p class="rise d-2 mt-7 max-w-xl text-lg leading-relaxed text-pretty text-dim">
+          {profile.hero.summary}
+        </p>
+        <div class="rise d-3 mt-9 flex flex-wrap items-center gap-3" data-print-hide>
+          <a href="#contact" class="btn btn-primary">Let’s talk<ArrowUpRight class="size-4" aria-hidden="true" /></a>
+          <a href="#experience" class="btn btn-secondary">Explore my work<ArrowDown class="size-4" aria-hidden="true" /></a>
+          <a href={profile.links.linkedin} rel="me" aria-label="LinkedIn" class="btn btn-secondary w-12 px-0"><LinkedIn class="size-4" /></a>
+          <a href={profile.links.github} rel="me" aria-label="GitHub" class="btn btn-secondary w-12 px-0"><GitHub class="size-4" /></a>
+        </div>
+      </div>
     </div>
 
     <div class="rise d-5 mt-16 flex flex-col justify-between gap-7 border-t border-line pt-8 sm:flex-row sm:items-center lg:mt-20">

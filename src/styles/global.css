@@ -135,7 +135,7 @@
   .nav-link:hover::after, .nav-link[aria-current='true']::after { transform: scaleX(1); }
   .hero-intro {
     font-family: var(--font-display);
-    font-size: clamp(2.25rem, 4.8vw, 4.25rem);
+    font-size: clamp(2.1rem, 3.9vw, 3.5rem);
     font-weight: 500;
     line-height: 1.18;
     letter-spacing: -0.045em;

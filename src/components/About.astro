@@ -5,18 +5,18 @@ import { profile } from '@/data/profile';
 import SectionHeading from './SectionHeading.astro';
 ---
 
-<section id="about" aria-labelledby="about-title" class="border-t border-line bg-surface/50 py-24 sm:py-32">
+<section id="about" aria-labelledby="about-title" class="border-t border-line bg-surface py-24 sm:py-32">
   <div class="mx-auto max-w-6xl px-6">
-    <SectionHeading id="about" eyebrow="How I got here">
-      <Fragment slot="title">From Facebook games at 13 to <span class="em">{profile.award.name}</span> at 24.</Fragment>
+    <SectionHeading id="about" eyebrow="06 / Beyond the terminal">
+      <Fragment slot="title">Curiosity is the <span class="em">constant.</span></Fragment>
     </SectionHeading>
   </div>
   <div class="mx-auto mt-14 grid max-w-6xl grid-cols-1 gap-16 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
     <div>
       <div data-reveal class="flex items-center gap-5">
-        <Image src={photo} alt={profile.photo.alt} width={96} height={96} widths={[96, 192]} sizes="96px" class="size-24 rounded-full object-cover ring-4 ring-accent-soft" />
+        <Image src={photo} alt={profile.photo.alt} width={96} height={96} widths={[96, 192]} sizes="96px" class="size-24 rounded-full object-cover" />
         <div>
-          <p class="serif text-2xl">{profile.name}</p>
+          <p class="display text-2xl">{profile.name}</p>
           <p class="text-dim">{profile.role} · {profile.location.city}, {profile.location.country}</p>
         </div>
       </div>
@@ -68,7 +68,7 @@ import SectionHeading from './SectionHeading.astro';
       {
         profile.journey.map((step) => (
           <li data-reveal class="group grid grid-cols-[5rem_1fr] items-baseline gap-6 border-t border-line py-6 first:border-t-0 first:pt-0 sm:grid-cols-[6.5rem_1fr]">
-            <p class="serif text-[2.4rem] leading-none text-accent italic sm:text-5xl">{step.age}</p>
+            <p class="display text-[2.4rem] leading-none text-accent sm:text-5xl"><span class="mb-2 block font-mono text-[9px] tracking-wider text-muted uppercase">Age</span>{step.age}</p>
             <p class="leading-relaxed text-pretty text-dim transition-colors duration-300 group-hover:text-ink">{step.text}</p>
           </li>
         ))

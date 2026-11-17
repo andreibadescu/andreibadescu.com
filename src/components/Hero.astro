@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { ArrowRight } from '@lucide/astro';
+import { ArrowDown, ArrowUpRight } from '@lucide/astro';
 import photo from '@/assets/andrei.jpg';
 import { profile } from '@/data/profile';
 import GitHub from './icons/GitHub.astro';
@@ -8,44 +8,52 @@ import LinkedIn from './icons/LinkedIn.astro';
 import AccessGroup from './logos/AccessGroup.astro';
 import Bitdefender from './logos/Bitdefender.astro';
 import Luxoft from './logos/Luxoft.astro';
+
+const logos = [AccessGroup, Luxoft, Bitdefender];
 ---
 
-<section id="top" class="relative">
-  <div class="mx-auto max-w-6xl px-6 pt-36 pb-20 sm:pt-44 lg:pb-24">
-    <p class="rise eyebrow">Hello, nice to meet you</p>
+<section id="top" aria-labelledby="intro-title">
+  <div class="mx-auto max-w-6xl px-6 pt-36 pb-12 sm:pt-44 lg:pt-48">
+    <div class="rise flex flex-wrap items-center justify-between gap-4">
+      <p class="eyebrow">Hello, nice to meet you</p>
+      <p class="font-mono text-[11px] text-muted">{profile.location.city}, {profile.location.country}</p>
+    </div>
 
-    <h1 class="rise d-1 serif mt-8 text-[clamp(2.25rem,4.9vw,4.35rem)] leading-[1.12]">
-      I’m Andrei<Image
+    <h1 id="intro-title" class="rise d-1 hero-intro mt-9">
+      I’m {profile.name.split(' ')[0]}<Image
         src={photo}
         alt={profile.photo.alt}
         width={96}
         height={96}
         widths={[96, 192]}
-        sizes="96px"
+        sizes="72px"
         loading="eager"
-        class="pop d-3 mx-[0.12em] inline-block size-[0.92em] -translate-y-[0.07em] rounded-full object-cover align-middle ring-4 ring-accent-soft"
-      />a {profile.role} keeping <span class="marker marker-load d-9">{profile.devices} devices</span> online, and Romania’s first <span class="em">{profile.award.name}.</span>
+        class="mx-[0.14em] inline-block size-[0.95em] -translate-y-[0.07em] rounded-full object-cover align-middle ring-4 ring-accent-soft"
+      />a {profile.role} keeping <span class="marker">{profile.devices} devices</span> online, and Romania’s first <a href="#certifications" class="text-accent underline decoration-accent/35 decoration-2 underline-offset-[0.14em] hover:decoration-accent">{profile.award.name}.</a>
     </h1>
 
-    <p class="rise d-3 mt-8 max-w-2xl text-lg leading-relaxed text-pretty text-dim sm:text-xl">
-      I build and run the Kubernetes, cloud and CI/CD platforms behind healthcare and personal-safety devices across the UK and Spain, at {profile.employer} in {
-        profile.location.city
-      }.
+    <p class="rise d-2 mt-8 max-w-2xl text-lg leading-relaxed text-pretty text-dim">
+      {profile.hero.summary}
     </p>
-
-    <div class="rise d-4 mt-10 flex flex-wrap items-center gap-3" data-print-hide>
-      <a href="#contact" class="btn btn-primary">Get in touch<ArrowRight class="arrow size-4" aria-hidden="true" /></a>
-      <a href="#experience" class="btn btn-secondary">View experience</a>
+    <div class="rise d-3 mt-9 flex flex-wrap items-center gap-3" data-print-hide>
+      <a href="#contact" class="btn btn-primary">Let’s talk<ArrowUpRight class="size-4" aria-hidden="true" /></a>
+      <a href="#experience" class="btn btn-secondary">Explore my work<ArrowDown class="size-4" aria-hidden="true" /></a>
       <a href={profile.links.linkedin} rel="me" aria-label="LinkedIn" class="btn btn-secondary w-12 px-0"><LinkedIn class="size-4" /></a>
       <a href={profile.links.github} rel="me" aria-label="GitHub" class="btn btn-secondary w-12 px-0"><GitHub class="size-4" /></a>
     </div>
 
-    <div class="rise d-5 mt-20 flex flex-col gap-6 border-t border-line pt-9 sm:flex-row sm:items-center sm:gap-12">
-      <p class="text-xs tracking-[0.2em] text-muted uppercase">Where I’ve shipped</p>
-      <ul class="flex flex-wrap items-center gap-x-12 gap-y-5 text-muted">
-        <li><a href="https://www.theaccessgroup.com/" class="block transition-colors hover:text-ink"><AccessGroup class="h-7 w-auto" /></a></li>
-        <li><a href="https://www.luxoft.com/" class="block transition-colors hover:text-ink"><Luxoft class="h-7 w-auto" /></a></li>
-        <li><a href="https://www.bitdefender.com/" class="block transition-colors hover:text-ink"><Bitdefender class="h-5 w-auto" /></a></li>
+    <div class="rise d-5 mt-16 flex flex-col justify-between gap-7 border-t border-line pt-8 sm:flex-row sm:items-center lg:mt-20">
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-5">
+        <p class="font-mono text-[10px] tracking-wider text-muted uppercase">Experience with</p>
+        <ul class="flex flex-wrap items-center gap-x-8 gap-y-5 text-dim">
+          {profile.experience.map((role, i) => {
+            const Logo = logos[i]!;
+            return <li><a href={role.url} aria-label={role.company} class="block hover:text-ink"><Logo class={i === 2 ? 'h-4 w-auto' : 'h-6 w-auto'} /></a></li>;
+          })}
+        </ul>
+      </div>
+      <ul class="flex flex-wrap gap-x-4 gap-y-2 font-mono text-[10px] text-muted" aria-label="Core technologies">
+        {profile.hero.stack.map((tool) => <li>{tool}</li>)}
       </ul>
     </div>
   </div>

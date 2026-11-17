@@ -10,6 +10,8 @@ test('the home page loads cleanly, with one small same-origin script and no cons
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toContainText('I’m Andrei');
   await expect(page.locator('h1')).toContainText('Golden Kubestronaut.');
+  await expect(page.locator('#top')).toContainText('Senior DevOps Engineer');
+  await expect(page.locator('#top a[href="#certifications"]')).toContainText('Golden Kubestronaut');
   // Every image declares its size, so nothing shifts while it loads.
   expect(await page.locator('img:not([width]), img:not([height])').count()).toBe(0);
   // Scripts: only same-origin files (plus the CSP-hashed head snippet and the JSON-LD data block).

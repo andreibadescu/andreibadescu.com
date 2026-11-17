@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const LIGHTHOUSE = 'lighthouse@13.5.0';
-const PORT = 8790;
+const PORT = Number(process.env.PERF_PORT ?? 8790);
 const runs = Number(process.env.RUNS ?? 3);
 const paths = process.argv.slice(2).length ? process.argv.slice(2) : ['/'];
 const out = mkdtempSync(join(tmpdir(), 'perf-'));

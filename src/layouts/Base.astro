@@ -1,8 +1,7 @@
 ---
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
-import serifLatin from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
-import serifItalicLatin from '@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2?url';
+import displayLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import sansLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import photo from '@/assets/andrei.jpg';
 import { profile } from '@/data/profile';
@@ -42,15 +41,14 @@ const schema = profileSchema(profile, new URL(avatar.src, profile.url).href);
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f7f4ee" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="author" content={profile.name} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={serifItalicLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="profile" />

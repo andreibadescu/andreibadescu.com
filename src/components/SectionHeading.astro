@@ -10,7 +10,7 @@ const { id, eyebrow, align = 'left' } = Astro.props;
 
 <div class:list={['max-w-3xl', align === 'center' && 'mx-auto text-center']}>
   <p data-reveal class:list={['eyebrow', align === 'center' && 'justify-center']}>{eyebrow}</p>
-  <h2 id={`${id}-title`} data-reveal class="d-1 serif mt-5 text-[clamp(2.2rem,4.6vw,3.5rem)] leading-[1.08] text-balance">
+  <h2 id={`${id}-title`} data-reveal class="d-1 display mt-5 text-[clamp(2.1rem,4.6vw,3.5rem)] leading-[1.08] text-balance">
     <slot name="title" />
   </h2>
   {

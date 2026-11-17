@@ -12,8 +12,8 @@ const initials = (name: string) =>
 
 <section id="recommendations" aria-labelledby="recommendations-title" class="border-t border-line py-24 sm:py-32">
   <div class="mx-auto max-w-6xl px-6">
-    <SectionHeading id="recommendations" eyebrow="Kind words" align="center">
-      <Fragment slot="title">What it’s like to <span class="marker">work with me</span>.</Fragment>
+    <SectionHeading id="recommendations" eyebrow="05 / In good company">
+      <Fragment slot="title">Better platforms.<br /><span class="em">Built together.</span></Fragment>
     </SectionHeading>
 
     <ul class="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -21,10 +21,10 @@ const initials = (name: string) =>
         profile.recommendations.map((r, i) => (
           <li data-reveal class:list={['card flex', `d-${i + 1}`]}>
             <figure class="flex h-full flex-col p-8 sm:p-10">
-              <span class="serif block h-11 text-7xl leading-[0.9] text-accent select-none" aria-hidden="true">
+              <span class="display block h-11 text-7xl leading-[0.9] text-accent select-none" aria-hidden="true">
                 “
               </span>
-              <blockquote class="serif text-[1.45rem] leading-[1.45] text-pretty italic sm:text-[1.6rem]">{r.quote}</blockquote>
+              <blockquote class="text-lg leading-relaxed text-pretty text-dim">{r.quote}</blockquote>
               <figcaption class="mt-auto flex items-center gap-3.5 pt-8">
                 <span class="grid size-11 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent" aria-hidden="true">
                   {initials(r.name)}

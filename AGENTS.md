@@ -28,7 +28,7 @@ Andrei Badescu's DevOps portfolio, used to market him for senior DevOps, platfor
 
 **CSP.** Styles are allowed by hash only: never add a `style=""` attribute (the build fails). Per-element values go in classes (Tailwind arbitrary properties such as `[--a:50deg]`, written as literal strings) or are set from the script with `el.style.setProperty`. The only inline script is the hashed head snippet in `Base.astro`. A new third-party resource needs `public/_headers` updated.
 
-**Look and voice.** Light only: warm paper, ink, one forest-green accent (gold only for the Golden Kubestronaut medal); tokens in `src/styles/global.css`. Fraunces headings with at most one italic or marker-highlighted phrase each, Inter text. Write in the first person, like a person, not a product page: no SaaS-style glows, gradients or dashboards. Keep the page printable as a CV: anything decorative or interactive gets `data-print-hide`.
+**Look and voice.** White only, deep ink text and restrained blue accents; gold marks the Golden Kubestronaut credential. Tokens live in `src/styles/global.css`. Space Grotesk headings, Inter text, IBM Plex Mono labels. Keep the conversational opening sentence with the photo inline. Write in the first person, like a person, not a product page: no SaaS-style glows or dashboards. Keep the page printable as a CV: anything decorative or interactive gets `data-print-hide`.
 
 **Motion.** Animate transform and opacity only. Under `prefers-reduced-motion` every animation is switched off, so an element's base style must be its complete, readable state; keyframes take it away and bring it back. Decorative art is `aria-hidden="true"` and repeats nothing that is not also in the text.
 

@@ -7,9 +7,9 @@ const year = new Date().getFullYear();
 
 <footer class="border-t border-line" data-print-hide>
   <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-    <p><span class="serif text-base text-ink">{profile.name}</span> · © {year}</p>
+    <p><span class="display text-base text-ink">{profile.name}<span class="text-accent">.</span></span> · © {year}</p>
     <p>
-      Built with Astro, tested in GitHub Actions, served by Cloudflare ·
+      Built with care. Shipped with Cloudflare. ·
       <a href={profile.links.repo} class="link text-dim hover:text-ink">Source</a>
     </p>
     <a href="#top" class="link inline-flex items-center gap-1.5 text-dim hover:text-ink">Back to top<ArrowUp class="size-4" aria-hidden="true" /></a>

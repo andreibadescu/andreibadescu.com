@@ -19,16 +19,16 @@ Node 24 (`.node-version`) and pnpm 10 (`packageManager`, via Corepack).
 | `pnpm test:e2e` | Browser tests (Playwright, installed Google Chrome) against `dist/` under wrangler: CSP and headers, links, 404, reveals and counters, reduced motion, no-JavaScript fallback, copy button, phone layout and menu, print. Run `pnpm build` first. |
 | `pnpm perf` | Lighthouse, mobile and desktop, median of 3, against `dist/` under wrangler. Run `pnpm build` first. |
 
-Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: mobile 99 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100.
+Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: mobile 100 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100.
 
 ## Design
 
-Chosen from a set of 100 first-screen variants (branch `design-variants`): the conversational layout with Fraunces and Inter on warm paper.
+The introduction is a conversational sentence with an inline portrait. Earlier design explorations remain on the `design-variants` and `design-explorer` branches.
 
-- **Look:** light only. Warm paper (`#f7f4ee`), ink, one forest-green accent; gold only for the Golden Kubestronaut medal. Tokens live in `src/styles/global.css`.
-- **Voice:** first person throughout. The hero is one sentence with the photo inline; section headings talk like a person ("What I do", "Where I’ve worked", "How I got here").
-- **Type:** Fraunces for headings (italic for the one emphasised phrase), Inter for text. Both from Fontsource, bundled and served from this origin.
-- **Motion:** the first screen rises on load and the photo pops in, with CSS only; below it, sections reveal on scroll and marker highlights draw themselves (`data-reveal`, set by the script); numbers count up; timeline dots fill as roles scroll in. Under `prefers-reduced-motion` nothing animates and every element shows its complete state. Reveals only hide content once the head snippet has marked the page as scripted, and that mark comes off if the script has not run within 3 seconds.
+- **Look:** white, deep ink text and restrained blue (`#2854d8`), with pale neutral sections. Gold distinguishes the Golden Kubestronaut credential. Tokens live in `src/styles/global.css`.
+- **Voice:** first person, with public experience and credentials from LinkedIn. No invented metrics or testimonials.
+- **Type:** Space Grotesk headings, Inter body text and IBM Plex Mono labels. Fonts are bundled and served from this origin.
+- **Motion:** short CSS entrances, scroll reveals and count-ups. Under `prefers-reduced-motion` everything shows its complete state. Reveals only hide content once the head snippet has marked the page as scripted, and that mark comes off if the script has not run within 3 seconds.
 
 ## Changing the content
 

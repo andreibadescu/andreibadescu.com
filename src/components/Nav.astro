@@ -3,20 +3,23 @@ import { ArrowUpRight, Menu, X } from '@lucide/astro';
 import { profile } from '@/data/profile';
 
 const links = [
-  ['What I do', '#expertise'],
+  ['Expertise', '#expertise'],
   ['Experience', '#experience'],
-  ['Certifications', '#certifications'],
+  ['Credentials', '#certifications'],
   ['Projects', '#projects'],
   ['About', '#about'],
 ] as const;
 ---
 
-<header data-nav data-print-hide class="rise fixed inset-x-0 top-0 z-50">
-  <div class="nav-shell border-b border-transparent backdrop-blur-md">
-    <div class="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-6 px-6">
-      <a href="#top" class="serif text-[1.35rem] tracking-tight">{profile.name}</a>
-      <nav aria-label="Sections" class="hidden md:block">
-        <ul class="flex items-center gap-1 text-[15px] text-dim">
+<header data-nav data-print-hide class="fixed inset-x-0 top-0 z-50">
+  <div class="nav-shell backdrop-blur-md">
+    <div class="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-6">
+      <a href="#top" class="flex items-center gap-3">
+        <span class="grid size-9 place-items-center border border-accent/50 font-mono text-sm text-accent" aria-hidden="true">{profile.name.split(' ').map((n) => n[0]).join('')}</span>
+        <span class="display sr-only text-base sm:not-sr-only">{profile.name}<span class="text-accent">.</span></span>
+      </a>
+      <nav aria-label="Sections" class="hidden lg:block">
+        <ul class="flex items-center gap-1 text-xs text-dim">
           {
             links.map(([label, href]) => (
               <li>
@@ -29,11 +32,11 @@ const links = [
         </ul>
       </nav>
       <div class="flex items-center gap-2">
-        <a href="#contact" class="btn btn-primary h-10 px-4 text-sm">Get in touch</a>
+        <a href="#contact" class="btn btn-secondary min-h-10 px-4 text-xs">Get in touch<ArrowUpRight class="size-3.5" aria-hidden="true" /></a>
         <button
           type="button"
           popovertarget="menu"
-          class="grid size-10 place-items-center rounded-full border border-line bg-surface text-dim hover:text-ink md:hidden"
+          class="grid size-10 place-items-center rounded border border-line bg-surface text-dim hover:text-ink lg:hidden"
           aria-label="Open the menu"
         >
           <Menu class="size-5" aria-hidden="true" />
@@ -45,10 +48,10 @@ const links = [
   <div
     id="menu"
     popover
-    class="inset-x-3 top-20 bottom-auto m-0 h-fit w-auto rounded-3xl border border-line bg-surface p-2 text-ink shadow-2xl shadow-black/15 open:animate-[rise_500ms_var(--ease-out-expo)_both] md:hidden"
+    class="inset-x-3 top-24 bottom-auto m-0 h-fit w-auto rounded-md border border-line bg-surface p-2 text-ink shadow-2xl shadow-black/15 open:animate-[rise_500ms_var(--ease-out-expo)_both] lg:hidden"
   >
     <div class="flex items-center justify-between px-3 py-2">
-      <span class="serif text-lg">{profile.name}</span>
+      <span class="display text-lg">{profile.name}</span>
       <button type="button" popovertarget="menu" popovertargetaction="hide" class="grid size-9 place-items-center rounded-full text-dim hover:text-ink" aria-label="Close the menu">
         <X class="size-5" aria-hidden="true" />
       </button>
@@ -57,7 +60,7 @@ const links = [
       {
         links.map(([label, href]) => (
           <li>
-            <a href={href} class="flex items-center justify-between rounded-2xl px-4 py-3.5 text-lg hover:bg-sunken">
+            <a href={href} class="flex items-center justify-between rounded px-4 py-3.5 text-lg hover:bg-sunken">
               {label}
               <ArrowUpRight class="size-4 text-muted" aria-hidden="true" />
             </a>

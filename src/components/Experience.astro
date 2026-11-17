@@ -15,11 +15,11 @@ const logos: Record<string, { component: typeof AccessGroup; cls: string }> = {
 const range = (start: YearMonth, end?: YearMonth) => `${formatMonth(start)} – ${end ? formatMonth(end) : 'Present'}`;
 ---
 
-<section id="experience" aria-labelledby="experience-title" class="border-t border-line bg-surface/50 py-24 sm:py-32">
+<section id="experience" aria-labelledby="experience-title" class="border-t border-line py-24 sm:py-32">
   <div class="mx-auto grid max-w-6xl grid-cols-1 gap-14 px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-20">
     <div class="lg:sticky lg:top-32 lg:self-start">
-      <SectionHeading id="experience" eyebrow="Where I’ve worked">
-        <Fragment slot="title">{profile.years} years of keeping <span class="em">production</span> calm.</Fragment>
+      <SectionHeading id="experience" eyebrow="02 / Experience">
+        <Fragment slot="title">Real systems.<br /><span class="em">Real responsibility.</span></Fragment>
         <Fragment slot="lead">From intern to senior engineer, across cybersecurity, IT services and healthcare IoT.</Fragment>
       </SectionHeading>
       <a data-reveal href={profile.links.linkedin} class="d-3 link mt-8 inline-flex items-center gap-1.5 text-dim hover:text-ink" data-print-hide>
@@ -47,7 +47,7 @@ const range = (start: YearMonth, end?: YearMonth) => `${formatMonth(start)} – 
               </div>
               <div class="mt-5 space-y-1">
                 {role.positions.map((p, i) => (
-                  <h3 class:list={['flex flex-wrap items-baseline gap-x-3', i === 0 ? 'serif text-[1.75rem] leading-tight' : 'text-lg text-dim']}>
+                  <h3 class:list={['flex flex-wrap items-baseline gap-x-3', i === 0 ? 'display text-[1.75rem] leading-tight' : 'text-lg text-dim']}>
                     {p.title}
                     {role.positions.length > 1 && <span class="font-sans text-sm text-muted tabular-nums">{range(p.start, p.end)}</span>}
                   </h3>

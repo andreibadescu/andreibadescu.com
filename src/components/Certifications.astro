@@ -13,20 +13,20 @@ const { award } = profile;
 <section id="certifications" aria-labelledby="certifications-title" class="border-t border-line py-24 sm:py-32">
   <div class="mx-auto grid max-w-6xl grid-cols-1 gap-16 px-6 lg:grid-cols-2 lg:gap-20">
     <div>
-      <SectionHeading id="certifications" eyebrow="Certifications">
-        <Fragment slot="title"><span class="marker">{award.name}</span>, and the first one in Romania.</Fragment>
+      <SectionHeading id="certifications" eyebrow="03 / Credentials">
+        <Fragment slot="title"><span class="text-gold">{award.name}.</span><br />{award.claim.charAt(0).toUpperCase() + award.claim.slice(1)}.</Fragment>
         <Fragment slot="lead">{`${award.text} ${all.length} active certifications in total, with HashiCorp Terraform Associate.`}</Fragment>
       </SectionHeading>
 
       <div data-reveal class="d-3 mt-10 flex items-center gap-6">
         <div
-          class="grid size-24 shrink-0 place-items-center rounded-full bg-[radial-gradient(circle_at_32%_28%,#fff3cf,#e9b949_45%,#b07f22_100%)] text-[#4a3507] shadow-[0_14px_30px_-12px_rgb(176_127_34/0.7),inset_0_-6px_14px_rgb(120_80_10/0.35)]"
+          class="grid size-24 shrink-0 place-items-center rounded-md border border-gold/40 bg-gold/5 text-gold"
           aria-hidden="true"
         >
-          <Star class="size-10" fill="currentColor" stroke-width="1" />
+          <Star class="size-10" stroke-width="1.5" />
         </div>
         <div>
-          <p class="serif text-5xl leading-none">
+          <p class="display text-5xl leading-none">
             {golden}<span class="text-muted">/{golden}</span>
           </p>
           <p class="mt-2 text-dim">certifications in the programme · {formatMonth(award.issued)}</p>
@@ -41,7 +41,7 @@ const { award } = profile;
               <li>
                 <a
                   href={c.verifyUrl}
-                  class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-2 text-sm transition-colors hover:border-accent hover:text-accent"
+                  class="inline-flex items-center gap-1.5 rounded border border-line bg-surface px-3.5 py-2 font-mono text-xs transition-colors hover:border-accent hover:text-accent"
                   aria-label={`${c.code}: verify ${c.name} on Credly`}
                 >
                   <BadgeCheck class="size-4 text-accent" aria-hidden="true" />
@@ -65,7 +65,7 @@ const { award } = profile;
             <li data-reveal class="relative pb-12 pl-9 last:pb-0">
               <span class="tl-dot absolute top-1 -left-[7px] size-[13px] rounded-full border-2" aria-hidden="true" />
               <p class="text-sm font-medium tracking-wide text-accent">{formatMonth(m.when)}</p>
-              <h3 class="serif mt-2 text-2xl">{m.title}</h3>
+              <h3 class="display mt-2 text-2xl">{m.title}</h3>
               <p class="mt-2 leading-relaxed text-pretty text-dim">{m.text}</p>
             </li>
           ))

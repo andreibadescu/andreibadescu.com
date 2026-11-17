@@ -121,6 +121,11 @@ export const profile = {
 
   photo: { alt: 'Andrei Badescu' },
 
+  hero: {
+    summary: 'I build and run the Kubernetes, cloud and CI/CD platforms behind healthcare and personal-safety devices across the UK and Spain.',
+    stack: ['Kubernetes', 'Azure', 'AWS', 'Terraform', 'GitOps'],
+  },
+
   award: {
     name: 'Golden Kubestronaut',
     issuer: LF,

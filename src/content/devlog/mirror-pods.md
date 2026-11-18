@@ -11,7 +11,7 @@ Here's a fun experiment on a kubeadm cluster:
 kubectl delete pod -n kube-system kube-apiserver-cp-1
 ```
 
-The pod disappears and comes back within a second or two, with the same name. The API server never actually stopped. You didn't delete a pod; you deleted a **mirror pod**.
+The pod shows as Terminating for its grace period, then comes back with the same name and a fresh age, about a minute later in my lab. The API server answering your commands never stopped. You didn't delete a pod; you deleted a **mirror pod**.
 
 ## Static pods
 

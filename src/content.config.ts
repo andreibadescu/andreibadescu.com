@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 
 /** Devlog articles: one Markdown file per post in src/content/devlog; the file name is the URL slug. */
 const devlog = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/devlog' }),
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/devlog' }),
   schema: z.object({
     title: z.string(),
     description: z.string().max(220),

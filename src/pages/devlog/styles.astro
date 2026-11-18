@@ -1,0 +1,35 @@
+---
+// Style comparison for the scene engine: the same scene in four visual styles. Not linked, not indexed.
+import Footer from '@/components/Footer.astro';
+import Nav from '@/components/Nav.astro';
+import Scene from '@/components/scene/Scene.astro';
+import { profile } from '@/data/profile';
+import Base from '@/layouts/Base.astro';
+import type { Theme } from '@/scenes/render';
+
+const styles: { theme: Theme; name: string; note: string }[] = [
+  { theme: 'flat', name: '1. Clean flat', note: 'The site’s own look: official Kubernetes icons on white cards, soft shadows, calm colours.' },
+  { theme: 'iso', name: '2. Isometric 3D', note: 'The same scene projected onto an isometric floor: nodes become tiles, pods stand on blocks.' },
+  { theme: 'sketch', name: '3. Hand-drawn sketch', note: 'Wobbly ink lines, sticky-note badges and handwriting, like a whiteboard explanation.' },
+  { theme: 'blueprint', name: '4. Dark blueprint', note: 'A dark technical canvas with a grid and glowing lines, like a monitoring screen.' },
+];
+---
+
+<Base title={`Animation styles – ${profile.name}`} description="Comparing visual styles for the devlog's animated scenes." path="/devlog/styles" noindex>
+  <Nav devlog />
+  <main id="main" class="mx-auto max-w-4xl px-6 pt-32 pb-24 sm:pt-40">
+    <p class="eyebrow">Style comparison</p>
+    <h1 class="rise-lcp display mt-4 text-4xl">Pick a style for the scenes</h1>
+    <p class="mt-4 text-dim">The same scene in four styles. Each one plays, scrubs and jumps to any chapter the same way: try dragging the timeline, clicking a chapter, the arrow keys or swiping on a phone.</p>
+    {
+      styles.map((s) => (
+        <section class="mt-16">
+          <h2 class="display text-2xl">{s.name}</h2>
+          <p class="mt-2 text-dim">{s.note}</p>
+          <Scene id="pdb-drain" theme={s.theme} />
+        </section>
+      ))
+    }
+  </main>
+  <Footer />
+</Base>

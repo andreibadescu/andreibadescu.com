@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 
 const dir = join(process.cwd(), 'src/content/devlog');
 const posts = readdirSync(dir)
-  .filter((f) => f.endsWith('.md'))
+  .filter((f) => /\.mdx?$/.test(f))
   .map((file) => {
     const text = readFileSync(join(dir, file), 'utf8');
     const front = text.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '';
     const field = (name: string) => front.match(new RegExp(`^${name}: (.*)$`, 'm'))?.[1];
-    return { slug: file.replace(/\.md$/, ''), text, title: field('title'), date: field('date'), series: field('series') };
+    return { slug: file.replace(/\.mdx?$/, ''), text, title: field('title'), date: field('date'), series: field('series') };
   });
 
 describe('devlog', () => {

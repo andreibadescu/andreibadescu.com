@@ -70,3 +70,13 @@ A short topic, a colon, then what changed in plain words. Example: `Certificatio
 
 - Every page must score 100 for performance, accessibility, best practices and SEO, on mobile and desktop. Check with `pnpm build && pnpm perf:assert --all` before publishing (it exits non-zero below 100); CI asserts the key pages.
 - What has kept it at 100: page titles (the LCP) must be visible from the first frame (`rise-lcp`, never an opacity fade); images that aren't the LCP are lazy and low priority; video posters load only near the viewport; nothing third-party.
+
+## Content pipeline v2 (in progress, agreed with Andrei)
+
+- **No videos.** Terminal sessions become HTML/CSS terminal steppers (`<Terminal>`): commands type out, output appears line by line in kubecolor colours, on a seekable timeline. Real output only, captured from the lab as text. Videos are removed article by article as the steppers land.
+- **One animation engine.** Scenes are data (`src/scenes/<id>.ts`: nodes, links, chapters with captions and times, a timeline of tweens and packets). `<Scene>` renders SVG; the runtime uses the Web Animations API with paused animations driven by one clock, so playback is fluid and you can scrub to any moment or click any chapter ("slide 3"). Keyboard and swipe, mobile layout, reduced motion = no autoplay. The timeline is embedded as JSON (`<script type="application/json">`, CSP-safe).
+- **Banners, cards and link previews are diagrams** rendered from the article's main scene. Never terminal text, never stock photos.
+- **Authoring is MDX** (`.mdx` posts with `<Scene>`, `<Terminal>`, `<Quiz>`), `@astrojs/mdx` pinned. Markdown posts keep working until converted.
+- **Styles under comparison:** flat, isometric 3D, hand-drawn sketch and dark blueprint, side by side on `/devlog/styles`. Andrei picks one after comparing.
+- **Rollout:** pilot first on cilium-in-practice, poddisruptionbudget and graceful-termination; roll out to all posts only after Andrei approves.
+- **Ideas parked (not to build yet):** a presentation mode per article (chapters as slides) and an AI-narrated video per article (scene timeline plus voiceover).

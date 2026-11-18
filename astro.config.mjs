@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import './src/lib/prism-console.mjs';
+import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -9,11 +10,11 @@ const SITE = 'https://andreibadescu.com';
 // Sitemap lastmod for devlog pages, from each post's `updated` or `date` frontmatter; listing pages get the newest.
 const postDates = Object.fromEntries(
   readdirSync('./src/content/devlog')
-    .filter((f) => f.endsWith('.md'))
+    .filter((f) => /\.mdx?$/.test(f))
     .map((f) => {
       const text = readFileSync(`./src/content/devlog/${f}`, 'utf8');
       const date = (text.match(/^updated: (.+)$/m) ?? text.match(/^date: (.+)$/m))?.[1]?.trim();
-      return [`${SITE}/devlog/${f.replace(/\.md$/, '')}`, date];
+      return [`${SITE}/devlog/${f.replace(/\.mdx?$/, '')}`, date];
     }),
 );
 const newest = Object.values(postDates).sort().at(-1);
@@ -23,7 +24,10 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   integrations: [
+    mdx(),
     sitemap({
+      // The style comparison page is a working page: noindex and not in the sitemap.
+      filter: (page) => !page.includes('/devlog/styles'),
       serialize(item) {
         const url = item.url.replace(/\/$/, '');
         const date = postDates[url] ?? (url === SITE || url.startsWith(`${SITE}/devlog`) ? newest : undefined);

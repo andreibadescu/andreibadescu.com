@@ -1,0 +1,140 @@
+---
+/**
+ * An animated, seekable scene (src/scenes/<id>.scene.ts). The server renders the poster frame, every caption and
+ * the controls; src/scripts/scenes.ts then plays it: fluid playback, a scrubber to any moment, a button per
+ * chapter, keyboard and swipe. Without JavaScript the poster frame and the full list of chapters stay visible.
+ */
+import { chapterAt, poolSize, posterTime, radius, stateAt } from '@/scenes/engine';
+import { scenes } from '@/scenes';
+import { fmtTime, packetPoint, planeTransform, project, type Theme, wirePoints } from '@/scenes/render';
+
+interface Props {
+  id: string;
+  theme?: Theme;
+  /** Render only the picture (for banners and cards): no controls, no captions. */
+  still?: boolean;
+  class?: string;
+}
+const { id, theme = 'flat', still = false, class: cls } = Astro.props;
+const scene = scenes[id];
+if (!scene) throw new Error(`Unknown scene "${id}"`);
+const t0 = posterTime(scene);
+const st = stateAt(scene, t0);
+const current = chapterAt(scene, t0);
+const uid = `${id}-${theme}${still ? '-still' : ''}`;
+const byId = Object.fromEntries(scene.nodes.map((n) => [n.id, n]));
+const tone = (t: string) => `tone-${t}`;
+const P = (x: number, y: number) => project(theme, scene, x, y);
+const wires = Object.fromEntries(scene.links.map((l) => [l.id, wirePoints(theme, scene, st, l)]));
+---
+
+<figure class:list={['scene', cls]} data-scene={still ? undefined : id} data-theme={theme} data-json={still ? undefined : JSON.stringify(scene)} aria-label={scene.title} tabindex={still ? undefined : 0}>
+  <div class="scene-stage">
+    <svg viewBox={`0 0 ${scene.width} ${scene.height}`} role="img" aria-label={scene.title}>
+      <defs>
+        <pattern id={`grid-${uid}`} width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" class="scene-grid-line" /></pattern>
+        <filter id={`sketch-${uid}`} x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="3.2" /></filter>
+      </defs>
+      <rect class="scene-bg" width={scene.width} height={scene.height} />
+      <rect class="scene-grid" width={scene.width} height={scene.height} fill={`url(#grid-${uid})`} />
+      <g class="scene-plane" transform={planeTransform(theme, scene)} filter={theme === 'sketch' ? `url(#sketch-${uid})` : undefined}>
+        {
+          scene.nodes
+            .filter((n) => n.shape === 'zone')
+            .map((n) => {
+              const s = st.nodes[n.id]!;
+              return (
+                <g class:list={['scene-zone', tone(s.tone)]} data-node={n.id} opacity={s.opacity.toFixed(3)}>
+                  <rect x={s.x - n.w! / 2} y={s.y - n.h! / 2} width={n.w} height={n.h} rx="16" />
+                  {theme !== 'iso' && <text x={s.x - n.w! / 2 + 16} y={s.y - n.h! / 2 + 26} class="scene-zone-label" data-label>{s.label}</text>}
+                </g>
+              );
+            })
+        }
+      </g>
+      {theme === 'iso' && (
+        <g class="scene-zone-labels">
+          {scene.nodes.filter((n) => n.shape === 'zone').map((n) => {
+            const s = st.nodes[n.id]!;
+            const [x, y] = P(s.x - n.w! / 2, s.y - n.h! / 2);
+            return <text class:list={['scene-zone-label', tone(s.tone)]} data-zone-label={n.id} x={x} y={y - 10} text-anchor="middle" opacity={s.opacity.toFixed(3)}>{s.label}</text>;
+          })}
+        </g>
+      )}
+      <g class="scene-wires" filter={theme === 'sketch' ? `url(#sketch-${uid})` : undefined}>
+        {
+          scene.links.map((l) => {
+            const s = st.links[l.id]!;
+            return <line class:list={['scene-link', tone(s.tone), s.dashed && 'is-dashed']} data-link={l.id} x1={wires[l.id]![0][0].toFixed(1)} y1={wires[l.id]![0][1].toFixed(1)} x2={wires[l.id]![1][0].toFixed(1)} y2={wires[l.id]![1][1].toFixed(1)} opacity={s.opacity.toFixed(3)} />;
+          })
+        }
+        {scene.flows.map((f, fi) => Array.from({ length: poolSize(f) }, (_, slot) => {
+          const p = st.packets.find((q) => q.flow === fi && q.slot === slot);
+          return <circle class:list={['scene-packet', tone(f.tone ?? 'accent')]} data-packet={`${fi}:${slot}`} r="6" cx={p ? packetPoint(wires[p.link]!, p.q)[0].toFixed(1) : 0} cy={p ? packetPoint(wires[p.link]!, p.q)[1].toFixed(1) : 0} opacity={p ? p.opacity.toFixed(3) : 0} />;
+        }))}
+      </g>
+      <g class="scene-nodes" filter={theme === 'sketch' ? `url(#sketch-${uid})` : undefined}>
+        {
+          scene.nodes
+            .filter((n) => n.shape !== 'zone')
+            .map((n) => {
+              const s = st.nodes[n.id]!;
+              // Badges are UI, not objects on the floor: they stay flat in every theme.
+              const [x, y] = n.shape === 'chip' ? [s.x, s.y] : P(s.x, s.y);
+              const size = n.size ?? 56;
+              return n.shape === 'chip' ? (
+                <g class:list={['scene-chip', tone(s.tone)]} data-node={n.id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.scale.toFixed(3)})`} opacity={s.opacity.toFixed(3)}>
+                  <rect x={-n.w! / 2} y={-n.h! / 2} width={n.w} height={n.h} rx="12" />
+                  <text y={s.sub ? -4 : 5} text-anchor="middle" class="scene-chip-label" data-label>{s.label}</text>
+                  <text y="16" text-anchor="middle" class="scene-chip-sub" data-sub>{s.sub}</text>
+                </g>
+              ) : (
+                <g class:list={['scene-node', tone(s.tone)]} data-node={n.id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.scale.toFixed(3)})`} opacity={s.opacity.toFixed(3)}>
+                  <path class="scene-block" d={`M0 ${size / 2 - 2} l${size * 0.62} ${size * 0.36} l-${size * 0.62} ${size * 0.36} l-${size * 0.62} -${size * 0.36}z M-${size * 0.62} ${size / 2 + size * 0.34} v14 l${size * 0.62} ${size * 0.36} v-14z M${size * 0.62} ${size / 2 + size * 0.34} v14 l-${size * 0.62} ${size * 0.36} v-14z`} />
+                  <circle class="scene-card" r={radius(byId[n.id]!) - 2} />
+                  <image href={`/devlog/icons/k8s/${n.icon}.svg`} x={-size / 2} y={-size / 2} width={size} height={size} />
+                  <text y={size / 2 + 30} text-anchor="middle" class="scene-label" data-label>{s.label}</text>
+                  <text y={size / 2 + 50} text-anchor="middle" class="scene-sub" data-sub>{s.sub}</text>
+                </g>
+              );
+            })
+        }
+      </g>
+    </svg>
+  </div>
+  {
+    !still && (
+      <>
+        <div class="scene-bar" data-print-hide>
+          <button type="button" class="scene-btn scene-play" data-act="play" aria-label="Play" aria-pressed="false">
+            <span class="i-play" aria-hidden="true">▶</span>
+            <span class="i-pause" aria-hidden="true">❚❚</span>
+          </button>
+          <div class="scene-track">
+            <div class="scene-segments" aria-hidden="true">
+              {scene.chapters.map((c, i) => {
+                const end = scene.chapters[i + 1]?.at ?? scene.duration;
+                return <span class:list={['scene-seg', i < current && 'is-done']} data-seg={i} data-weight={(end - c.at).toFixed(2)} />;
+              })}
+            </div>
+            <input type="range" class="scene-range" min="0" max={scene.duration} step="0.01" value={t0} aria-label={`Timeline of: ${scene.title}`} />
+          </div>
+          <span class="scene-time" aria-hidden="true">{fmtTime(t0)} / {fmtTime(scene.duration)}</span>
+        </div>
+        <ol class="scene-chapters">
+          {scene.chapters.map((c, i) => (
+            <li class:list={[i === current && 'is-current']} data-chapter={i}>
+              <button type="button" data-goto={i}>
+                <span class="scene-num">{i + 1}</span>
+                <span class="scene-ch-title">{c.title}</span>
+              </button>
+              <p class="scene-ch-caption">{c.caption}</p>
+            </li>
+          ))}
+        </ol>
+      </>
+    )
+  }
+</figure>
+
+{!still && <script>import '@/scripts/scenes';</script>}

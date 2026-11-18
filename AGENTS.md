@@ -47,3 +47,15 @@ A short topic, a colon, then what changed in plain words. Example: `Certificatio
 - Photos: only CC BY, CC0 or public domain (link previews are derivatives); every photo must appear in `src/data/photo-credits.json` and on `/devlog/credits`.
 - Videos need `media-src 'self'` (in `public/_headers`); they play only while visible and never auto-play under reduced motion. SMIL animations (explainers, banners) are paused by `motion.ts` under reduced motion.
 - Explainer captions use `<li value="n">` so numbering survives hiding the other steps.
+
+## YAML style (always)
+
+- Never write YAML flow mappings like `matchLabels: { app: payments }`, `- { name: x, value: y }` or `ports: [{ port: 80 }]`. Always use block style, one key per line:
+
+  ```yaml
+  matchLabels:
+    app: payments
+  ```
+
+- This applies everywhere: code blocks in posts, frontmatter (quizzes, series), and YAML files in the repo (`media/lab/`). Empty `{}` / `[]` and short lists of plain scalars (`tags: ['a', 'b']`) are fine.
+- `python3 scripts/yaml-block-style.py` converts any that slip in; `pnpm test` fails if one does.

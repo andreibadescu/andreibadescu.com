@@ -4,9 +4,30 @@ description: 'Static pods run straight from files on the node, and the API only 
 date: 2026-10-23
 tags: ['Kubernetes', 'Certifications', 'Debugging']
 quiz:
-  - {"q": "You delete the kube-apiserver pod. What happens?", "options": ["The node reboots", "etcd is wiped", "Only the mirror object is deleted; the kubelet keeps the static pod and recreates the mirror", "The API server stops"], "answer": 2, "why": "Static pods are run from files by the kubelet; the API only shows a mirror."}
-  - {"q": "How do you really stop a static pod?", "options": ["Move its manifest out of the kubelet's static pod directory", "Scale it to zero", "kubectl delete", "Cordon the node"], "answer": 0, "why": "The file is the source of truth."}
-  - {"q": "Where are static pod manifests on kubeadm clusters?", "options": ["/var/lib/etcd", "/etc/kubernetes/manifests", "/opt/cni/bin", "/var/log/pods"], "answer": 1, "why": "The kubelet watches that directory."}
+  - q: "You delete the kube-apiserver pod. What happens?"
+    options:
+      - "The node reboots"
+      - "etcd is wiped"
+      - "Only the mirror object is deleted; the kubelet keeps the static pod and recreates the mirror"
+      - "The API server stops"
+    answer: 2
+    why: "Static pods are run from files by the kubelet; the API only shows a mirror."
+  - q: "How do you really stop a static pod?"
+    options:
+      - "Move its manifest out of the kubelet's static pod directory"
+      - "Scale it to zero"
+      - "kubectl delete"
+      - "Cordon the node"
+    answer: 0
+    why: "The file is the source of truth."
+  - q: "Where are static pod manifests on kubeadm clusters?"
+    options:
+      - "/var/lib/etcd"
+      - "/etc/kubernetes/manifests"
+      - "/opt/cni/bin"
+      - "/var/log/pods"
+    answer: 1
+    why: "The kubelet watches that directory."
 ---
 
 Here's a fun experiment on a kubeadm cluster:

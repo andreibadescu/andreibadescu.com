@@ -4,9 +4,30 @@ description: 'Exchanges, queues, bindings, acks and prefetch, then what changes 
 date: 2026-06-15
 tags: ['Messaging', 'Kubernetes', 'Reliability']
 quiz:
-  - {"q": "Where does a RabbitMQ producer actually publish a message?", "options": ["To a stream partition", "Directly to a queue", "To an exchange, which routes it by bindings", "To a consumer"], "answer": 2, "why": "Producers publish to exchanges; bindings decide which queues get a copy."}
-  - {"q": "When should a consumer ack a message?", "options": ["Before reading it", "As soon as it's received", "Never, auto-ack is safer", "After the work is done and persisted"], "answer": 3, "why": "Acking after the work means a crash redelivers the message instead of losing it."}
-  - {"q": "Which queue type is the default choice for replicated, durable queues?", "options": ["Transient queues", "Quorum queues", "Classic mirrored", "Lazy queues"], "answer": 1, "why": "Quorum queues (Raft) replaced classic mirroring for durable, replicated queues."}
+  - q: "Where does a RabbitMQ producer actually publish a message?"
+    options:
+      - "To a stream partition"
+      - "Directly to a queue"
+      - "To an exchange, which routes it by bindings"
+      - "To a consumer"
+    answer: 2
+    why: "Producers publish to exchanges; bindings decide which queues get a copy."
+  - q: "When should a consumer ack a message?"
+    options:
+      - "Before reading it"
+      - "As soon as it's received"
+      - "Never, auto-ack is safer"
+      - "After the work is done and persisted"
+    answer: 3
+    why: "Acking after the work means a crash redelivers the message instead of losing it."
+  - q: "Which queue type is the default choice for replicated, durable queues?"
+    options:
+      - "Transient queues"
+      - "Quorum queues"
+      - "Classic mirrored"
+      - "Lazy queues"
+    answer: 1
+    why: "Quorum queues (Raft) replaced classic mirroring for durable, replicated queues."
 ---
 
 The first time I was paged for RabbitMQ, the queue was at a few hundred thousand messages and climbing. I opened the management UI, saw a wall of numbers, and realised I didn't actually understand how a message got from a producer to a consumer. I could restart pods. I couldn't explain the system.
@@ -83,8 +104,11 @@ spec:
     storageClassName: managed-premium
     storage: 50Gi
   resources:
-    requests: { cpu: "1", memory: 4Gi }
-    limits: { memory: 4Gi }
+    requests:
+      cpu: "1"
+      memory: 4Gi
+    limits:
+      memory: 4Gi
 ```
 
 Things I check on every cluster:

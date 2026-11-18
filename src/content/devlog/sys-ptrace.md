@@ -4,9 +4,30 @@ description: 'What ptrace allows, why containers drop CAP_SYS_PTRACE by default,
 date: 2026-08-14
 tags: ['Security', 'Linux', 'Kubernetes', 'Debugging']
 quiz:
-  - {"q": "Why does strace fail with 'Operation not permitted' in a default debug container?", "options": ["The container lacks the SYS_PTRACE capability", "SELinux is off", "The pod is not running", "strace is broken"], "answer": 0, "why": "Attaching with ptrace needs CAP_SYS_PTRACE, which baseline doesn't add."}
-  - {"q": "Which kubectl debug profile adds SYS_PTRACE?", "options": ["general", "baseline", "netadmin", "restricted"], "answer": 0, "why": "The general profile adds SYS_PTRACE; baseline and restricted don't."}
-  - {"q": "What else limits who can ptrace whom on Linux?", "options": ["DNS", "cgroups", "Yama's ptrace_scope", "iptables"], "answer": 2, "why": "kernel.yama.ptrace_scope restricts tracing even for the same user."}
+  - q: "Why does strace fail with 'Operation not permitted' in a default debug container?"
+    options:
+      - "The container lacks the SYS_PTRACE capability"
+      - "SELinux is off"
+      - "The pod is not running"
+      - "strace is broken"
+    answer: 0
+    why: "Attaching with ptrace needs CAP_SYS_PTRACE, which baseline doesn't add."
+  - q: "Which kubectl debug profile adds SYS_PTRACE?"
+    options:
+      - "general"
+      - "baseline"
+      - "netadmin"
+      - "restricted"
+    answer: 0
+    why: "The general profile adds SYS_PTRACE; baseline and restricted don't."
+  - q: "What else limits who can ptrace whom on Linux?"
+    options:
+      - "DNS"
+      - "cgroups"
+      - "Yama's ptrace_scope"
+      - "iptables"
+    answer: 2
+    why: "kernel.yama.ptrace_scope restricts tracing even for the same user."
 ---
 
 You attach a debug container to a pod, run `strace -p 1`, and get:

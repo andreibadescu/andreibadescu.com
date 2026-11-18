@@ -4,9 +4,30 @@ description: 'The version number is just a number. What is interesting for infra
 date: 2026-08-09
 tags: ['Linux', 'Kernel']
 quiz:
-  - {"q": "Why do most clusters see a new kernel later than desktops?", "options": ["Kernels are banned on servers", "Node images follow long-term-support kernels", "Containers ship kernels", "Kubernetes pins kernels"], "answer": 1, "why": "Managed node images track LTS kernels and validated releases."}
-  - {"q": "What does a container use: its own kernel or the host's?", "options": ["Its own", "The host's", "A virtual one", "A copy of the host's"], "answer": 1, "why": "Containers share the node's kernel, which is why kernel features matter for every pod."}
-  - {"q": "Which language became a stable part of kernel development?", "options": ["Zig", "Rust", "Go", "C++"], "answer": 1, "why": "Rust support moved out of the experimental phase."}
+  - q: "Why do most clusters see a new kernel later than desktops?"
+    options:
+      - "Kernels are banned on servers"
+      - "Node images follow long-term-support kernels"
+      - "Containers ship kernels"
+      - "Kubernetes pins kernels"
+    answer: 1
+    why: "Managed node images track LTS kernels and validated releases."
+  - q: "What does a container use: its own kernel or the host's?"
+    options:
+      - "Its own"
+      - "The host's"
+      - "A virtual one"
+      - "A copy of the host's"
+    answer: 1
+    why: "Containers share the node's kernel, which is why kernel features matter for every pod."
+  - q: "Which language became a stable part of kernel development?"
+    options:
+      - "Zig"
+      - "Rust"
+      - "Go"
+      - "C++"
+    answer: 1
+    why: "Rust support moved out of the experimental phase."
 ---
 
 Linux 7.0 came out on 12 April 2026, and the first question I got was "what's the big change?". The honest answer: the version number. Linus bumps the major number when the minor one gets uncomfortably large, not because of a breaking change. 7.0 follows 6.19 the same way 6.0 followed 5.19.

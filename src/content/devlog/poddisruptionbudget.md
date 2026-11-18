@@ -4,9 +4,30 @@ description: 'What PDBs protect against and what they ignore, minAvailable vs ma
 date: 2026-11-02
 tags: ['Kubernetes', 'Reliability']
 quiz:
-  - {"q": "What does a PDB protect against?", "options": ["OOM kills", "Crashes", "Voluntary disruptions through the Eviction API (drains, upgrades)", "Node failures"], "answer": 2, "why": "Crashes and deletes don't go through eviction, so PDBs don't apply."}
-  - {"q": "One replica with minAvailable: 1. What happens on drain?", "options": ["It moves instantly", "The PDB is ignored", "Allowed disruptions is 0, so the drain retries forever", "The pod is deleted"], "answer": 2, "why": "That's the single-replica trap: upgrades stall."}
-  - {"q": "What does the drain do when an eviction is refused?", "options": ["Cordons another node", "Gives up immediately", "Retries until it succeeds or times out", "Deletes the pod"], "answer": 2, "why": "The Eviction API returns 429 and kubectl drain retries."}
+  - q: "What does a PDB protect against?"
+    options:
+      - "OOM kills"
+      - "Crashes"
+      - "Voluntary disruptions through the Eviction API (drains, upgrades)"
+      - "Node failures"
+    answer: 2
+    why: "Crashes and deletes don't go through eviction, so PDBs don't apply."
+  - q: "One replica with minAvailable: 1. What happens on drain?"
+    options:
+      - "It moves instantly"
+      - "The PDB is ignored"
+      - "Allowed disruptions is 0, so the drain retries forever"
+      - "The pod is deleted"
+    answer: 2
+    why: "That's the single-replica trap: upgrades stall."
+  - q: "What does the drain do when an eviction is refused?"
+    options:
+      - "Cordons another node"
+      - "Gives up immediately"
+      - "Retries until it succeeds or times out"
+      - "Deletes the pod"
+    answer: 2
+    why: "The Eviction API returns 429 and kubectl drain retries."
 ---
 
 Node pool upgrades are where PodDisruptionBudgets earn their keep, or where they ruin your evening. I've seen both: a three-replica API that stayed perfectly available through a full cluster upgrade, and an upgrade stuck for an hour because one forgotten PDB said "zero disruptions allowed".

@@ -1,14 +1,25 @@
 # A Gateway and a route whose backend name has a typo, to show route status conditions.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
-metadata: { name: public, namespace: shop }
+metadata:
+  name: public
+  namespace: shop
 spec:
   gatewayClassName: cilium
-  listeners: [{ name: http, protocol: HTTP, port: 80 }]
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
-metadata: { name: shop, namespace: shop }
+metadata:
+  name: shop
+  namespace: shop
 spec:
-  parentRefs: [{ name: public }]
-  rules: [{ backendRefs: [{ name: apii, port: 80 }] }]
+  parentRefs:
+    - name: public
+  rules:
+    - backendRefs:
+        - name: apii
+          port: 80

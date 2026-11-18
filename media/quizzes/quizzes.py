@@ -203,11 +203,12 @@ for slug, qs in Q.items():
     p = root / f'{slug}.md'
     s = p.read_text()
     m = re.match(r'---\n(.*?)\n---\n', s, re.S)
-    front = re.sub(r'\nquiz:\n(?:  - .*\n?)*', '\n', m.group(1) + '\n').rstrip('\n')
+    front = re.sub(r'^quiz:\n(?:[ ]{2,}.*\n)*', '', m.group(1) + '\n', flags=re.M).rstrip('\n')
     items = []
     for i, (q, o, a, w) in enumerate(qs):
         o2, a2 = shuffled(slug, i, o, a)
-        items.append('  - ' + json.dumps({'q': q, 'options': o2, 'answer': a2, 'why': w}, ensure_ascii=False))
+        js = lambda v: json.dumps(v, ensure_ascii=False)  # JSON strings are valid YAML double-quoted scalars
+        items.append('\n'.join([f'  - q: {js(q)}', '    options:', *[f'      - {js(x)}' for x in o2], f'    answer: {a2}', f'    why: {js(w)}']))
     lines = '\n'.join(items)
     p.write_text(f'---\n{front}\nquiz:\n{lines}\n---\n' + s[m.end():])
 missing = sorted(f.stem for f in root.glob('*.md') if f.stem not in Q)

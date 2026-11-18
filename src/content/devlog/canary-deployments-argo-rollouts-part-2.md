@@ -3,11 +3,34 @@ title: 'Canary deployments, part 2: Argo Rollouts with Gateway API and automated
 description: 'A working Rollout: weighted traffic through an HTTPRoute, Prometheus analysis that aborts bad releases on its own, and how it fits with Argo CD.'
 date: 2026-07-05
 tags: ['Delivery', 'Argo', 'Kubernetes', 'Gateway API']
-series: { name: 'Canary deployments', part: 2 }
+series:
+  name: 'Canary deployments'
+  part: 2
 quiz:
-  - {"q": "What does a Rollout's pause step without a duration do?", "options": ["Aborts", "Waits 30 seconds", "Skips the step", "Waits until someone (or something) promotes it"], "answer": 3, "why": "An indefinite pause holds the canary until a manual or automated promotion."}
-  - {"q": "What does an AnalysisRun failing do to the rollout?", "options": ["Aborts it and shifts traffic back to stable", "Deletes the stable ReplicaSet", "Nothing", "Promotes faster"], "answer": 0, "why": "Failed analysis aborts: weights go back to stable automatically."}
-  - {"q": "Which command shows the canary's current step and weights?", "options": ["kubectl describe svc", "kubectl argo rollouts get rollout <name>", "kubectl get pods", "kubectl top pods"], "answer": 1, "why": "The plugin shows status, step, set and actual weight, and the ReplicaSet tree."}
+  - q: "What does a Rollout's pause step without a duration do?"
+    options:
+      - "Aborts"
+      - "Waits 30 seconds"
+      - "Skips the step"
+      - "Waits until someone (or something) promotes it"
+    answer: 3
+    why: "An indefinite pause holds the canary until a manual or automated promotion."
+  - q: "What does an AnalysisRun failing do to the rollout?"
+    options:
+      - "Aborts it and shifts traffic back to stable"
+      - "Deletes the stable ReplicaSet"
+      - "Nothing"
+      - "Promotes faster"
+    answer: 0
+    why: "Failed analysis aborts: weights go back to stable automatically."
+  - q: "Which command shows the canary's current step and weights?"
+    options:
+      - "kubectl describe svc"
+      - "kubectl argo rollouts get rollout <name>"
+      - "kubectl get pods"
+      - "kubectl top pods"
+    answer: 1
+    why: "The plugin shows status, step, set and actual weight, and the ReplicaSet tree."
 ---
 
 In [part 1](/devlog/canary-deployments-part-1) I listed what a canary needs: real traffic splitting, metrics that compare canary with stable, changes that run side by side, and an automatic way back. Here's how I build it with **Argo Rollouts**.
@@ -42,28 +65,46 @@ The controller's ServiceAccount also needs RBAC to `get`, `update` and `patch` H
 ```yaml
 apiVersion: v1
 kind: Service
-metadata: { name: shop-stable, namespace: shop }
+metadata:
+  name: shop-stable
+  namespace: shop
 spec:
-  selector: { app: shop }
-  ports: [{ port: 80, targetPort: 8080 }]
+  selector:
+    app: shop
+  ports:
+    - port: 80
+      targetPort: 8080
 ---
 apiVersion: v1
 kind: Service
-metadata: { name: shop-canary, namespace: shop }
+metadata:
+  name: shop-canary
+  namespace: shop
 spec:
-  selector: { app: shop }
-  ports: [{ port: 80, targetPort: 8080 }]
+  selector:
+    app: shop
+  ports:
+    - port: 80
+      targetPort: 8080
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
-metadata: { name: shop, namespace: shop }
+metadata:
+  name: shop
+  namespace: shop
 spec:
-  parentRefs: [{ name: public, namespace: gateway }]
+  parentRefs:
+    - name: public
+      namespace: gateway
   hostnames: ["shop.example.com"]
   rules:
     - backendRefs:
-        - { name: shop-stable, port: 80, weight: 100 }
-        - { name: shop-canary, port: 80, weight: 0 }
+        - name: shop-stable
+          port: 80
+          weight: 100
+        - name: shop-canary
+          port: 80
+          weight: 0
 ```
 
 Both Services have the same selector on paper. During a rollout, Argo Rollouts adds `rollouts-pod-template-hash` to each selector so stable and canary really hit different pods.
@@ -73,22 +114,29 @@ Both Services have the same selector on paper. During a rollout, Argo Rollouts a
 ```yaml
 apiVersion: argoproj.io/v1alpha1
 kind: Rollout
-metadata: { name: shop, namespace: shop }
+metadata:
+  name: shop
+  namespace: shop
 spec:
   replicas: 6
   revisionHistoryLimit: 3
   selector:
-    matchLabels: { app: shop }
+    matchLabels:
+      app: shop
   template:
     metadata:
-      labels: { app: shop }
+      labels:
+        app: shop
     spec:
       containers:
         - name: shop
           image: registry.example.com/shop:1.8.0
-          ports: [{ containerPort: 8080 }]
+          ports:
+            - containerPort: 8080
           readinessProbe:
-            httpGet: { path: /ready, port: 8080 }
+            httpGet:
+              path: /ready
+              port: 8080
   strategy:
     canary:
       stableService: shop-stable
@@ -108,11 +156,14 @@ spec:
               podTemplateHashValue: Latest
       steps:
         - setWeight: 5
-        - pause: { duration: 5m }
+        - pause:
+            duration: 5m
         - setWeight: 25
-        - pause: { duration: 10m }
+        - pause:
+            duration: 10m
         - setWeight: 50
-        - pause: { duration: 10m }
+        - pause:
+            duration: 10m
 ```
 
 What happens when the image changes:
@@ -129,7 +180,9 @@ If the analysis fails at any point, the Rollout **aborts**: weights go back to 1
 ```yaml
 apiVersion: argoproj.io/v1alpha1
 kind: AnalysisTemplate
-metadata: { name: shop-error-rate, namespace: shop }
+metadata:
+  name: shop-error-rate
+  namespace: shop
 spec:
   args:
     - name: canary-hash

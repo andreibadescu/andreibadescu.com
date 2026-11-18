@@ -4,9 +4,30 @@ description: 'How I talk to one specific pod, take a misbehaving pod out of the 
 date: 2026-07-10
 tags: ['Kubernetes', 'Networking', 'Debugging']
 quiz:
-  - {"q": "kubectl port-forward svc/api 8080:80 sends traffic to...", "options": ["The node", "Every pod in turn", "The Service's ClusterIP", "One pod picked when the forward starts"], "answer": 3, "why": "port-forward to a Service resolves to a single pod and stays on it."}
-  - {"q": "How do you take a pod out of a Service without killing it?", "options": ["Scale to zero", "Change its label so the selector no longer matches", "Cordon the node", "kubectl delete pod"], "answer": 1, "why": "Relabelling removes it from endpoints; the ReplicaSet creates a replacement and you keep the original for debugging."}
-  - {"q": "Why send raw bytes with nc?", "options": ["It tests the protocol itself, with no client library in the way", "It bypasses NetworkPolicy", "It's faster than curl", "It encrypts traffic"], "answer": 0, "why": "Raw requests show whether the server or your client library is at fault."}
+  - q: "kubectl port-forward svc/api 8080:80 sends traffic to..."
+    options:
+      - "The node"
+      - "Every pod in turn"
+      - "The Service's ClusterIP"
+      - "One pod picked when the forward starts"
+    answer: 3
+    why: "port-forward to a Service resolves to a single pod and stays on it."
+  - q: "How do you take a pod out of a Service without killing it?"
+    options:
+      - "Scale to zero"
+      - "Change its label so the selector no longer matches"
+      - "Cordon the node"
+      - "kubectl delete pod"
+    answer: 1
+    why: "Relabelling removes it from endpoints; the ReplicaSet creates a replacement and you keep the original for debugging."
+  - q: "Why send raw bytes with nc?"
+    options:
+      - "It tests the protocol itself, with no client library in the way"
+      - "It bypasses NetworkPolicy"
+      - "It's faster than curl"
+      - "It encrypts traffic"
+    answer: 0
+    why: "Raw requests show whether the server or your client library is at fault."
 ---
 
 A Service hides which pod you're talking to. That's the point of it, and it's exactly what gets in the way when one pod out of twelve is misbehaving. You curl the Service, get a healthy answer, curl again, get an error, and you have no idea which pod did what.

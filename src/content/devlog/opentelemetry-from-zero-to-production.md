@@ -4,9 +4,30 @@ description: 'What I wish I had known before rolling out OpenTelemetry: instrume
 date: 2026-07-17
 tags: ['OpenTelemetry', 'Observability', 'Kubernetes']
 quiz:
-  - {"q": "What is OpenTelemetry not?", "options": ["A collector", "A storage backend", "A set of SDKs", "A protocol"], "answer": 1, "why": "It produces and moves telemetry; you still need a backend."}
-  - {"q": "Which Collector processor should come first?", "options": ["memory_limiter", "k8sattributes", "tail_sampling", "batch"], "answer": 0, "why": "It refuses data before the Collector runs out of memory."}
-  - {"q": "Why does tail sampling need the loadbalancing exporter?", "options": ["To compress", "To retry", "All spans of a trace must reach the same gateway replica", "To encrypt"], "answer": 2, "why": "It routes by trace ID so each replica sees complete traces."}
+  - q: "What is OpenTelemetry not?"
+    options:
+      - "A collector"
+      - "A storage backend"
+      - "A set of SDKs"
+      - "A protocol"
+    answer: 1
+    why: "It produces and moves telemetry; you still need a backend."
+  - q: "Which Collector processor should come first?"
+    options:
+      - "memory_limiter"
+      - "k8sattributes"
+      - "tail_sampling"
+      - "batch"
+    answer: 0
+    why: "It refuses data before the Collector runs out of memory."
+  - q: "Why does tail sampling need the loadbalancing exporter?"
+    options:
+      - "To compress"
+      - "To retry"
+      - "All spans of a trace must reach the same gateway replica"
+      - "To encrypt"
+    answer: 2
+    why: "It routes by trace ID so each replica sees complete traces."
 ---
 
 OpenTelemetry has quietly become the default way to produce telemetry. Most vendors accept it, most languages have a mature SDK, and the Collector has turned into the Swiss Army knife of observability pipelines. I've rolled it out on clusters where it replaced three different agents, and I went on to take the OpenTelemetry Certified Associate exam because I wanted to understand the parts I was using by trial and error.
@@ -151,8 +172,10 @@ A Collector configuration is a set of components wired into **pipelines**:
 receivers:
   otlp:
     protocols:
-      grpc: { endpoint: "${env:MY_POD_IP}:4317" }
-      http: { endpoint: "${env:MY_POD_IP}:4318" }
+      grpc:
+        endpoint: "${env:MY_POD_IP}:4317"
+      http:
+        endpoint: "${env:MY_POD_IP}:4318"
   filelog:
     include: [/var/log/pods/*/*/*.log]
     exclude: [/var/log/pods/observability_otel-*/*/*.log]   # don't ingest our own logs
@@ -173,10 +196,15 @@ processors:
     extract:
       metadata: [k8s.namespace.name, k8s.pod.name, k8s.deployment.name, k8s.node.name, k8s.container.name]
       labels:
-        - { tag_name: app.team, key: team, from: pod }
+        - tag_name: app.team
+          key: team
+          from: pod
     pod_association:
-      - sources: [{ from: resource_attribute, name: k8s.pod.ip }]
-      - sources: [{ from: connection }]
+      - sources:
+          - from: resource_attribute
+            name: k8s.pod.ip
+      - sources:
+          - from: connection
   resourcedetection:
     detectors: [env, system]
   batch:
@@ -186,15 +214,28 @@ processors:
 exporters:
   otlp/gateway:
     endpoint: otel-gateway.observability.svc:4317
-    tls: { insecure: true }   # use mTLS between agent and gateway in production
-    sending_queue: { enabled: true, queue_size: 5000 }
-    retry_on_failure: { enabled: true }
+    tls:   # use mTLS between agent and gateway in production
+      insecure: true
+    sending_queue:
+      enabled: true
+      queue_size: 5000
+    retry_on_failure:
+      enabled: true
 
 service:
   pipelines:
-    traces:  { receivers: [otlp],                processors: [memory_limiter, k8sattributes, resourcedetection, batch], exporters: [otlp/gateway] }
-    metrics: { receivers: [otlp, kubeletstats],  processors: [memory_limiter, k8sattributes, resourcedetection, batch], exporters: [otlp/gateway] }
-    logs:    { receivers: [otlp, filelog],       processors: [memory_limiter, k8sattributes, resourcedetection, batch], exporters: [otlp/gateway] }
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, k8sattributes, resourcedetection, batch]
+      exporters: [otlp/gateway]
+    metrics:
+      receivers: [otlp, kubeletstats]
+      processors: [memory_limiter, k8sattributes, resourcedetection, batch]
+      exporters: [otlp/gateway]
+    logs:
+      receivers: [otlp, filelog]
+      processors: [memory_limiter, k8sattributes, resourcedetection, batch]
+      exporters: [otlp/gateway]
 ```
 
 Things in there that matter:
@@ -209,7 +250,10 @@ Things in there that matter:
 
 ```yaml
 processors:
-  memory_limiter: { check_interval: 1s, limit_percentage: 80, spike_limit_percentage: 20 }
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
 
   filter/noise:
     error_mode: ignore
@@ -236,13 +280,16 @@ processors:
     policies:
       - name: keep-errors
         type: status_code
-        status_code: { status_codes: [ERROR] }
+        status_code:
+          status_codes: [ERROR]
       - name: keep-slow
         type: latency
-        latency: { threshold_ms: 1000 }
+        latency:
+          threshold_ms: 1000
       - name: baseline
         type: probabilistic
-        probabilistic: { sampling_percentage: 10 }
+        probabilistic:
+          sampling_percentage: 10
 
   batch: {}
 
@@ -258,7 +305,8 @@ exporters:
     endpoint: http://prometheus.monitoring.svc:9090/api/v1/otlp
   otlp/tempo:
     endpoint: tempo.monitoring.svc:4317
-    tls: { insecure: true }
+    tls:
+      insecure: true
   otlphttp/loki:
     endpoint: http://loki.monitoring.svc:3100/otlp
 
@@ -294,7 +342,8 @@ exporters:
     routing_key: traceID
     protocol:
       otlp:
-        tls: { insecure: true }
+        tls:
+          insecure: true
     resolver:
       k8s:
         service: otel-gateway-headless.observability
@@ -317,13 +366,21 @@ spec:
   image: otel/opentelemetry-collector-contrib:<pinned-version>
   env:
     - name: MY_POD_IP
-      valueFrom: { fieldRef: { fieldPath: status.podIP } }
+      valueFrom:
+        fieldRef:
+          fieldPath: status.podIP
     - name: K8S_NODE_NAME
-      valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+      valueFrom:
+        fieldRef:
+          fieldPath: spec.nodeName
   volumeMounts:
-    - { name: varlogpods, mountPath: /var/log/pods, readOnly: true }
+    - name: varlogpods
+      mountPath: /var/log/pods
+      readOnly: true
   volumes:
-    - { name: varlogpods, hostPath: { path: /var/log/pods } }
+    - name: varlogpods
+      hostPath:
+        path: /var/log/pods
   config:
     # the agent config from above
 ```

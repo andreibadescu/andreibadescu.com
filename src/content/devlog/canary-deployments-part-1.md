@@ -3,11 +3,34 @@ title: 'Canary deployments, part 1: what a canary actually needs'
 description: 'Before any tooling: traffic splitting, the metrics that decide, backwards-compatible changes and an automatic way back. Why replica-count canaries lie to you.'
 date: 2026-06-30
 tags: ['Delivery', 'Kubernetes', 'Reliability']
-series: { name: 'Canary deployments', part: 1 }
+series:
+  name: 'Canary deployments'
+  part: 1
 quiz:
-  - {"q": "What makes a canary different from a rolling update?", "options": ["It uses blue-green Services", "It's faster", "A small, controlled share of real traffic plus metrics that can stop it", "It needs two clusters"], "answer": 2, "why": "A canary is a measured experiment with an automatic way back, not just a gradual rollout."}
-  - {"q": "Why split traffic at L7 instead of by pod count?", "options": ["It's cheaper", "Pods can't be counted", "kube-proxy doesn't support it", "Per-request weights give exact percentages regardless of replica count"], "answer": 3, "why": "With 10 pods, one canary pod is 10%; an L7 router can send exactly 1% or 5%."}
-  - {"q": "What must the analysis compare?", "options": ["Canary vs stable, over the same period", "Canary vs its own past", "CPU usage only", "Logs volume"], "answer": 0, "why": "Comparing with stable at the same time removes noise from traffic patterns."}
+  - q: "What makes a canary different from a rolling update?"
+    options:
+      - "It uses blue-green Services"
+      - "It's faster"
+      - "A small, controlled share of real traffic plus metrics that can stop it"
+      - "It needs two clusters"
+    answer: 2
+    why: "A canary is a measured experiment with an automatic way back, not just a gradual rollout."
+  - q: "Why split traffic at L7 instead of by pod count?"
+    options:
+      - "It's cheaper"
+      - "Pods can't be counted"
+      - "kube-proxy doesn't support it"
+      - "Per-request weights give exact percentages regardless of replica count"
+    answer: 3
+    why: "With 10 pods, one canary pod is 10%; an L7 router can send exactly 1% or 5%."
+  - q: "What must the analysis compare?"
+    options:
+      - "Canary vs stable, over the same period"
+      - "Canary vs its own past"
+      - "CPU usage only"
+      - "Logs volume"
+    answer: 0
+    why: "Comparing with stable at the same time removes noise from traffic patterns."
 ---
 
 A rolling update answers one question: "do the new pods start and pass their readiness probe?" That's a low bar. A pod can be ready and still return the wrong prices, leak memory over an hour, or break one client in ten.

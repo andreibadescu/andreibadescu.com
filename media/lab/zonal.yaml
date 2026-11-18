@@ -1,17 +1,26 @@
 # Four replicas that must never share a zone, on a cluster with three zones: one stays Pending.
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: zonal, namespace: shop }
+metadata:
+  name: zonal
+  namespace: shop
 spec:
   replicas: 4
-  selector: { matchLabels: { app: zonal } }
+  selector:
+    matchLabels:
+      app: zonal
   template:
-    metadata: { labels: { app: zonal } }
+    metadata:
+      labels:
+        app: zonal
     spec:
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector: { matchLabels: { app: zonal } }
+            - labelSelector:
+                matchLabels:
+                  app: zonal
               topologyKey: topology.kubernetes.io/zone
       containers:
-        - { name: app, image: nginx:1.27-alpine }
+        - name: app
+          image: nginx:1.27-alpine

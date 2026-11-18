@@ -4,9 +4,30 @@ description: 'ss reads sockets straight from the kernel and is fast; lsof shows 
 date: 2026-09-28
 tags: ['Linux', 'Networking', 'Debugging']
 quiz:
-  - {"q": "Which command lists listening TCP sockets quickly?", "options": ["ls -l", "ps aux", "df -h", "ss -ltn"], "answer": 3, "why": "ss reads socket state from the kernel directly."}
-  - {"q": "df says the disk is full but du can't find the files. What's likely?", "options": ["A mount bug", "Deleted files still held open by a process", "Disk corruption", "Inode limit"], "answer": 1, "why": "lsof +L1 finds deleted-but-open files; restarting the process frees the space."}
-  - {"q": "Why can ss be missing in a container?", "options": ["It needs root", "Minimal images don't include iproute2", "Containers have no sockets", "It's Linux-only"], "answer": 1, "why": "Bring it in with a debug container or nsenter from the node."}
+  - q: "Which command lists listening TCP sockets quickly?"
+    options:
+      - "ls -l"
+      - "ps aux"
+      - "df -h"
+      - "ss -ltn"
+    answer: 3
+    why: "ss reads socket state from the kernel directly."
+  - q: "df says the disk is full but du can't find the files. What's likely?"
+    options:
+      - "A mount bug"
+      - "Deleted files still held open by a process"
+      - "Disk corruption"
+      - "Inode limit"
+    answer: 1
+    why: "lsof +L1 finds deleted-but-open files; restarting the process frees the space."
+  - q: "Why can ss be missing in a container?"
+    options:
+      - "It needs root"
+      - "Minimal images don't include iproute2"
+      - "Containers have no sockets"
+      - "It's Linux-only"
+    answer: 1
+    why: "Bring it in with a debug container or nsenter from the node."
 ---
 
 Two questions come up constantly on servers and in containers: **what's listening on this port?** and **who is this process talking to?** Two tools answer them, `ss` and `lsof`. They overlap, but they're built differently, and knowing which to reach for saves time.

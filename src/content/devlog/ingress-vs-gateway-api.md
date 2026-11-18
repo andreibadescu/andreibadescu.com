@@ -4,9 +4,30 @@ description: 'Why Ingress hit its limits, what Gateway API does differently with
 date: 2026-09-03
 tags: ['Kubernetes', 'Networking', 'Gateway API']
 quiz:
-  - {"q": "Who owns which part in Gateway API?", "options": ["Only cluster admins", "One team owns everything", "Developers own GatewayClass", "Infra owns GatewayClass, platform owns Gateway, app teams own Routes"], "answer": 3, "why": "The resources map to roles, which Ingress never did."}
-  - {"q": "A route shows ResolvedRefs=False BackendNotFound. What's wrong?", "options": ["The backend Service reference doesn't exist", "The Gateway is down", "DNS", "TLS expired"], "answer": 0, "why": "The route attached but points at a Service name that isn't there."}
-  - {"q": "Why plan a migration off ingress-nginx?", "options": ["The project was retired", "It doesn't support TLS", "It's slow", "It needs Windows"], "answer": 0, "why": "With ingress-nginx retired, new work should target Gateway API implementations."}
+  - q: "Who owns which part in Gateway API?"
+    options:
+      - "Only cluster admins"
+      - "One team owns everything"
+      - "Developers own GatewayClass"
+      - "Infra owns GatewayClass, platform owns Gateway, app teams own Routes"
+    answer: 3
+    why: "The resources map to roles, which Ingress never did."
+  - q: "A route shows ResolvedRefs=False BackendNotFound. What's wrong?"
+    options:
+      - "The backend Service reference doesn't exist"
+      - "The Gateway is down"
+      - "DNS"
+      - "TLS expired"
+    answer: 0
+    why: "The route attached but points at a Service name that isn't there."
+  - q: "Why plan a migration off ingress-nginx?"
+    options:
+      - "The project was retired"
+      - "It doesn't support TLS"
+      - "It's slow"
+      - "It needs Windows"
+    answer: 0
+    why: "With ingress-nginx retired, new work should target Gateway API implementations."
 ---
 
 For years the answer to "how do I get HTTP traffic into my cluster?" was: install ingress-nginx, write an Ingress. Roughly half of all clusters did exactly that. Then, on 24 March 2026, **ingress-nginx was retired**: no more releases, no bug fixes, no security patches. Existing installs keep working, which is precisely the danger: nothing breaks until someone finds a vulnerability.
@@ -38,7 +59,10 @@ spec:
           - path: /api
             pathType: Prefix
             backend:
-              service: { name: shop-api, port: { number: 80 } }
+              service:
+                name: shop-api
+                port:
+                  number: 80
 ```
 
 The spec covers the basics. Everything else (timeouts, header matching, weights, rewrites, redirects, CORS, auth) lives in **annotations**, and annotations are different for every controller. An Ingress written for NGINX doesn't mean the same thing to Traefik or HAProxy. That's why moving off ingress-nginx is real work, not a find-and-replace.
@@ -74,12 +98,14 @@ spec:
       port: 443
       hostname: "*.example.com"
       tls:
-        certificateRefs: [{ name: wildcard-example-com }]
+        certificateRefs:
+          - name: wildcard-example-com
       allowedRoutes:
         namespaces:
           from: Selector
           selector:
-            matchLabels: { gateway-access: public }
+            matchLabels:
+              gateway-access: public
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -87,16 +113,24 @@ metadata:
   name: shop
   namespace: shop
 spec:
-  parentRefs: [{ name: public, namespace: gateway }]
+  parentRefs:
+    - name: public
+      namespace: gateway
   hostnames: ["shop.example.com"]
   rules:
     - matches:
-        - path: { type: PathPrefix, value: /api }
+        - path:
+            type: PathPrefix
+            value: /api
       timeouts:
         request: 60s
       backendRefs:
-        - { name: shop-api, port: 80, weight: 90 }
-        - { name: shop-api-canary, port: 80, weight: 10 }
+        - name: shop-api
+          port: 80
+          weight: 90
+        - name: shop-api-canary
+          port: 80
+          weight: 10
 ```
 
 Everything that needed an annotation above is now **in the spec**: timeouts, weights, header and query matching, redirects, URL rewrites, request and response header changes, mirroring. Implementations prove what they support through conformance tests, and since v1.4 a GatewayClass reports its `supportedFeatures` in its status. TLS from the gateway to the backends got a standard API too (`BackendTLSPolicy`, generally available in v1.4).

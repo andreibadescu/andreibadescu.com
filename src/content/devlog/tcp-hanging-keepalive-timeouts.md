@@ -4,9 +4,30 @@ description: 'A TCP connection can be dead for hours while both sides think it i
 date: 2026-07-25
 tags: ['Networking', 'Linux', 'Reliability']
 quiz:
-  - {"q": "Why can a TCP connection hang for hours?", "options": ["A middlebox silently dropped the flow; neither side was told", "Slow disks", "DNS", "TCP has a 2-hour timeout"], "answer": 0, "why": "No FIN or RST arrives, so both ends think it's still established."}
-  - {"q": "On Linux, when does the first keepalive probe go out by default?", "options": ["After 2 hours, and only if the socket enabled keepalive", "After 4 minutes", "After 60 seconds", "Never"], "answer": 0, "why": "tcp_keepalive_time defaults to 7200 s, and keepalive is off unless the app turns it on."}
-  - {"q": "What's often better than kernel keepalive?", "options": ["Application heartbeats and timeouts on every call", "Disabling Nagle", "UDP", "Larger buffers"], "answer": 0, "why": "Protocol heartbeats (AMQP, HTTP/2 PING) and timeouts detect dead peers at the app level."}
+  - q: "Why can a TCP connection hang for hours?"
+    options:
+      - "A middlebox silently dropped the flow; neither side was told"
+      - "Slow disks"
+      - "DNS"
+      - "TCP has a 2-hour timeout"
+    answer: 0
+    why: "No FIN or RST arrives, so both ends think it's still established."
+  - q: "On Linux, when does the first keepalive probe go out by default?"
+    options:
+      - "After 2 hours, and only if the socket enabled keepalive"
+      - "After 4 minutes"
+      - "After 60 seconds"
+      - "Never"
+    answer: 0
+    why: "tcp_keepalive_time defaults to 7200 s, and keepalive is off unless the app turns it on."
+  - q: "What's often better than kernel keepalive?"
+    options:
+      - "Application heartbeats and timeouts on every call"
+      - "Disabling Nagle"
+      - "UDP"
+      - "Larger buffers"
+    answer: 0
+    why: "Protocol heartbeats (AMQP, HTTP/2 PING) and timeouts detect dead peers at the app level."
 ---
 
 A service stops processing messages. No errors, no crash, CPU flat. Restart it and everything works again. A week later, same thing.

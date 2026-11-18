@@ -40,6 +40,8 @@ The index (`/devlog`), tag pages, RSS feed (`/devlog/rss.xml`), each article's l
 
 **SEO**: each article emits a `BlogPosting` + `BreadcrumbList` graph, the index a `Blog` with every post, tag pages a `CollectionPage`; the sitemap gets `lastmod` from each post's `updated` or `date` (see `astro.config.mjs`). Add `updated: YYYY-MM-DD` to a post's frontmatter when you revise it meaningfully.
 
+**YAML style:** block style only, never inline mappings like `matchLabels: { app: payments }` (see AGENTS.md). `pnpm test` enforces it and `python3 scripts/yaml-block-style.py` fixes it.
+
 The articles are written in Andrei's voice. Some include illustrative anecdotes that are his to edit; the technical content was checked against public sources in November 2026.
 
 ## Media pipeline

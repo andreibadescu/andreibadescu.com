@@ -4,9 +4,30 @@ description: 'Services give a stable address and L4 load balancing to a set of p
 date: 2026-11-17
 tags: ['Kubernetes', 'Networking', 'Gateway API']
 quiz:
-  - {"q": "What does a Service provide?", "options": ["Authentication", "TLS", "L7 routing", "A stable virtual IP and DNS name in front of a set of pods"], "answer": 3, "why": "Services are L4 load balancing to endpoints."}
-  - {"q": "What is GAMMA?", "options": ["A CNI", "Gateway API applied to east-west (service-to-service) traffic", "A scheduler", "A monitoring tool"], "answer": 1, "why": "Routes attach to Services to split or route internal traffic."}
-  - {"q": "Where do a Service's backend pod IPs live?", "options": ["In EndpointSlices", "In the Service spec", "In ConfigMaps", "In the Ingress"], "answer": 0, "why": "The EndpointSlice controller keeps them in sync with ready pods."}
+  - q: "What does a Service provide?"
+    options:
+      - "Authentication"
+      - "TLS"
+      - "L7 routing"
+      - "A stable virtual IP and DNS name in front of a set of pods"
+    answer: 3
+    why: "Services are L4 load balancing to endpoints."
+  - q: "What is GAMMA?"
+    options:
+      - "A CNI"
+      - "Gateway API applied to east-west (service-to-service) traffic"
+      - "A scheduler"
+      - "A monitoring tool"
+    answer: 1
+    why: "Routes attach to Services to split or route internal traffic."
+  - q: "Where do a Service's backend pod IPs live?"
+    options:
+      - "In EndpointSlices"
+      - "In the Service spec"
+      - "In ConfigMaps"
+      - "In the Ingress"
+    answer: 0
+    why: "The EndpointSlice controller keeps them in sync with ready pods."
 ---
 
 After my post on [Ingress vs Gateway API](/devlog/ingress-vs-gateway-api), the most common follow-up question was: "So do I still need Services? And when do I use a `LoadBalancer` Service instead of a Gateway?"
@@ -48,12 +69,21 @@ metadata:
   name: shop
   namespace: shop
 spec:
-  parentRefs: [{ name: public, namespace: gateway }]
+  parentRefs:
+    - name: public
+      namespace: gateway
   hostnames: ["shop.example.com"]
   rules:
-    - matches: [{ path: { type: PathPrefix, value: /api } }]
-      backendRefs: [{ name: api, port: 80 }]        # a Service
-    - backendRefs: [{ name: frontend, port: 80 }]   # another Service
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      backendRefs:        # a Service
+        - name: api
+          port: 80
+    - backendRefs:   # another Service
+        - name: frontend
+          port: 80
 ```
 
 Most implementations use the Service only to find the pods (through its EndpointSlices) and then send traffic straight to pod IPs, balancing per request. But the Service is still the unit you route to. And the Gateway itself is usually exposed by... a `LoadBalancer` Service that the implementation creates. Layers all the way down, as in the [two-layer load balancer architecture](/devlog/two-layer-load-balancer-architecture).
@@ -91,8 +121,12 @@ spec:
       port: 80
   rules:
     - backendRefs:
-        - { name: payments-v1, port: 80, weight: 90 }
-        - { name: payments-v2, port: 80, weight: 10 }
+        - name: payments-v1
+          port: 80
+          weight: 90
+        - name: payments-v2
+          port: 80
+          weight: 10
 ```
 
 Every client calling `payments` inside the cluster now gets the 90/10 split, without changing anything in the clients. You need an implementation that supports GAMMA (Istio, Linkerd, Cilium and others), because something has to intercept the traffic per request. The nice part is that north-south and east-west routing use the **same API**. I talked about Cilium's support for this in [Cilium killed service meshes and ingress controllers](/devlog/cilium-killed-service-meshes-and-ingress-controllers).

@@ -4,9 +4,30 @@ description: 'The race between endpoint removal and SIGTERM, preStop sleep, hand
 date: 2026-10-13
 tags: ['Kubernetes', 'Reliability', 'Delivery']
 quiz:
-  - {"q": "Why do requests fail during rollouts without a preStop hook?", "options": ["DNS caching", "Readiness probes", "Pods start slowly", "SIGTERM arrives before every proxy has removed the pod's endpoint"], "answer": 3, "why": "Endpoint removal and SIGTERM start at the same time; the network is slower."}
-  - {"q": "What does a short preStop sleep buy you?", "options": ["Faster shutdown", "More replicas", "Time for the endpoint to disappear before the app stops", "Longer grace period"], "answer": 2, "why": "The pod keeps serving while traffic drains away, then gets SIGTERM."}
-  - {"q": "What happens when terminationGracePeriodSeconds runs out?", "options": ["The node drains", "Nothing", "The pod restarts", "The kubelet sends SIGKILL"], "answer": 3, "why": "After the grace period, the process is killed."}
+  - q: "Why do requests fail during rollouts without a preStop hook?"
+    options:
+      - "DNS caching"
+      - "Readiness probes"
+      - "Pods start slowly"
+      - "SIGTERM arrives before every proxy has removed the pod's endpoint"
+    answer: 3
+    why: "Endpoint removal and SIGTERM start at the same time; the network is slower."
+  - q: "What does a short preStop sleep buy you?"
+    options:
+      - "Faster shutdown"
+      - "More replicas"
+      - "Time for the endpoint to disappear before the app stops"
+      - "Longer grace period"
+    answer: 2
+    why: "The pod keeps serving while traffic drains away, then gets SIGTERM."
+  - q: "What happens when terminationGracePeriodSeconds runs out?"
+    options:
+      - "The node drains"
+      - "Nothing"
+      - "The pod restarts"
+      - "The kubelet sends SIGKILL"
+    answer: 3
+    why: "After the grace period, the process is killed."
 ---
 
 Every team eventually notices the same thing: during a rolling update, a handful of requests fail. A few 502s from the ingress, a couple of "connection reset" errors in a client. Nothing dramatic, so it gets ignored, until a customer's integration retries badly and it becomes a ticket.

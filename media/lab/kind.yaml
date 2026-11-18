@@ -9,8 +9,11 @@ networking:
 nodes:
   - role: control-plane
   - role: worker
-    labels: { topology.kubernetes.io/zone: zone-a }
+    labels:
+      topology.kubernetes.io/zone: zone-a
   - role: worker
-    labels: { topology.kubernetes.io/zone: zone-b }
+    labels:
+      topology.kubernetes.io/zone: zone-b
   - role: worker
-    labels: { topology.kubernetes.io/zone: zone-c }
+    labels:
+      topology.kubernetes.io/zone: zone-c

@@ -1,9 +1,18 @@
 # Only the frontend may call the api: anything else is dropped (used by the Hubble recording).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
-metadata: { name: api-from-frontend-only, namespace: shop }
+metadata:
+  name: api-from-frontend-only
+  namespace: shop
 spec:
-  endpointSelector: { matchLabels: { app: api } }
+  endpointSelector:
+    matchLabels:
+      app: api
   ingress:
-    - fromEndpoints: [{ matchLabels: { app: frontend } }]
-      toPorts: [{ ports: [{ port: "80", protocol: TCP }] }]
+    - fromEndpoints:
+        - matchLabels:
+            app: frontend
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP

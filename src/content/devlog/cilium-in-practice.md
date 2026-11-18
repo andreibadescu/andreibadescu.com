@@ -4,9 +4,30 @@ description: 'How Cilium actually decides what traffic is allowed, installing it
 date: 2026-09-10
 tags: ['Cilium', 'Kubernetes', 'Networking', 'Security']
 quiz:
-  - {"q": "How does Cilium identify pods for policy?", "options": ["By node name", "By container ID", "By identities derived from labels", "By IP address"], "answer": 2, "why": "Identities survive IP churn: a restart changes the IP, not the identity."}
-  - {"q": "A pod restarts with a new IP. What changes in the policy map?", "options": ["The node restarts", "Nothing; only the IP-to-identity cache entry changes", "Every rule is rewritten", "The policy is deleted"], "answer": 1, "why": "Policy is keyed by identity, so only ipcache updates."}
-  - {"q": "Which tool shows why a packet was dropped?", "options": ["hubble observe --verdict DROPPED", "kubectl logs", "ping", "nslookup"], "answer": 0, "why": "Hubble shows source and destination identities, port and the drop reason."}
+  - q: "How does Cilium identify pods for policy?"
+    options:
+      - "By node name"
+      - "By container ID"
+      - "By identities derived from labels"
+      - "By IP address"
+    answer: 2
+    why: "Identities survive IP churn: a restart changes the IP, not the identity."
+  - q: "A pod restarts with a new IP. What changes in the policy map?"
+    options:
+      - "The node restarts"
+      - "Nothing; only the IP-to-identity cache entry changes"
+      - "Every rule is rewritten"
+      - "The policy is deleted"
+    answer: 1
+    why: "Policy is keyed by identity, so only ipcache updates."
+  - q: "Which tool shows why a packet was dropped?"
+    options:
+      - "hubble observe --verdict DROPPED"
+      - "kubectl logs"
+      - "ping"
+      - "nslookup"
+    answer: 0
+    why: "Hubble shows source and destination identities, port and the drop reason."
 ---
 
 I've written about [why Cilium replaces so many components](/devlog/cilium-killed-service-meshes-and-ingress-controllers). That post was the "why". This one is the "how": the mental model, the install, the policies I write most, and the debugging workflow I use when someone says "the network is broken".
@@ -127,16 +148,22 @@ metadata:
   namespace: shop
 spec:
   endpointSelector:
-    matchLabels: { app: api }
+    matchLabels:
+      app: api
   ingress:
     - fromEndpoints:
-        - matchLabels: { app: frontend }
+        - matchLabels:
+            app: frontend
       toPorts:
-        - ports: [{ port: "8080", protocol: TCP }]
+        - ports:
+            - port: "8080"
+              protocol: TCP
           rules:
             http:
-              - { method: GET, path: "/api/.*" }
-              - { method: POST, path: "/api/orders" }
+              - method: GET
+                path: "/api/.*"
+              - method: POST
+                path: "/api/orders"
 ```
 
 The frontend can `GET` anything under `/api/` and `POST` orders. Anything else gets an HTTP 403 from Cilium's Envoy, not a silent drop, which makes it easy to spot. L7 rules route the traffic through the proxy, so use them where they add value, not on every port.
@@ -151,7 +178,8 @@ metadata:
   namespace: shop
 spec:
   endpointSelector:
-    matchLabels: { app: payments }
+    matchLabels:
+      app: payments
   egress:
     # 1. DNS, through Cilium's DNS proxy, so it learns which IPs the names resolve to
     - toEndpoints:
@@ -159,7 +187,9 @@ spec:
             k8s:io.kubernetes.pod.namespace: kube-system
             k8s:k8s-app: kube-dns
       toPorts:
-        - ports: [{ port: "53", protocol: ANY }]
+        - ports:
+            - port: "53"
+              protocol: ANY
           rules:
             dns:
               - matchPattern: "*"
@@ -167,7 +197,9 @@ spec:
     - toFQDNs:
         - matchName: api.stripe.com
       toPorts:
-        - ports: [{ port: "443", protocol: TCP }]
+        - ports:
+            - port: "443"
+              protocol: TCP
 ```
 
 The first rule is the one everyone forgets. Without a DNS rule, Cilium never sees the lookups, never learns the IPs behind `api.stripe.com`, and the `toFQDNs` rule matches nothing. The pod's DNS also breaks, because egress is now default-deny.

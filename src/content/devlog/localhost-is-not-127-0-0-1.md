@@ -4,9 +4,30 @@ description: 'localhost usually resolves to ::1 first. Why a sidecar calling "lo
 date: 2026-11-07
 tags: ['Networking', 'Linux', 'Debugging']
 quiz:
-  - {"q": "What does localhost usually resolve to first on modern systems?", "options": ["::1", "The pod IP", "127.0.0.1", "0.0.0.0"], "answer": 0, "why": "With IPv6 enabled, ::1 often comes first."}
-  - {"q": "A server binds 127.0.0.1 and the client connects to localhost. What can fail?", "options": ["TLS fails", "DNS times out", "The client tries ::1 first and gets connection refused", "Nothing"], "answer": 2, "why": "Good clients fall back to IPv4; many don't."}
-  - {"q": "What's the safest fix?", "options": ["Disable IPv6 everywhere", "Use an explicit address (127.0.0.1) or bind both families", "Restart the pod", "Use a Service"], "answer": 1, "why": "Be explicit on both sides."}
+  - q: "What does localhost usually resolve to first on modern systems?"
+    options:
+      - "::1"
+      - "The pod IP"
+      - "127.0.0.1"
+      - "0.0.0.0"
+    answer: 0
+    why: "With IPv6 enabled, ::1 often comes first."
+  - q: "A server binds 127.0.0.1 and the client connects to localhost. What can fail?"
+    options:
+      - "TLS fails"
+      - "DNS times out"
+      - "The client tries ::1 first and gets connection refused"
+      - "Nothing"
+    answer: 2
+    why: "Good clients fall back to IPv4; many don't."
+  - q: "What's the safest fix?"
+    options:
+      - "Disable IPv6 everywhere"
+      - "Use an explicit address (127.0.0.1) or bind both families"
+      - "Restart the pod"
+      - "Use a Service"
+    answer: 1
+    why: "Be explicit on both sides."
 ---
 
 A sidecar couldn't reach the app in the same pod. Same pod, same network namespace, the app was definitely listening. The sidecar was configured with `http://localhost:9090` and got **connection refused**. Change it to `http://127.0.0.1:9090` and it works.

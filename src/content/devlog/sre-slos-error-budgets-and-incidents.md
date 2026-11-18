@@ -4,9 +4,30 @@ description: 'Site Reliability Engineering in a normal team: choosing SLIs and S
 date: 2026-08-17
 tags: ['SRE', 'Reliability', 'Observability']
 quiz:
-  - {"q": "A 99.9% SLO over 30 days allows how much failure?", "options": ["4 minutes", "1 day", "7 hours", "About 43 minutes"], "answer": 3, "why": "0.1% of 43,200 minutes is 43.2 minutes."}
-  - {"q": "Why use multi-window burn-rate alerts?", "options": ["They're cheaper", "Fewer dashboards", "Prometheus requires it", "Long windows prove significance, short windows prove it's still happening"], "answer": 3, "why": "They page on real budget burn and resolve quickly after a fix."}
-  - {"q": "During an incident, what comes first?", "options": ["The postmortem", "Root cause", "Mitigation: stop the user impact", "Blame"], "answer": 2, "why": "Roll back or fail over first; understand later."}
+  - q: "A 99.9% SLO over 30 days allows how much failure?"
+    options:
+      - "4 minutes"
+      - "1 day"
+      - "7 hours"
+      - "About 43 minutes"
+    answer: 3
+    why: "0.1% of 43,200 minutes is 43.2 minutes."
+  - q: "Why use multi-window burn-rate alerts?"
+    options:
+      - "They're cheaper"
+      - "Fewer dashboards"
+      - "Prometheus requires it"
+      - "Long windows prove significance, short windows prove it's still happening"
+    answer: 3
+    why: "They page on real budget burn and resolve quickly after a fix."
+  - q: "During an incident, what comes first?"
+    options:
+      - "The postmortem"
+      - "Root cause"
+      - "Mitigation: stop the user impact"
+      - "Blame"
+    answer: 2
+    why: "Roll back or fail over first; understand later."
 ---
 
 "We're doing SRE" can mean anything from "we renamed the ops team" to a mature practice with error budgets that actually stop releases. I've seen both. The ideas behind Site Reliability Engineering are simple and useful in any team, with or without the title, as long as you take the practices and skip the theatre.

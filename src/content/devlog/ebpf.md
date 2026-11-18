@@ -4,9 +4,30 @@ description: 'Small verified programs running inside the Linux kernel. How eBPF 
 date: 2026-08-04
 tags: ['eBPF', 'Linux', 'Kubernetes', 'Networking']
 quiz:
-  - {"q": "Why is eBPF considered safe to run in the kernel?", "options": ["It's interpreted slowly", "The verifier proves programs terminate and only access allowed memory", "It's sandboxed by containers", "It runs in user space"], "answer": 1, "why": "The verifier rejects unsafe programs before they're loaded, then the JIT compiles them."}
-  - {"q": "How do eBPF programs share data with user space?", "options": ["Signals", "Files in /tmp", "Shared libraries", "Maps and ring buffers"], "answer": 3, "why": "Maps (hash, array, ring buffer) are the bridge between kernel and user space."}
-  - {"q": "Which of these is a common eBPF hook for fast packet processing?", "options": ["cron", "inotify", "XDP", "systemd"], "answer": 2, "why": "XDP runs at the driver level, before the kernel network stack."}
+  - q: "Why is eBPF considered safe to run in the kernel?"
+    options:
+      - "It's interpreted slowly"
+      - "The verifier proves programs terminate and only access allowed memory"
+      - "It's sandboxed by containers"
+      - "It runs in user space"
+    answer: 1
+    why: "The verifier rejects unsafe programs before they're loaded, then the JIT compiles them."
+  - q: "How do eBPF programs share data with user space?"
+    options:
+      - "Signals"
+      - "Files in /tmp"
+      - "Shared libraries"
+      - "Maps and ring buffers"
+    answer: 3
+    why: "Maps (hash, array, ring buffer) are the bridge between kernel and user space."
+  - q: "Which of these is a common eBPF hook for fast packet processing?"
+    options:
+      - "cron"
+      - "inotify"
+      - "XDP"
+      - "systemd"
+    answer: 2
+    why: "XDP runs at the driver level, before the kernel network stack."
 ---
 
 A few years ago eBPF was something kernel people talked about. Now it's in the CNI of most clusters I touch, in the security agent, in the observability stack, and in half the talks at KubeCon. If you run Kubernetes, you're already running eBPF programs. Here's what they are.

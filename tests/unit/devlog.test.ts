@@ -23,7 +23,18 @@ describe('devlog', () => {
   });
 
   it('gives every post a quiz', () => {
-    for (const p of posts) expect(p.text.match(/^quiz:\n(  - .*\n){3,}/m), p.slug).not.toBeNull();
+    for (const p of posts) expect((p.text.match(/^  - q: /gm) ?? []).length, p.slug).toBeGreaterThanOrEqual(3);
+  });
+
+  it('writes YAML in block style, never inline mappings like { app: payments }', () => {
+    const flow = /^\s*-\s*\{\s*[^}\s]|:\s+\{\s*[^}\s{]|:\s+\[\s*\{/;
+    const check = (where: string, yaml: string) => yaml.split('\n').forEach((line) => expect(line, where).not.toMatch(flow));
+    for (const p of posts) {
+      check(`${p.slug} frontmatter`, p.text.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '');
+      for (const [, block] of p.text.matchAll(/```ya?ml\n([\s\S]*?)```/g)) check(p.slug, block!);
+    }
+    const lab = join(process.cwd(), 'media/lab');
+    for (const f of readdirSync(lab).filter((f) => f.endsWith('.yaml'))) check(`media/lab/${f}`, readFileSync(join(lab, f), 'utf8'));
   });
 
   it('uses URL-safe file names', () => {

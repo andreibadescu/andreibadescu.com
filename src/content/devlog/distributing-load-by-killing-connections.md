@@ -4,9 +4,30 @@ description: 'Why new pods sit idle after a scale-out when clients hold long-liv
 date: 2026-07-20
 tags: ['Networking', 'Kubernetes', 'Reliability']
 quiz:
-  - {"q": "Why do new pods get no traffic after a scale-out with gRPC clients?", "options": ["Existing long-lived connections stay on the old pods", "Pods start slowly", "DNS caching only", "Readiness probes"], "answer": 0, "why": "kube-proxy balances connections, not requests; HTTP/2 reuses one connection."}
-  - {"q": "What does max connection age with GOAWAY achieve?", "options": ["Faster requests", "Clients reconnect periodically, and each reconnect is rebalanced", "Fewer pods", "TLS renegotiation"], "answer": 1, "why": "Recycling connections spreads them across all current pods."}
-  - {"q": "What's the alternative to recycling connections?", "options": ["Session affinity", "More replicas", "Per-request balancing at L7 (a proxy or client-side balancing)", "Bigger pods"], "answer": 2, "why": "An L7 proxy or gRPC client balancing picks a backend per request."}
+  - q: "Why do new pods get no traffic after a scale-out with gRPC clients?"
+    options:
+      - "Existing long-lived connections stay on the old pods"
+      - "Pods start slowly"
+      - "DNS caching only"
+      - "Readiness probes"
+    answer: 0
+    why: "kube-proxy balances connections, not requests; HTTP/2 reuses one connection."
+  - q: "What does max connection age with GOAWAY achieve?"
+    options:
+      - "Faster requests"
+      - "Clients reconnect periodically, and each reconnect is rebalanced"
+      - "Fewer pods"
+      - "TLS renegotiation"
+    answer: 1
+    why: "Recycling connections spreads them across all current pods."
+  - q: "What's the alternative to recycling connections?"
+    options:
+      - "Session affinity"
+      - "More replicas"
+      - "Per-request balancing at L7 (a proxy or client-side balancing)"
+      - "Bigger pods"
+    answer: 2
+    why: "An L7 proxy or gRPC client balancing picks a backend per request."
 ---
 
 Here's a graph I've seen more than once. Load goes up, the HPA adds four pods, and the four new pods do... nothing. CPU near zero. Meanwhile the original pods are still at 90%. The autoscaler did its job; the traffic didn't move.

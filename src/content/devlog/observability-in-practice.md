@@ -4,9 +4,30 @@ description: 'A field guide to observability on Kubernetes: what each signal is 
 date: 2026-07-02
 tags: ['Observability', 'Reliability', 'Kubernetes']
 quiz:
-  - {"q": "Which recipe fits a request-serving service?", "options": ["RED: rate, errors, duration", "SOLID", "CRUD", "USE"], "answer": 0, "why": "RED for services; USE for resources."}
-  - {"q": "Why are labels like user_id dangerous on metrics?", "options": ["They slow logs", "Prometheus rejects them", "They leak data only", "Each value creates a new time series: cardinality explodes"], "answer": 3, "why": "Unbounded labels multiply series and memory."}
-  - {"q": "What links a metric spike to an exact slow request?", "options": ["Exemplars carrying trace IDs", "Dashboards", "Logs only", "Alerts"], "answer": 0, "why": "Click the exemplar dot and open the trace."}
+  - q: "Which recipe fits a request-serving service?"
+    options:
+      - "RED: rate, errors, duration"
+      - "SOLID"
+      - "CRUD"
+      - "USE"
+    answer: 0
+    why: "RED for services; USE for resources."
+  - q: "Why are labels like user_id dangerous on metrics?"
+    options:
+      - "They slow logs"
+      - "Prometheus rejects them"
+      - "They leak data only"
+      - "Each value creates a new time series: cardinality explodes"
+    answer: 3
+    why: "Unbounded labels multiply series and memory."
+  - q: "What links a metric spike to an exact slow request?"
+    options:
+      - "Exemplars carrying trace IDs"
+      - "Dashboards"
+      - "Logs only"
+      - "Alerts"
+    answer: 0
+    why: "Click the exemplar dot and open the trace."
 ---
 
 Every team I've joined had monitoring. Dashboards, alerts, a log search. And still, in the middle of an incident, the most common sentence was "let me check something" followed by twenty minutes of grepping. Monitoring told us **that** something was wrong. It almost never told us **why**.

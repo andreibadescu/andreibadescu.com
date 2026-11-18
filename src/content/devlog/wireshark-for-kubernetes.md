@@ -4,9 +4,30 @@ description: 'How I capture traffic from distroless pods and nodes with tcpdump,
 date: 2026-06-20
 tags: ['Networking', 'Kubernetes', 'Debugging']
 quiz:
-  - {"q": "What's the easiest way to capture inside a distroless pod?", "options": ["An ephemeral debug container sharing its network namespace", "Restart the pod with privileged: true", "SSH into the container", "Install tcpdump in the image"], "answer": 0, "why": "kubectl debug --target adds a container with tools that sees the pod's interfaces."}
-  - {"q": "Capture filters vs display filters: which reduces what's written to disk?", "options": ["Neither", "Display filters", "Both equally", "Capture filters (BPF)"], "answer": 3, "why": "Capture filters run in the kernel before packets are saved; display filters only hide them in Wireshark."}
-  - {"q": "A SYN gets no SYN-ACK in your capture. What does it suggest?", "options": ["TLS failed", "The app is slow", "Nothing answered: dropped, filtered or nothing listening on a reachable path", "DNS failed"], "answer": 2, "why": "No SYN-ACK means the handshake never completed: look at policies, routes and listeners."}
+  - q: "What's the easiest way to capture inside a distroless pod?"
+    options:
+      - "An ephemeral debug container sharing its network namespace"
+      - "Restart the pod with privileged: true"
+      - "SSH into the container"
+      - "Install tcpdump in the image"
+    answer: 0
+    why: "kubectl debug --target adds a container with tools that sees the pod's interfaces."
+  - q: "Capture filters vs display filters: which reduces what's written to disk?"
+    options:
+      - "Neither"
+      - "Display filters"
+      - "Both equally"
+      - "Capture filters (BPF)"
+    answer: 3
+    why: "Capture filters run in the kernel before packets are saved; display filters only hide them in Wireshark."
+  - q: "A SYN gets no SYN-ACK in your capture. What does it suggest?"
+    options:
+      - "TLS failed"
+      - "The app is slow"
+      - "Nothing answered: dropped, filtered or nothing listening on a reachable path"
+      - "DNS failed"
+    answer: 2
+    why: "No SYN-ACK means the handshake never completed: look at policies, routes and listeners."
 ---
 
 Logs tell you what the application thinks happened. Packets tell you what actually happened. When two systems disagree about a connection ("we sent it", "we never got it"), I stop reading logs and capture traffic.

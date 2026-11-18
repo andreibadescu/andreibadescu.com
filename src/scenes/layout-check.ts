@@ -104,7 +104,9 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
       // In 3D, a floor link passing behind an upright object is normal occlusion; it must only avoid the object's
       // footprint. Arrows from badges are flat UI on top of the scene, so they must avoid whole objects.
       const fromBadge = [l.from, l.to].some((id) => scene.nodes.find((q) => q.id === id)?.shape === 'chip');
-      if (solid(theme) && !fromBadge) {
+      // big 3D pieces: a link must clear their whole body, not just the footprint, or it looks like it pierces them
+      const bigPieces = scene.nodes.some((q) => ['piece', 'tower'].includes(objectsFor(theme, q)));
+      if (solid(theme) && !fromBadge && !bigPieces) {
         for (const bs of bases)
           if (bs.id !== l.from && bs.id !== l.to)
             for (let k2 = 0; k2 <= 40; k2++) {
@@ -118,6 +120,29 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
       } else for (const ic of icons) if (ic.id !== l.from && ic.id !== l.to && segDist(ic.x, ic.y, x1, y1, x2, y2) < ic.r - 4) issues.push(`link ${l.id} runs through ${ic.id}`);
       for (const b of labels) if (segHitsBox(x1, y1, x2, y2, b)) issues.push(`link ${l.id} crosses ${b.what}`);
       for (const s of solids) if (!s.what.startsWith(`${l.from} `) && !s.what.startsWith(`${l.to} `) && segHitsBox(x1, y1, x2, y2, s)) issues.push(`link ${l.id} crosses ${s.what}`);
+    }
+  }
+  // a piece must stand fully on the platform of the zone it is in
+  if (solid(theme)) {
+    const inPoly = (px: number, py: number, poly: [number, number][]) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, yi] = poly[i]!;
+        const [xj, yj] = poly[j]!;
+        if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    };
+    for (const z of scene.nodes.filter((q) => q.shape === 'zone')) {
+      const zv = st.nodes[z.id]!;
+      if (!seen(zv.opacity)) continue;
+      const poly = platform(theme, scene, zv.x, zv.y, z.w!, z.h!).top.split(' ').map((p) => p.split(',').map(Number) as [number, number]);
+      for (const bs of bases) {
+        const nv = st.nodes[bs.id]!;
+        if (Math.abs(nv.x - zv.x) > z.w! / 2 || Math.abs(nv.y - zv.y) > z.h! / 2) continue;
+        const out = Array.from({ length: 16 }, (_, k) => [bs.x + Math.cos((k * Math.PI) / 8) * bs.rx, bs.y + Math.sin((k * Math.PI) / 8) * bs.ry]).some(([px, py]) => !inPoly(px!, py!, poly));
+        if (out) issues.push(`${bs.id} hangs over the edge of ${z.id}`);
+      }
     }
   }
   // everything inside the canvas

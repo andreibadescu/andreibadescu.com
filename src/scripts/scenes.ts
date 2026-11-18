@@ -3,7 +3,7 @@
 import { chapterAt, type Scene, settleAt, stateAt } from '@/scenes/engine';
 import { attachPlayer } from './player';
 import { metricsOf, packetPoint, polyPoints, project, type Theme, wirePoints } from '@/scenes/render';
-import { type TokenKind, tokenFrame, tokenMotion } from '@/scenes/token3d';
+import { type PieceKind, pieceFrame, pieceMotion, type TokenKind, tokenFrame, tokenMotion } from '@/scenes/token3d';
 
 
 document.querySelectorAll<HTMLElement>('[data-scene]').forEach((fig) => {
@@ -46,6 +46,27 @@ document.querySelectorAll<HTMLElement>('[data-scene]').forEach((fig) => {
       }
       setText(el.querySelector('[data-label]'), v.label);
       setText(el.querySelector('[data-sub]'), v.sub);
+      // 3D pieces: recompute every face, its lighting and the symbol on top for this moment
+      const piece = el.dataset.piece as PieceKind | undefined;
+      if (piece) {
+        const mo = pieceMotion(scene, id, t);
+        const fr = pieceFrame(piece, n.icon, (n.size ?? 56) * metricsOf(theme).scale, mo.theta, v.tone, mo.hop);
+        const els = el.querySelectorAll('.pc > *');
+        fr.items.forEach((it, i) => {
+          const e = els[i];
+          if (!e) return;
+          if (!it.visible) return void e.setAttribute('display', 'none');
+          e.removeAttribute('display');
+          if (it.points) e.setAttribute('points', it.points);
+          if (it.transform) e.setAttribute('transform', it.transform);
+          if (it.tag === 'polygon') e.setAttribute('fill', it.fill);
+          else if (it.stroke) e.setAttribute('stroke', it.stroke);
+        });
+        const sh = el.querySelector('.tok-shadow');
+        sh?.setAttribute('rx', fr.shadow.rx.toFixed(1));
+        sh?.setAttribute('ry', fr.shadow.ry.toFixed(1));
+        sh?.setAttribute('opacity', fr.shadow.opacity.toFixed(2));
+      }
       // 3D symbols: recompute faces, lighting and the glyph decal for this moment
       const kind = el.dataset.token as TokenKind | undefined;
       if (kind) {

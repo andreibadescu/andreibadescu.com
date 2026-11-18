@@ -71,7 +71,7 @@ export function tokenFrame(kind: TokenKind, S: number, theta: number, tone: Tone
   faces.push({ points: [...back].reverse().map((p) => fmt(toScreen(p))).join(' '), fill: lit(nb, 0.92, 0.18), visible: dot(nb, VIEW) > 0 });
   for (let i = 0; i < 7; i++) {
     const j = (i + 1) % 7;
-    const mid = (ang(i) + ang(j)) / 2;
+    const mid = ang(i) + Math.PI / 7;
     const sn = norm(add(add([0, 0, 0], u, Math.cos(mid)), v, Math.sin(mid)));
     faces.push({ points: [front[i]!, front[j]!, back[j]!, back[i]!].map((p) => fmt(toScreen(p))).join(' '), fill: lit(sn, 0.42, 0.55), visible: dot(sn, VIEW) > 0.001 });
   }
@@ -107,6 +107,108 @@ export function tokenMotion(scene: Scene, nodeId: string, t: number, kind: Token
     if (st.set.opacity !== undefined && st.set.opacity >= 0.99) {
       const p = Math.min(1, (t - st.at) / Math.max(0.3, st.dur ?? 0.6));
       if (p < 1) theta -= Math.PI * (1 - easeInOut(p));
+    }
+  }
+  return { theta, hop };
+}
+
+// ───────────────────────── Pieces: chunky 3D Kubernetes objects ─────────────────────────
+// A thick heptagonal column (the Kubernetes heptagon with real height) with a bevelled cap. Pods are short and
+// carry a 3D cube (the pod symbol) on top; everything else is a tall column with its symbol embossed on the cap.
+
+export type PieceKind = 'piece' | 'tower';
+/** Piece radius relative to the icon size. */
+export const PIECE_R = 0.56;
+export type Item = { tag: 'polygon' | 'path'; cls: string; points?: string; d?: string; transform?: string; fill: string; stroke?: string; visible: boolean };
+
+const mix = (a: string, b: string, k: number) => {
+  const pa = Number.parseInt(a.slice(1), 16);
+  const pb = Number.parseInt(b.slice(1), 16);
+  const c = [16, 8, 0].map((s) => Math.round(((pa >> s) & 255) * (1 - k) + ((pb >> s) & 255) * k));
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+};
+
+type Face = { verts: V3[]; normal: V3 };
+/** A vertical prism with `sides` sides, circumradius R, from height y0 to y1, rotated by yaw. Faces: sides, then top. */
+function prism(sides: number, R: number, y0: number, y1: number, yaw: number): Face[] {
+  const ang = (i: number) => yaw - Math.PI / 2 + (i * 2 * Math.PI) / sides;
+  const ring = (y: number): V3[] => Array.from({ length: sides }, (_, i) => [R * Math.cos(ang(i)), y, R * Math.sin(ang(i))]);
+  const top = ring(y1);
+  const bot = ring(y0);
+  const faces: Face[] = [];
+  for (let i = 0; i < sides; i++) {
+    const j = (i + 1) % sides;
+    const mid = ang(i) + Math.PI / sides;
+    faces.push({ verts: [top[i]!, top[j]!, bot[j]!, bot[i]!], normal: [Math.cos(mid), 0, Math.sin(mid)] });
+  }
+  faces.push({ verts: top, normal: [0, 1, 0] });
+  return faces;
+}
+/** An upright cube of edge e standing at height y0, rotated by yaw. Faces: 4 sides, then top. */
+function cubeFaces(e: number, y0: number, yaw: number): Face[] {
+  return prism(4, e / Math.SQRT2, y0, y0 + e, yaw + Math.PI / 4);
+}
+const pts = (vs: V3[]) => vs.map((p) => fmt(toScreen(p))).join(' ');
+const lambert = (n: V3) => Math.max(0, dot(n, LIGHT));
+
+/** Every polygon and path of a piece at yaw `theta`, lifted by `hop`, in the colour of `tone`. Stable order and count. */
+export function pieceFrame(kind: PieceKind, glyph: string | undefined, S: number, theta: number, tone: Tone, hop: number) {
+  const R = S * PIECE_R;
+  const H = kind === 'piece' ? R * 0.42 : R * 1.05;
+  const capH = 4;
+  const base = TONE[tone] ?? TONE.default;
+  const items: Item[] = [];
+  const push = (faces: Face[], cls: string, side: (n: V3) => string, top: string) =>
+    faces.forEach((f, i) => items.push({ tag: 'polygon', cls, points: pts(f.verts), fill: i === faces.length - 1 ? top : side(f.normal), visible: dot(f.normal, VIEW) > 0.001 }));
+  // body and cap
+  push(prism(7, R, hop, hop + H, theta), 'pc-body', (n) => shade(base, 0.5 + 0.62 * lambert(n)), shade(base, 1.08));
+  push(prism(7, R * 0.84, hop + H, hop + H + capH, theta), 'pc-cap', (n) => shade(base, 0.72 + 0.45 * lambert(n)), mix(base, '#ffffff', 0.22));
+  const topY = hop + H + capH;
+  if (kind === 'piece') {
+    // the pod symbol as a real cube
+    const e = R * 0.62;
+    push(cubeFaces(e, topY, theta), 'pc-cube', (n) => shade('#f2f6ff', 0.7 + 0.32 * lambert(n)), '#ffffff');
+  } else {
+    // the resource symbol embossed on the cap: stacked copies give it height
+    const G = R * 0.52;
+    const u: V3 = [Math.cos(theta), 0, Math.sin(theta)];
+    const w: V3 = [-Math.sin(theta), 0, Math.cos(theta)];
+    const pu = toScreen(u);
+    const pw = toScreen(w);
+    const d = GLYPHS[glyph ?? ''] ?? GLYPHS.default!;
+    for (let k = 0; k < 4; k++) {
+      const pc = toScreen([0, topY + k * 1.3, 0]);
+      items.push({
+        tag: 'path',
+        cls: 'pc-glyph',
+        d,
+        transform: `matrix(${(pu[0] * G).toFixed(3)} ${(pu[1] * G).toFixed(3)} ${(pw[0] * G).toFixed(3)} ${(pw[1] * G).toFixed(3)} ${pc[0].toFixed(1)} ${pc[1].toFixed(1)})`,
+        fill: 'none',
+        stroke: k === 3 ? '#ffffff' : shade(base, 0.62),
+        visible: true,
+      });
+    }
+  }
+  return { items, shadow: { rx: R * 1.3 * (1 - hop / 90), ry: R * 0.75 * (1 - hop / 90), opacity: 1 - hop / 60 } };
+}
+
+/** How a piece moves at time t: a slow turn, a hop with a quick spin when its state changes, a drop-in when it appears. */
+export function pieceMotion(scene: Scene, nodeId: string, t: number) {
+  const phase = [...nodeId].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7;
+  let theta = 0.35 * t + phase;
+  let hop = 0;
+  for (const st of scene.steps) {
+    if (st.node !== nodeId || t < st.at) continue;
+    if (st.set.tone) {
+      const p = Math.min(1, (t - st.at) / 0.8);
+      if (p < 1) {
+        theta += (2 * Math.PI * easeInOut(p)) / 3;
+        hop += 20 * Math.sin(Math.PI * p);
+      }
+    }
+    if (st.set.opacity !== undefined && st.set.opacity >= 0.99) {
+      const p = Math.min(1, (t - st.at) / Math.max(0.3, st.dur ?? 0.6));
+      if (p < 1) hop += 46 * (1 - easeInOut(p));
     }
   }
   return { theta, hop };

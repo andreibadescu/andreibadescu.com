@@ -578,6 +578,13 @@ html:not(.js) .scene-chapters li { margin-top: 0.8rem; }
 .scene[data-palette='day'] .scene-chapters li.is-current button { color: var(--color-ink); }
 
 
+/* ───── 3D pieces (src/scenes/token3d.ts pieceFrame) ───── */
+.scene[data-3d] .pc polygon { stroke-linejoin: round; }
+.scene[data-3d] .pc .pc-body { stroke: rgb(10 30 80 / 28%); stroke-width: 0.8; }
+.scene[data-3d] .pc .pc-cap { stroke: rgb(255 255 255 / 55%); stroke-width: 0.9; }
+.scene[data-3d] .pc .pc-cube { stroke: rgb(30 60 140 / 35%); stroke-width: 0.8; }
+.scene[data-3d] .pc .pc-glyph { stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ───── Real 3D Kubernetes symbols (src/scenes/token3d.ts) ───── */
 .scene[data-3d] .tok3d polygon { stroke: rgb(255 255 255 / 55%); stroke-width: 1; stroke-linejoin: round; }
 .scene[data-3d] .tok3d polygon:first-child, .scene[data-3d] .tok3d polygon:nth-child(2) { stroke: #ffffff; stroke-width: 2.2; }

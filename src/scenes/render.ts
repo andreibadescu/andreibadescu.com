@@ -1,4 +1,5 @@
 import { along, edgeDistance, type Pt, type Scene, type SceneLink, type SceneState, trimEnds } from './engine';
+import { PIECE_R } from './token3d';
 
 export type Theme = 'day-mix' | 'day-coin' | 'day-turn' | 'day-badge' | 'day-puck' | 'day-float' | 'day-stand' | 'iso-deep' | 'iso-dusk' | 'iso-day' | 'iso-neon' | 'isoblue' | 'flat' | 'iso' | 'sketch' | 'blueprint';
 /** The isometric variations with real 3D objects (cubes on platforms); they differ only in palette. */
@@ -12,7 +13,7 @@ export const DEFAULT_THEME: Theme = 'day-mix';
 /** A theme is a projection (flat or isometric) plus a palette (light, sketch or blueprint). */
 export const projectionOf = (t: Theme) => (t === 'iso' || t === 'isoblue' || VARIANTS.includes(t) || BADGES.includes(t) ? 'iso' : 'flat');
 export const paletteOf = (t: Theme) => (BADGES.includes(t) ? 'day' : VARIANTS.includes(t) ? t.slice(4) : t === 'sketch' ? 'sketch' : t === 'blueprint' || t === 'isoblue' ? 'blueprint' : 'light');
-export type Objects = 'card' | 'cube' | 'badge' | 'puck' | 'float' | 'stand' | 'coin' | 'turn' | 'mix';
+export type Objects = 'card' | 'cube' | 'badge' | 'puck' | 'float' | 'stand' | 'coin' | 'turn' | 'mix' | 'piece' | 'tower';
 /** How pods and services are drawn: round cards, cubes, or the Kubernetes symbol itself as a 3D object. */
 export const objectsOf = (t: Theme): Objects => (BADGES.includes(t) ? (t.slice(4) as Objects) : VARIANTS.includes(t) ? 'cube' : 'card');
 export const solid = (t: Theme) => objectsOf(t) !== 'card';
@@ -21,7 +22,8 @@ export const solid = (t: Theme) => objectsOf(t) !== 'card';
 export const objectsFor = (t: Theme, n: { icon?: string; pose?: 'stand' | 'lie' }): Objects => {
   const o = objectsOf(t);
   if (o !== 'mix') return o;
-  return n.pose === 'lie' || (!n.pose && n.icon === 'pod') ? 'turn' : 'coin';
+  // pods are short pieces with a cube on top; everything else is a tall column with its symbol on the cap
+  return n.pose === 'lie' || (!n.pose && n.icon === 'pod') ? 'piece' : 'tower';
 };
 
 /** Sizes that depend on the theme: cube variations are larger and use larger text. */
@@ -134,6 +136,12 @@ export const shape3d = (t: Theme, S: number, o: Objects = objectsOf(t)) => {
   if (o === 'cube') {
     const c = cube(S);
     return { I: c.icon, body: { cx: 0, cy: -c.H / 2, r: Math.max(c.rw, (c.H + 2 * c.rh) / 2) }, right: { x: c.lx, y: c.ly }, below: { x: 0, y: c.rh + m.label + 8 }, base: { rx: c.rw, ry: c.rh, rhombus: true } };
+  }
+  if (o === 'piece' || o === 'tower') {
+    // chunky 3D columns (src/scenes/token3d.ts pieceFrame); the floor footprint is the heptagon seen in isometric
+    const R = S * PIECE_R;
+    const H = o === 'piece' ? R * 0.42 + 4 + R * 0.62 : R * 1.05 + 4 + 5;
+    return { I: S, body: { cx: 0, cy: -H / 2, r: Math.max(1.22 * R, (H + 1.4 * R) / 2) }, right: { x: 1.22 * R + 12, y: -H * 0.55 }, below: { x: 0, y: 0.72 * R + m.label + 6 }, base: { rx: 1.18 * R, ry: 0.68 * R, rhombus: false } };
   }
   if (o === 'coin') {
     // a real 3D symbol standing upright (src/scenes/token3d.ts)

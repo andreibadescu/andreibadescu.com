@@ -7,7 +7,7 @@
 import { poolSize, posterTime, radius, stateAt } from '@/scenes/engine';
 import { scenes } from '@/scenes';
 import TimelineControls from './TimelineControls.astro';
-import { GLYPHS, tokenFrame, tokenMotion } from '@/scenes/token3d';
+import { GLYPHS, pieceFrame, pieceMotion, tokenFrame, tokenMotion } from '@/scenes/token3d';
 import { cube, DEFAULT_THEME, labelSpot, PUCK, metricsOf, objectsFor, objectsOf, packetPoint, paletteOf, planeTransform, platform, polyPoints, project, projectionOf, shape3d, solid, type Theme, wirePoints } from '@/scenes/render';
 
 interface Props {
@@ -125,6 +125,25 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
             </>
           );
           const href = `/devlog/icons/k8s/${n.icon}.svg`;
+          if (nk === 'piece' || nk === 'tower') {
+            const mo = pieceMotion(scene, n.id, t0);
+            const fr = pieceFrame(nk, n.icon, size, mo.theta, s.tone, mo.hop);
+            return (
+              <g class:list={['scene-node', 'is-piece', tone(s.tone)]} data-node={n.id} data-piece={nk} transform={transform} opacity={s.opacity.toFixed(3)}>
+                <ellipse class="tok-shadow" rx={fr.shadow.rx.toFixed(1)} ry={fr.shadow.ry.toFixed(1)} opacity={fr.shadow.opacity.toFixed(2)} fill={`url(#shadow-${uid})`} />
+                <g class="pc">
+                  {fr.items.map((it) =>
+                    it.tag === 'polygon' ? (
+                      <polygon class={it.cls} points={it.points} fill={it.fill} display={it.visible ? undefined : 'none'} />
+                    ) : (
+                      <path class={it.cls} d={it.d} transform={it.transform} fill="none" stroke={it.stroke} vector-effect="non-scaling-stroke" />
+                    ),
+                  )}
+                </g>
+                {labels}
+              </g>
+            );
+          }
           if (nk === 'coin' || nk === 'turn') {
             const mo = tokenMotion(scene, n.id, t0, nk);
             const fr = tokenFrame(nk, size, mo.theta, s.tone, mo.hop);

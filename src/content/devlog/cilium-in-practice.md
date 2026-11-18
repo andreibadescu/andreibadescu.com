@@ -1,7 +1,7 @@
 ---
 title: 'Cilium in practice: identities, network policies and debugging with Hubble'
 description: 'How Cilium actually decides what traffic is allowed, installing it on AKS or your own cluster, writing L7 and FQDN policies, and the commands I use when a packet goes missing.'
-date: 2026-11-18
+date: 2026-09-10
 tags: ['Cilium', 'Kubernetes', 'Networking', 'Security']
 ---
 

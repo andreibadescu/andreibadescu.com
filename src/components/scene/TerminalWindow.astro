@@ -1,0 +1,29 @@
+---
+/** The terminal window of a stepper: every command and output line, coloured like kubecolor (used by <Terminal> and <Session>). */
+import Prism from 'prismjs';
+import '@/lib/prism-console.mjs';
+import type { Terminal } from '@/terminals/engine';
+
+interface Props {
+  term: Terminal;
+}
+const { term } = Astro.props;
+const hl = (s: string) => Prism.highlight(s, Prism.languages.console!, 'console');
+---
+
+<div class="term-window">
+  <div class="term-chrome" aria-hidden="true"><i></i><i></i><i></i><span>{term.title}</span></div>
+  <div class="term-body language-console" data-term-body>
+    {
+      term.steps.map((s, i) => (
+        <>
+          <div class="tl tl-cmd" data-step={i} set:html={hl(`$ ${s.cmd}`)} />
+          {s.out.map((line, j) => (
+            <div class="tl tl-out" data-step={i} data-line={j} set:html={hl(line) || ' '} />
+          ))}
+        </>
+      ))
+    }
+    <div class="tl tl-idle" aria-hidden="true"><span class="token prompt">$</span> <span class="caret"></span></div>
+  </div>
+</div>

@@ -353,3 +353,39 @@ test('scenes play, scrub and jump to any chapter; terminal steppers type real se
   await expect(term.locator('.tl-out').last()).toHaveClass(/is-on/, { timeout: 5000 });
   await expect(term.locator('.tl-cmd').nth(1)).toContainText('kubectl drain');
 });
+
+test('the teaching-formats lab works: session, live numbers, mini-cluster, sequence, predict-then-reveal', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/devlog/lab');
+  // live numbers: switching to minAvailable 3 with 3 replicas blocks the drain
+  const ex = page.locator('[data-explorable="pdb"]');
+  await ex.locator('[data-toggle="mode"]').click();
+  await ex.locator('[data-num="budget"] [data-d="1"]').click();
+  await ex.locator('[data-num="budget"] [data-d="1"]').click();
+  await expect(ex.locator('[data-out="allowed"]')).toHaveText('0');
+  await expect(ex).toHaveClass(/is-blocked/);
+  // mini-cluster: a drain with the budget at "every pod must stay up" is refused
+  const cl = page.locator('[data-cluster]');
+  await cl.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await cl.locator('[data-act="pdb"]').click();
+  await cl.locator('[data-act="pdb"]').click();
+  await cl.locator('[data-act="drain"]').click();
+  await expect(cl.locator('.cluster-log')).toContainText('Cannot evict', { timeout: 6000 });
+  // sequence: jumping to the last chapter shows every message
+  const seq = page.locator('figure[data-seq]');
+  await seq.locator('[data-goto="3"]').click();
+  await expect(seq.locator('.seq-msg.is-on')).toHaveCount(13);
+  // predict, then reveal: playing into chapter 3 asks first
+  const sc = page.locator('figure[data-scene]').last();
+  await sc.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await sc.locator('.scene-range').evaluate((el: HTMLInputElement) => { el.value = '9.4'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await sc.locator('[data-act="play"]').click();
+  await expect(sc.locator('.ask')).toBeVisible({ timeout: 4000 });
+  await sc.locator('.ask-opt').nth(1).click();
+  await expect(sc.locator('.ask-opt.is-right')).toHaveCount(1);
+  await sc.locator('.ask-go').click();
+  await expect(sc.locator('.ask')).toHaveCount(0);
+  await expect(page.locator('figure[data-session] .tl-cmd').first()).toHaveClass(/is-on/);
+  expect(errors).toEqual([]);
+});

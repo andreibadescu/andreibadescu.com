@@ -1,0 +1,54 @@
+---
+/**
+ * An animated sequence diagram (src/sequences/<id>.seq.ts): actors as lanes, messages travelling between them on
+ * the shared timeline, with chapters. Without JavaScript the whole diagram is shown.
+ */
+import { sequences } from '@/sequences';
+import { layout } from '@/sequences/engine';
+import TimelineControls from './TimelineControls.astro';
+
+interface Props {
+  id: string;
+}
+const seq = sequences[Astro.props.id];
+if (!seq) throw new Error(`Unknown sequence "${Astro.props.id}"`);
+const { laneX, height, msgs } = layout(seq);
+const uid = `seq-${seq.id}`;
+const data = { duration: seq.duration, chapters: seq.chapters.map((c) => ({ at: c.at })), msgs: msgs.map((m) => ({ at: m.at, dur: m.dur, from: m.from, to: m.to, points: m.points })) };
+const pts = (p: [number, number][]) => p.map(([x, y]) => `${x},${y}`).join(' ');
+---
+
+<figure class="scene seq" data-seq={seq.id} data-json={JSON.stringify(data)} tabindex="0" aria-label={`Sequence diagram: ${seq.title}`}>
+  <div class="scene-stage">
+    <svg viewBox={`0 0 900 ${height}`} role="img" aria-label={seq.title}>
+      <defs>
+        <marker id={`${uid}-head`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="seq-mark" /></marker>
+      </defs>
+      {
+        seq.lanes.map((l, i) => (
+          <g class="seq-lane" data-lane={i}>
+            <line class="seq-life" x1={laneX[i]} x2={laneX[i]} y1="78" y2={height - 12} />
+            <rect class="seq-head" x={laneX[i]! - 54} y="10" width="108" height="62" rx="12" />
+            {l.icon && <image href={`/devlog/icons/k8s/${l.icon}.svg`} x={laneX[i]! - 13} y="16" width="26" height="26" />}
+            <text class="seq-name" x={laneX[i]} y="56" text-anchor="middle">{l.label}</text>
+            {l.sub && <text class="seq-sub" x={laneX[i]} y="68" text-anchor="middle">{l.sub}</text>}
+          </g>
+        ))
+      }
+      {
+        msgs.map((m, k) => (
+          <g class:list={['seq-msg', m.tone && `tone-${m.tone}`]} data-msg={k}>
+            <polyline class="seq-arrow" points={pts(m.points)} marker-end={`url(#${uid}-head)`} />
+            <text class="seq-label" x={m.labelX} y={m.y - 8} text-anchor={m.anchor}>{m.label}</text>
+            <circle class="seq-dot" r="5" cx={m.points.at(-1)![0]} cy={m.points.at(-1)![1]} />
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+  <TimelineControls duration={seq.duration} t0={seq.duration} label={seq.title} chapters={seq.chapters} />
+</figure>
+
+<script>
+  import '@/scripts/sequences';
+</script>

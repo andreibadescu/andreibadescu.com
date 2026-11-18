@@ -1,5 +1,6 @@
 // Shared playback for timeline figures (scenes and terminal steppers): one clock, play/pause, a scrubber to any
 // moment, a button per chapter (gliding there), keyboard and swipe, autoplay when on screen, reduced motion.
+import type { Ask } from '@/scenes/engine';
 import { fmtTime } from '@/scenes/render';
 
 export type Timeline = {
@@ -10,6 +11,8 @@ export type Timeline = {
   render: (t: number) => void;
   /** The element that takes swipes (left/right = next/previous chapter). */
   swipe?: HTMLElement | null;
+  /** Predict, then reveal: a question per chapter (or none); playback pauses at that chapter and asks it first. */
+  asks?: (Ask | undefined)[];
 };
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,8 +57,17 @@ export function attachPlayer(fig: HTMLElement, tl: Timeline, initial: number) {
       t = tween.from + (tween.to - tween.from) * glide(p);
       if (p >= 1) tween = null;
     } else if (playing) {
-      t = Math.min(tl.duration, t + dt);
-      if (t >= tl.duration) setPlaying(false);
+      const next = Math.min(tl.duration, t + dt);
+      // predict, then reveal: stop at the start of a chapter that asks a question
+      const i = tl.chapters.findIndex((c, k) => k > 0 && tl.asks?.[k] && !answered.has(k) && t < c.at && next >= c.at);
+      if (i > 0) {
+        t = tl.chapters[i]!.at;
+        setPlaying(false);
+        ask(i);
+      } else {
+        t = next;
+        if (t >= tl.duration) setPlaying(false);
+      }
     }
     render();
     if (playing || tween) raf = requestAnimationFrame(frame);
@@ -73,6 +85,7 @@ export function attachPlayer(fig: HTMLElement, tl: Timeline, initial: number) {
     if (on) kick();
   }
   const seek = (to: number, smooth: boolean) => {
+    dismiss();
     to = Math.min(tl.duration, Math.max(0, to));
     if (smooth && !reduce) {
       tween = { from: t, to, start: performance.now(), dur: Math.min(1100, 300 + Math.abs(to - t) * 45) };
@@ -87,6 +100,63 @@ export function attachPlayer(fig: HTMLElement, tl: Timeline, initial: number) {
     const k = Math.min(tl.chapters.length - 1, Math.max(0, i));
     // Playing: watch the chapter unfold from its start. Paused: land on its finished picture.
     seek(playing ? tl.chapters[k]!.at + 0.001 : tl.settle(k), true);
+  };
+
+  // the question card, built on first use
+  const answered = new Set<number>();
+  let card: HTMLDivElement | null = null;
+  const ask = (i: number) => {
+    const a = tl.asks![i]!;
+    card?.remove();
+    card = document.createElement('div');
+    card.className = 'ask';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', 'What happens next?');
+    const kicker = document.createElement('p');
+    kicker.className = 'ask-kicker';
+    kicker.textContent = 'What happens next?';
+    const q = document.createElement('p');
+    q.className = 'ask-q';
+    q.textContent = a.q;
+    const opts = document.createElement('div');
+    opts.className = 'ask-opts';
+    const why = document.createElement('p');
+    why.className = 'ask-why';
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'ask-go';
+    go.textContent = 'Play on ▶';
+    go.hidden = true;
+    a.options.forEach((o, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ask-opt';
+      b.textContent = o;
+      b.addEventListener('click', () => {
+        opts.querySelectorAll('button').forEach((x, j) => {
+          x.disabled = true;
+          x.classList.toggle('is-right', j === a.answer);
+        });
+        if (k !== a.answer) b.classList.add('is-wrong');
+        why.textContent = `${k === a.answer ? 'Right. ' : 'Not quite. '}${a.why}`;
+        go.hidden = false;
+        go.focus();
+      });
+      opts.append(b);
+    });
+    go.addEventListener('click', () => {
+      answered.add(i);
+      card?.remove();
+      card = null;
+      setPlaying(true);
+    });
+    card.append(kicker, q, opts, why, go);
+    fig.append(card);
+    (opts.querySelector('button') as HTMLButtonElement | null)?.focus({ preventScroll: true });
+  };
+  const dismiss = () => {
+    card?.remove();
+    card = null;
   };
 
   play?.addEventListener('click', () => setPlaying(!playing));

@@ -1,0 +1,40 @@
+---
+/**
+ * A real terminal session and the picture it drives, on one timeline: as each command runs and its output appears,
+ * the scene changes (src/sessions/<id>.session.ts builds the scene from the session's own timing).
+ */
+import { sessions } from '@/sessions';
+import { posterTime } from '@/scenes/engine';
+import { DEFAULT_THEME, objectsOf, paletteOf, projectionOf, solid } from '@/scenes/render';
+import { terminals } from '@/terminals';
+import { timeline } from '@/terminals/engine';
+import SceneSvg from './SceneSvg.astro';
+import TerminalWindow from './TerminalWindow.astro';
+import TimelineControls from './TimelineControls.astro';
+
+interface Props {
+  id: string;
+}
+const session = sessions[Astro.props.id];
+if (!session) throw new Error(`Unknown session "${Astro.props.id}"`);
+const term = terminals[session.terminal]!;
+const tl = timeline(term);
+const scene = session.build(term, tl);
+const theme = DEFAULT_THEME;
+const data = { scene, term: { duration: tl.duration, steps: tl.steps, chapters: tl.chapters.map((c) => ({ at: c.at })) } };
+---
+
+<figure class="scene session" data-session={session.id} data-theme={theme} data-projection={projectionOf(theme)} data-palette={paletteOf(theme)} data-objects={objectsOf(theme)} data-3d={solid(theme) ? '' : undefined} data-json={JSON.stringify(data)} tabindex="0" aria-label={`Terminal session and picture: ${scene.title}`}>
+  <div class="scene-stage">
+    <SceneSvg scene={scene} theme={theme} uid={`session-${session.id}`} />
+  </div>
+  <div class="term session-term">
+    <TerminalWindow term={term} />
+  </div>
+  <TimelineControls duration={tl.duration} t0={posterTime(scene)} label={scene.title} chapters={tl.chapters} />
+  {term.caption && <figcaption class="term-caption">{term.caption}</figcaption>}
+</figure>
+
+<script>
+  import '@/scripts/sessions';
+</script>

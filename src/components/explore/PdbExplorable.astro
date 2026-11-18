@@ -1,0 +1,34 @@
+---
+/**
+ * Live numbers: a Deployment and its PodDisruptionBudget as YAML you can change. The allowed disruptions, what a node
+ * drain does and the picture update as you go; hovering a line lights up what it controls.
+ */
+import Num from './Num.astro';
+---
+
+<figure class="explore" data-explorable="pdb">
+  <div class="explore-grid">
+    <pre class="explore-yaml"><code><span class="y-line y-c"># api.yaml</span>
+<span class="y-line" data-link="pods"><span class="y-k">kind</span>: Deployment</span>
+<span class="y-line" data-link="pods"><span class="y-k">spec</span>:</span>
+<span class="y-line" data-link="pods">  <span class="y-k">replicas</span>: <Num name="replicas" value={3} min={1} max={8} label="replicas" /></span>
+<span class="y-line y-c">---</span>
+<span class="y-line" data-link="budget"><span class="y-k">kind</span>: PodDisruptionBudget</span>
+<span class="y-line" data-link="budget"><span class="y-k">spec</span>:</span>
+<span class="y-line" data-link="budget">  <button type="button" class="y-toggle" data-toggle="mode" data-values="maxUnavailable,minAvailable" aria-label="Switch between maxUnavailable and minAvailable">maxUnavailable</button>: <Num name="budget" value={1} min={0} max={8} label="budget" /></span>
+<span class="y-line" data-link="pods">  <span class="y-k">selector</span>:</span>
+<span class="y-line" data-link="pods">    <span class="y-k">matchLabels</span>:</span>
+<span class="y-line" data-link="pods">      <span class="y-k">app</span>: api</span></code></pre>
+    <div class="explore-out">
+      <svg class="explore-pic" viewBox="0 0 440 250" role="img" aria-label="The api pods: those on the node being drained, and the rest"></svg>
+      <p class="explore-big" data-link="budget">Allowed disruptions: <b data-out="allowed">1</b></p>
+      <p class="explore-line" data-link="drain">Drain a node running <Num name="onNode" value={2} min={0} max={8} label="pods on the drained node" /> of these pods:</p>
+      <p class="explore-result" data-out="drain" aria-live="polite">It finishes in 2 rounds: 1 pod at a time, each waiting for its replacement to be Ready.</p>
+    </div>
+  </div>
+  <figcaption class="explore-hint">Change the numbers in the YAML (or switch maxUnavailable / minAvailable). Hover a line to see what it controls.</figcaption>
+</figure>
+
+<script>
+  import '@/scripts/explorables';
+</script>

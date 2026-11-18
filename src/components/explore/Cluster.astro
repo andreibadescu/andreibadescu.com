@@ -1,0 +1,28 @@
+---
+/**
+ * A playable mini-cluster: three nodes, a Deployment and a PodDisruptionBudget. Delete pods, drain or fail nodes,
+ * scale, change the budget, and watch the ReplicaSet, the scheduler and the eviction rules react.
+ */
+---
+
+<figure class="cluster" data-cluster aria-label="A small Kubernetes cluster you can play with">
+  <div class="cluster-stage"><svg viewBox="0 0 900 440" role="img" aria-label="Three nodes and the api pods running on them"></svg></div>
+  <div class="cluster-panel">
+    <p class="cluster-status" aria-live="polite">Needs JavaScript to run.</p>
+    <div class="cluster-controls">
+      <button type="button" data-act="delete">kubectl delete pod</button>
+      <button type="button" data-act="drain" data-node="0">Drain node-1</button>
+      <button type="button" data-act="fail" data-node="1">Fail node-2</button>
+      <button type="button" data-act="uncordon">Uncordon all</button>
+      <button type="button" data-act="scale" data-d="-1" aria-label="Scale down">Scale −1</button>
+      <button type="button" data-act="scale" data-d="1" aria-label="Scale up">Scale +1</button>
+      <button type="button" data-act="pdb">PDB: maxUnavailable 1</button>
+      <button type="button" data-act="reset">Reset</button>
+    </div>
+    <ol class="cluster-log" aria-label="Events, newest first"></ol>
+  </div>
+</figure>
+
+<script>
+  import '@/scripts/cluster';
+</script>

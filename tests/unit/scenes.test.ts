@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { scenes } from '../../src/scenes';
 import { checkLayout, checkTimes } from '../../src/scenes/layout-check';
 import { DEFAULT_THEME, type Theme } from '../../src/scenes/render';
+import { sessions } from '../../src/sessions';
+import { terminals } from '../../src/terminals';
+import { timeline } from '../../src/terminals/engine';
 
 describe('scenes', () => {
   const all = Object.values(scenes);
@@ -31,4 +34,13 @@ describe('scenes', () => {
         });
     });
   }
+
+  // scenes built from terminal sessions get the same layout check
+  for (const s of Object.values(sessions))
+    it(`session ${s.id} has a clean layout at every chapter`, () => {
+      const term = terminals[s.terminal]!;
+      const scene = s.build(term, timeline(term));
+      const issues = checkTimes(scene).flatMap((t) => checkLayout(scene, DEFAULT_THEME, t).map((i) => `t=${t.toFixed(1)}s ${i}`));
+      expect(issues).toEqual([]);
+    });
 });

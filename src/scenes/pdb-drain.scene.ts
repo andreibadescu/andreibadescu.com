@@ -36,10 +36,28 @@ export default defineScene({
   chapters: [
     { at: 0, title: 'Three replicas, one budget', caption: 'maxUnavailable: 1 means one api pod may be voluntarily disrupted at a time. Traffic flows to all three.' },
     { at: 5, title: 'Drain node-a', caption: 'kubectl drain cordons node-a and evicts api-1. The eviction is allowed, so allowed disruptions drop to 0.' },
-    { at: 10, title: 'Second eviction refused', caption: 'The eviction for api-2 gets HTTP 429: the budget is used up until api-1’s replacement is Ready. kubectl drain just retries.' },
+    {
+      at: 10,
+      title: 'Second eviction refused',
+      ask: {
+        q: 'kubectl drain now tries to evict api-2 as well. What happens?',
+        options: ['It is evicted straight away', 'It is refused with HTTP 429 until the budget allows it', 'Kubernetes deletes it anyway after 30 seconds'],
+        answer: 1,
+        why: 'api-1’s eviction used the only allowed disruption. Until its replacement is Ready, the Eviction API answers 429 and kubectl drain keeps retrying.',
+      },
+      caption: 'The eviction for api-2 gets HTTP 429: the budget is used up until api-1’s replacement is Ready. kubectl drain just retries.' },
     { at: 15, title: 'Replacement Ready', caption: 'api-4 starts on node-b and becomes Ready, the budget goes back to 1, and api-2 can be evicted.' },
     { at: 21, title: 'Node empty', caption: 'node-a has no workloads left and can be upgraded or removed. The service never dropped below two ready pods.' },
-    { at: 26, title: 'The trap', caption: 'One replica with minAvailable: 1 means allowed disruptions stay at 0 forever. Every eviction is refused and the node upgrade stalls.' },
+    {
+      at: 26,
+      title: 'The trap',
+      ask: {
+        q: 'Now a database with one replica and minAvailable: 1. Will draining its node ever finish?',
+        options: ['Yes, after a few retries', 'No: allowed disruptions stay at 0, so it retries until it times out', 'Yes: drain ignores budgets for single replicas'],
+        answer: 1,
+        why: 'Evicting the only replica would drop below minAvailable, so allowed disruptions are always 0. Run two replicas, or don’t give single-replica workloads this budget.',
+      },
+      caption: 'One replica with minAvailable: 1 means allowed disruptions stay at 0 forever. Every eviction is refused and the node upgrade stalls.' },
   ],
   steps: [
     // chapter 2: drain node-a

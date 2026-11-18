@@ -1,0 +1,17 @@
+---
+/** An inline number you can change (− / +), or step through a list of `options`. Shows the value without JavaScript. */
+interface Props {
+  name: string;
+  value: number;
+  min?: number;
+  max?: number;
+  options?: number[];
+  suffix?: string;
+  label: string;
+}
+const { name, value, min = 0, max = 99, options, suffix = '', label } = Astro.props;
+---
+
+<span class="num" data-num={name} data-value={value} data-min={min} data-max={max} data-options={options?.join(',')} data-suffix={suffix}>
+  <button type="button" data-d="-1" aria-label={`Decrease ${label}`}>−</button><output aria-label={label}>{value}{suffix}</output><button type="button" data-d="1" aria-label={`Increase ${label}`}>+</button>
+</span>

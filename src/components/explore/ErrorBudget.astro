@@ -1,0 +1,16 @@
+---
+/** Live numbers: an SLO sentence whose numbers you can change; the error budget and how long it lasts update. */
+import Num from './Num.astro';
+---
+
+<figure class="explore explore-sentence" data-explorable="budget">
+  <p>
+    An SLO of <Num name="slo" value={99.9} options={[99, 99.5, 99.9, 99.95, 99.99]} suffix="%" label="SLO" /> over <Num name="days" value={30} options={[7, 28, 30, 90]} suffix=" days" label="window" /> leaves an error budget of <b data-out="budget">43 min</b>. Failing at <Num name="burn" value={6} options={[1, 2, 6, 10, 14.4, 36]} suffix="×" label="burn rate" /> the sustainable rate, that budget is gone in <b data-out="lasts">5 days</b>.
+  </p>
+  <div class="explore-bar" aria-hidden="true"><span data-out-bar></span></div>
+  <figcaption class="explore-hint">The bar is the whole window; the blue part is how long the budget lasts at that burn rate.</figcaption>
+</figure>
+
+<script>
+  import '@/scripts/explorables';
+</script>

@@ -34,7 +34,9 @@ export type Step = { at: number; dur?: number; ease?: Ease; node?: string; link?
 /** A stream of packets along a link: one every `every` seconds between `from` and `to`, each taking `travel`. */
 export type Flow = { link: string; from: number; to: number; every: number; travel?: number; tone?: Tone; reverse?: boolean };
 /** `settle`: when the chapter's picture is complete (default: 2.5 s in, or just before the next chapter). */
-export type Chapter = { at: number; title: string; caption: string; settle?: number };
+/** `ask`: a predict-then-reveal question shown before the chapter plays (only where the scene is used with `predict`). */
+export type Ask = { q: string; options: string[]; answer: number; why: string };
+export type Chapter = { at: number; title: string; caption: string; settle?: number; ask?: Ask };
 export type Scene = {
   id: string;
   title: string;

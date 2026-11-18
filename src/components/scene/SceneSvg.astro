@@ -1,0 +1,257 @@
+---
+/**
+ * The drawing of a scene at its poster time (used by <Scene> and <Session>). An animated, seekable scene (src/scenes/<id>.scene.ts). The server renders the poster frame, every caption and
+ * the controls; src/scripts/scenes.ts then plays it: fluid playback, a scrubber to any moment, a button per
+ * chapter, keyboard and swipe. Without JavaScript the poster frame and the full list of chapters stay visible.
+ */
+import { poolSize, posterTime, radius, type Scene, stateAt } from '@/scenes/engine';
+import { GLYPHS, modelFrame, modelMotion, pieceFrame, pieceMotion, tokenFrame, tokenMotion } from '@/scenes/token3d';
+import { cube, DEFAULT_THEME, labelSpot, PUCK, metricsOf, objectsFor, objectsOf, packetPoint, planeTransform, platform, polyPoints, project, projectionOf, shape3d, solid, type Theme, wirePoints } from '@/scenes/render';
+
+interface Props {
+  scene: Scene;
+  theme?: Theme;
+  /** Unique suffix for ids inside the SVG (gradients, patterns, filters). */
+  uid: string;
+}
+const { scene, theme = DEFAULT_THEME, uid } = Astro.props;
+const t0 = posterTime(scene);
+const st = stateAt(scene, t0);
+const iso = projectionOf(theme) === 'iso';
+const kind = objectsOf(theme);
+const cubes = kind === 'cube';
+const solid3d = solid(theme);
+const m = metricsOf(theme);
+const byId = Object.fromEntries(scene.nodes.map((n) => [n.id, n]));
+const tone = (t: string) => `tone-${t}`;
+const P = (x: number, y: number) => project(theme, scene, x, y);
+const wires = Object.fromEntries(scene.links.map((l) => [l.id, wirePoints(theme, scene, st, l)]));
+const zones = scene.nodes.filter((n) => n.shape === 'zone');
+// In 3D, objects are drawn back to front (by depth on the floor) so nearer ones overlap farther ones; badges last.
+const depth = (n: (typeof scene.nodes)[number]) => (n.shape === 'chip' ? 1e9 : iso ? n.x + n.y : 0);
+const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => depth(a) - depth(b));
+---
+
+<svg viewBox={`0 0 ${scene.width} ${scene.height}`} role="img" aria-label={scene.title}>
+  <defs>
+    <linearGradient id={`bg-${uid}`} x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" class="scene-bg-a" /><stop offset="1" class="scene-bg-b" /></linearGradient>
+    <radialGradient id={`shadow-${uid}`}><stop offset="0" class="scene-shadow-a" /><stop offset="1" class="scene-shadow-b" /></radialGradient>
+    <pattern id={`grid-${uid}`} width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" class="scene-grid-line" /></pattern>
+    <filter id={`sketch-${uid}`} x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="3.2" /></filter>
+  </defs>
+  <rect class={solid3d ? 'scene-bg-grad' : 'scene-bg'} width={scene.width} height={scene.height} fill={solid3d ? `url(#bg-${uid})` : undefined} />
+  <rect class="scene-grid" width={scene.width} height={scene.height} fill={`url(#grid-${uid})`} />
+  {
+    solid3d ? (
+      <g class="scene-floor">
+        {zones.map((n) => {
+          const s = st.nodes[n.id]!;
+          const pf = platform(theme, scene, s.x, s.y, n.w!, n.h!);
+          return (
+            <g class:list={['scene-zone', 'is-platform', tone(s.tone)]} data-node={n.id} opacity={s.opacity.toFixed(3)}>
+              <polygon class="pf-left" points={pf.left} />
+              <polygon class="pf-right" points={pf.right} />
+              <polygon class="pf-top" points={pf.top} />
+              <text class="scene-zone-label" x={pf.labelAt[0]} y={pf.labelAt[1]} data-label>{s.label}</text>
+            </g>
+          );
+        })}
+      </g>
+    ) : (
+      <g class="scene-plane" transform={planeTransform(theme, scene)} filter={theme === 'sketch' ? `url(#sketch-${uid})` : undefined}>
+        {zones.map((n) => {
+          const s = st.nodes[n.id]!;
+          return (
+            <g class:list={['scene-zone', tone(s.tone)]} data-node={n.id} opacity={s.opacity.toFixed(3)}>
+              <rect x={s.x - n.w! / 2} y={s.y - n.h! / 2} width={n.w} height={n.h} rx="16" />
+              {!iso && <text x={s.x - n.w! / 2 + 16} y={s.y - n.h! / 2 + 26} class="scene-zone-label" data-label>{s.label}</text>}
+            </g>
+          );
+        })}
+      </g>
+    )
+  }
+  {iso && !solid3d && (
+    <g class="scene-zone-labels">
+      {zones.map((n) => {
+        const s = st.nodes[n.id]!;
+        const [x, y] = P(s.x + n.w! / 2, s.y - n.h! / 2);
+        return <text class:list={['scene-zone-label', tone(s.tone)]} data-zone-label={n.id} x={x + 8} y={y + 4} opacity={s.opacity.toFixed(3)}>{s.label}</text>;
+      })}
+    </g>
+  )}
+  <g class="scene-wires" filter={theme === 'sketch' ? `url(#sketch-${uid})` : undefined}>
+    {scene.links.map((l) => {
+      const s = st.links[l.id]!;
+      return <polyline class:list={['scene-link', tone(s.tone), s.dashed && 'is-dashed']} data-link={l.id} points={polyPoints(wires[l.id]!)} opacity={s.opacity.toFixed(3)} />;
+    })}
+    {scene.flows.map((f, fi) =>
+      Array.from({ length: poolSize(f) }, (_, slot) => {
+        const p = st.packets.find((q) => q.flow === fi && q.slot === slot);
+        const [px, py] = p ? packetPoint(wires[p.link]!, p.q) : [0, 0];
+        return <circle class:list={['scene-packet', tone(f.tone ?? 'accent')]} data-packet={`${fi}:${slot}`} r={m.packet} cx={px.toFixed(1)} cy={py.toFixed(1)} opacity={p ? p.opacity.toFixed(3) : 0} />;
+      }),
+    )}
+  </g>
+  <g class="scene-nodes" filter={theme === 'sketch' ? `url(#sketch-${uid})` : undefined}>
+    {things.map((n) => {
+      const s = st.nodes[n.id]!;
+      // Badges are UI, not objects on the floor: they stay flat in every theme.
+      const [x, y] = n.shape === 'chip' ? [s.x, s.y] : P(s.x, s.y);
+      const size = (n.size ?? 56) * m.scale;
+      const transform = `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.scale.toFixed(3)})`;
+      if (n.shape === 'chip')
+        return (
+          <g class:list={['scene-chip', tone(s.tone)]} data-node={n.id} transform={transform} opacity={s.opacity.toFixed(3)}>
+            <rect x={-n.w! / 2} y={-n.h! / 2} width={n.w} height={n.h} rx="12" />
+            <text y={s.sub ? -4 : 5} text-anchor="middle" class="scene-chip-label" data-label>{s.label}</text>
+            <text y="16" text-anchor="middle" class="scene-chip-sub" data-sub>{s.sub}</text>
+          </g>
+        );
+      const nk = objectsFor(theme, n);
+      const ls = labelSpot(theme, size, n.place, nk);
+      const labels = (
+        <>
+          <text x={ls.x} y={ls.y} text-anchor={ls.anchor} class="scene-label" data-label>{s.label}</text>
+          <text x={ls.x} y={ls.y + ls.gap} text-anchor={ls.anchor} class="scene-sub" data-sub>{s.sub}</text>
+        </>
+      );
+      const href = `/devlog/icons/k8s/${n.icon}.svg`;
+      if (nk === 'piece' || nk === 'tower' || nk === 'mpod' || nk === 'msvc') {
+        const model = nk === 'mpod' || nk === 'msvc';
+        const mo = model ? modelMotion(scene, n.id, t0, nk) : pieceMotion(scene, n.id, t0);
+        const fr = model ? modelFrame(nk, size, mo.theta, s.tone, mo.hop) : pieceFrame(nk, n.icon, size, mo.theta, s.tone, mo.hop);
+        return (
+          <g class:list={['scene-node', 'is-piece', tone(s.tone)]} data-node={n.id} data-piece={nk} transform={transform} opacity={s.opacity.toFixed(3)}>
+            <ellipse class="tok-shadow" rx={fr.shadow.rx.toFixed(1)} ry={fr.shadow.ry.toFixed(1)} opacity={fr.shadow.opacity.toFixed(2)} fill={`url(#shadow-${uid})`} />
+            <g class="pc">
+              {fr.items.map((it) =>
+                it.tag === 'polygon' ? (
+                  <polygon class={it.cls} points={it.points} fill={it.fill} display={it.visible ? undefined : 'none'} />
+                ) : (
+                  <path class={it.cls} d={it.d} transform={it.transform} fill="none" stroke={it.stroke} vector-effect={it.transform ? 'non-scaling-stroke' : undefined} />
+                ),
+              )}
+            </g>
+            {labels}
+          </g>
+        );
+      }
+      if (nk === 'coin' || nk === 'turn') {
+        const mo = tokenMotion(scene, n.id, t0, nk);
+        const fr = tokenFrame(nk, size, mo.theta, s.tone, mo.hop);
+        return (
+          <g class:list={['scene-node', 'is-token', tone(s.tone)]} data-node={n.id} data-token={nk} data-glyph={n.icon} transform={transform} opacity={s.opacity.toFixed(3)}>
+            <ellipse class="tok-shadow" rx={fr.shadow.rx.toFixed(1)} ry={fr.shadow.ry.toFixed(1)} opacity={fr.shadow.opacity.toFixed(2)} fill={`url(#shadow-${uid})`} />
+            <g class="tok3d">
+              {fr.faces.map((f) => (
+                <polygon points={f.points} fill={f.fill} display={f.visible ? undefined : 'none'} />
+              ))}
+              <path class="tok-glyph" d={GLYPHS[n.icon ?? ''] ?? GLYPHS.default} transform={fr.glyph.transform} display={fr.glyph.visible ? undefined : 'none'} vector-effect="non-scaling-stroke" />
+            </g>
+            {labels}
+          </g>
+        );
+      }
+      if (kind === 'badge' || kind === 'float' || kind === 'stand') {
+        const g = shape3d(theme, size) as ReturnType<typeof shape3d> & { H?: number; P?: number; ry?: number; T?: number };
+        const I = g.I;
+        const lift = kind === 'float' ? g.H! : kind === 'stand' ? g.T! + 2 : 4;
+        const layers = kind === 'float' ? 6 : kind === 'stand' ? 8 : 12;
+        const step: [number, number] = [0.75, 0.45];
+        const body = (
+          <g class="tok">
+            <g class="tok-extrude">
+              {Array.from({ length: layers }, (_, k) => (
+                <image href={href} x={-I / 2 + (layers - k) * step[0]} y={-I - lift + (layers - k) * step[1]} width={I} height={I} />
+              ))}
+            </g>
+            <image class="tok-face" href={href} x={-I / 2} y={-I - lift} width={I} height={I} />
+          </g>
+        );
+        return (
+          <g class:list={['scene-node', `is-${kind}`, tone(s.tone)]} data-node={n.id} transform={transform} opacity={s.opacity.toFixed(3)}>
+            {kind === 'stand' && (
+              <g class="stand">
+                <ellipse class="stand-side" rx={g.P} ry={g.ry} cy="0" />
+                <rect class="stand-side" x={-g.P!} y={-g.T!} width={g.P! * 2} height={g.T} />
+                <ellipse class="stand-top" rx={g.P} ry={g.ry} cy={-g.T!} />
+              </g>
+            )}
+            {kind !== 'stand' && <ellipse class="obj-shadow float-shadow" rx={g.base.rx} ry={g.base.ry} fill={`url(#shadow-${uid})`} />}
+            {kind === 'float' && <ellipse class="float-ring" rx={g.base.rx * 1.15} ry={g.base.ry * 1.15} />}
+            {kind === 'float' ? <g class="float-body">{body}</g> : body}
+            {labels}
+          </g>
+        );
+      }
+      if (kind === 'puck') {
+        const g = shape3d(theme, size) as ReturnType<typeof shape3d> & { T: number };
+        const L = g.I;
+        const face = (dy: number, cls?: string) => (
+          <g transform={`translate(0 ${dy.toFixed(1)}) matrix(0.866 0.5 -0.866 0.5 0 0) scale(${PUCK})`} class={cls}>
+            <image href={href} x={-L / 2} y={-L / 2} width={L} height={L} />
+          </g>
+        );
+        return (
+          <g class:list={['scene-node', 'is-puck', tone(s.tone)]} data-node={n.id} transform={transform} opacity={s.opacity.toFixed(3)}>
+            <ellipse class="obj-shadow" rx={g.base.rx * 1.25} ry={g.base.ry * 1.25} cy="4" fill={`url(#shadow-${uid})`} />
+            <g class="tok">
+              <g class="tok-extrude">{Array.from({ length: g.T }, (_, k) => face(-k))}</g>
+              {face(-g.T, 'tok-face')}
+            </g>
+            {labels}
+          </g>
+        );
+      }
+      if (cubes) {
+        const c = cube(size);
+        const e = c.rw / 0.866;
+        const ic = e * 0.96;
+        return (
+          <g class:list={['scene-node', 'is-cube', tone(s.tone)]} data-node={n.id} transform={transform} opacity={s.opacity.toFixed(3)}>
+            <ellipse class="cube-shadow" rx={c.rw * 1.35} ry={c.rh * 1.35} cy={c.rh * 0.35} fill={`url(#shadow-${uid})`} />
+            <path class="cube-left" d={c.left} />
+            <path class="cube-right" d={c.right} />
+            <path class="cube-top" d={c.top} />
+            <g transform={`translate(0 ${(-c.H).toFixed(1)}) matrix(0.866 0.5 -0.866 0.5 0 0)`}>
+              <image href={`/devlog/icons/k8s/${n.icon}.svg`} x={-ic / 2} y={-ic / 2} width={ic} height={ic} />
+            </g>
+            {(() => {
+              const ls = labelSpot(theme, size, n.place);
+              return (
+                <>
+                  <text x={ls.x} y={ls.y} text-anchor={ls.anchor} class="scene-label" data-label>{s.label}</text>
+                  <text x={ls.x} y={ls.y + ls.gap} text-anchor={ls.anchor} class="scene-sub" data-sub>{s.sub}</text>
+                </>
+              );
+            })()}
+          </g>
+        );
+      }
+      return (
+        <g class:list={['scene-node', tone(s.tone)]} data-node={n.id} transform={transform} opacity={s.opacity.toFixed(3)}>
+          <path class="scene-block" d={`M0 ${-size * 0.2} L${size * 0.86} ${size * 0.29} L0 ${size * 0.77} L${-size * 0.86} ${size * 0.29}Z M${-size * 0.86} ${size * 0.29} L0 ${size * 0.77} V${size * 0.77 + 12} L${-size * 0.86} ${size * 0.29 + 12}Z M${size * 0.86} ${size * 0.29} L0 ${size * 0.77} V${size * 0.77 + 12} L${size * 0.86} ${size * 0.29 + 12}Z`} />
+          <circle class="scene-card" r={radius(byId[n.id]!) - 2} />
+          <image href={`/devlog/icons/k8s/${n.icon}.svg`} x={-size / 2} y={-size / 2} width={size} height={size} />
+          {iso ? (
+            (() => {
+              const ls = labelSpot(theme, size, n.place);
+              return (
+                <>
+                  <text x={ls.x} y={ls.y} text-anchor={ls.anchor} class="scene-label" data-label>{s.label}</text>
+                  <text x={ls.x} y={ls.y + ls.gap} text-anchor={ls.anchor} class="scene-sub" data-sub>{s.sub}</text>
+                </>
+              );
+            })()
+          ) : (
+            <>
+              <text y={size / 2 + 30} text-anchor="middle" class="scene-label" data-label>{s.label}</text>
+              <text y={size / 2 + 50} text-anchor="middle" class="scene-sub" data-sub>{s.sub}</text>
+            </>
+          )}
+        </g>
+      );
+    })}
+  </g>
+</svg>

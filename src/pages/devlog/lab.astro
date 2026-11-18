@@ -1,0 +1,54 @@
+---
+// Teaching formats, side by side on the same topic, for Andrei to choose from. Not linked, not indexed.
+import ErrorBudget from '@/components/explore/ErrorBudget.astro';
+import Cluster from '@/components/explore/Cluster.astro';
+import PdbExplorable from '@/components/explore/PdbExplorable.astro';
+import Footer from '@/components/Footer.astro';
+import Nav from '@/components/Nav.astro';
+import Scene from '@/components/scene/Scene.astro';
+import Sequence from '@/components/scene/Sequence.astro';
+import Session from '@/components/scene/Session.astro';
+import { profile } from '@/data/profile';
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title={`Teaching formats – ${profile.name}`} description="Ways to teach Kubernetes visually, side by side." path="/devlog/lab" noindex>
+  <Nav devlog />
+  <main id="main" class="mx-auto max-w-4xl px-6 pt-32 pb-24 sm:pt-40">
+    <p class="eyebrow">Teaching formats</p>
+    <h1 class="rise-lcp display mt-4 text-4xl">Ways to teach Kubernetes visually</h1>
+    <p class="mt-4 text-dim">The same topic, PodDisruptionBudgets and what happens when a pod goes away, in five formats. Each one works on a phone; try them and pick what should go into the articles.</p>
+
+    <section class="lab-section">
+      <h2 class="display text-2xl">1. Terminal and picture in sync</h2>
+      <p class="text-dim">A real session from my lab replays, and the picture changes exactly when the output says it does: the node is cordoned, every eviction is refused, the drain times out.</p>
+      <Session id="pdb-drain" />
+    </section>
+
+    <section class="lab-section">
+      <h2 class="display text-2xl">2. Live numbers in the text</h2>
+      <p class="text-dim">Change the numbers inside the YAML and the results update at once. Hover a line to see what it controls.</p>
+      <PdbExplorable />
+      <ErrorBudget />
+    </section>
+
+    <section class="lab-section">
+      <h2 class="display text-2xl">3. Playable mini-cluster</h2>
+      <p class="text-dim">Break it yourself: drain node-1, fail node-2, delete a pod, scale, switch the budget to the single-replica trap, and watch the ReplicaSet and the scheduler react.</p>
+      <Cluster />
+    </section>
+
+    <section class="lab-section">
+      <h2 class="display text-2xl">4. Sequence diagram</h2>
+      <p class="text-dim">Who talks to whom when you run kubectl delete pod, step by step, with the race that causes 502s during rollouts.</p>
+      <Sequence id="delete-pod" />
+    </section>
+
+    <section class="lab-section">
+      <h2 class="display text-2xl">5. Predict, then reveal</h2>
+      <p class="text-dim">Press play: at the key moments the animation stops and asks what happens next, then shows you.</p>
+      <Scene id="pdb-drain" predict />
+    </section>
+  </main>
+  <Footer />
+</Base>

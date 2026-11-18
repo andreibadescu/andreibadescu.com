@@ -20,7 +20,7 @@ Node 24 (`.node-version`) and pnpm 10 (`packageManager`, via Corepack).
 | `pnpm perf` | Lighthouse, mobile and desktop, median of 3, against `dist/` under wrangler. Run `pnpm build` first. |
 | `pnpm perf:assert --all` | The same for every page in the sitemap; fails if any score is below 100. |
 
-Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: desktop 100 / 100 / 100 / 100 for `/`, `/devlog` and an article with an explainer, a recording and a screenshot (`/devlog/cilium-in-practice`); mobile 99 / 100 / 100 / 100 for all three (the largest image lands at about 2 s on throttled 4G).
+Last measured (`pnpm perf:assert --all`, Nov 2026): 100 / 100 / 100 / 100 (performance / accessibility / best practices / SEO) on every page in the sitemap, mobile and desktop. CI asserts the key pages on every push.
 
 ## Design
 

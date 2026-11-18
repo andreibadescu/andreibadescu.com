@@ -23,6 +23,11 @@ This is a **half-open connection**. Your side thinks it's connected. The other s
 
 Every stateful device between client and server keeps a table of flows, and drops entries that are idle for too long:
 
+<figure class="flow" data-reveal aria-label="A client and server are connected through a load balancer that silently drops the flow after four idle minutes, leaving both sides with a half-open connection">
+<div class="flow-row"><div class="flow-node">Client<small>thinks: ESTABLISHED</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>idle</em></div><div class="flow-node is-accent">Load balancer<small>idle timeout 4 min</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>dropped</em></div><div class="flow-node is-dashed">Server<small>forgot the flow</small></div></div>
+<figcaption>Nobody sent a FIN or RST, so neither side knows the connection is gone.</figcaption>
+</figure>
+
 - **Azure Load Balancer**: 4 minutes idle by default (configurable).
 - **AWS Network Load Balancer**: 350 seconds for TCP by default (configurable).
 - **NAT gateways and firewalls**: anything from a few minutes to hours.
@@ -33,6 +38,17 @@ When the entry is gone, the next packet on that connection is either dropped sil
 ## How long until the kernel notices?
 
 The defaults are from a different era:
+
+<figure class="term" data-reveal aria-label="Terminal: ss -tnoi">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>ss -tnoi</b></div>
+<pre><code><span class="tl c"><i>$</i> ss -tnoi state established '( dport = :5672 )'</span>
+<span class="tl o">Recv-Q Send-Q  Local Address:Port   Peer Address:Port</span>
+<span class="tl o">0      0       10.244.2.31:48210    10.0.142.9:5672   <span class="ok">timer:(keepalive,41sec,0)</span></span>
+<span class="tl o">         cubic rto:204 rtt:1.4/0.6 retrans:0/0</span>
+<span class="tl o">0      2880    10.244.2.31:48230    10.0.142.9:5672   <span class="err">timer:(on,52sec,7)</span></span>
+<span class="tl o">         cubic rto:61440 backoff:7 retrans:1/7 unacked:2</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>The first connection has keepalive on. The second is retransmitting into the void: backoff 7, nobody answering.</figcaption>
+</figure>
 
 ```bash
 sysctl net.ipv4.tcp_keepalive_time    # 7200  (2 hours before the first probe)

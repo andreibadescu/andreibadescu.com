@@ -11,6 +11,11 @@ Node pool upgrades are where PodDisruptionBudgets earn their keep, or where they
 
 A PodDisruptionBudget limits how many pods matching a selector can be **voluntarily evicted** at the same time.
 
+<figure class="flow" data-reveal aria-label="Drains, upgrades and the autoscaler call the Eviction API, which checks the PodDisruptionBudget and either evicts the pod or refuses with a retry">
+<div class="flow-row"><div class="flow-col"><div class="flow-node">kubectl drain</div><div class="flow-node">Node upgrade</div><div class="flow-node">Cluster autoscaler</div></div><div class="flow-edge" aria-hidden="true"><i></i><em>evict</em></div><div class="flow-node is-accent">Eviction API<small>checks the PDB</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-col"><div class="flow-node">Allowed<small>pod evicted</small></div><div class="flow-node is-dashed">Denied<small>429 · retry later</small></div></div></div>
+<figcaption>Deletes, crashes and Deployment rollouts never go through this path.</figcaption>
+</figure>
+
 "Voluntary" has a specific meaning: evictions that go through the **Eviction API**. That covers:
 
 - `kubectl drain`,
@@ -97,6 +102,18 @@ kubectl get pdb -A -o json | jq -r '.items[] | select(.status.disruptionsAllowed
 # single-replica Deployments that have a PDB
 kubectl get deploy -A -o json | jq -r '.items[] | select(.spec.replicas == 1) | "\(.metadata.namespace)/\(.metadata.name)"'
 ```
+
+<figure class="term" data-reveal aria-label="Terminal: kubectl get pdb · drain">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kubectl get pdb · drain</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl get pdb -A</span>
+<span class="tl o">NAMESPACE   NAME   MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE</span>
+<span class="tl o">shop        api    N/A             1                 <span class="ok">1</span>                     41d</span>
+<span class="tl o">billing     jobs   1               N/A               <span class="err">0</span>                     12d</span>
+<span class="tl c"><i>$</i> kubectl drain aks-nodepool1-123 --ignore-daemonsets --delete-emptydir-data</span>
+<span class="tl o">evicting pod billing/jobs-7d9f8-xk2l9</span>
+<span class="tl o"><span class="err">error when evicting pods/"jobs-7d9f8-xk2l9" -n "billing" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>One PDB with zero allowed disruptions is enough to stall a node pool upgrade.</figcaption>
+</figure>
 
 Fix whatever shows up before starting, not halfway through.
 

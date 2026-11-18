@@ -13,6 +13,11 @@ This is the model I built afterwards. It's the one I now explain to every new pe
 
 The most common misunderstanding: a producer does **not** publish to a queue. It publishes to an **exchange**, with a **routing key**. The exchange looks at its **bindings** and decides which queues get a copy.
 
+<figure class="flow" data-reveal aria-label="A producer publishes to a topic exchange; bindings route copies to two queues, each read by its own consumers">
+<div class="flow-row"><div class="flow-node">Producer<small>routing key orders.created</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>publish</em></div><div class="flow-node is-accent">Exchange<small>topic: orders</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>bindings</em></div><div class="flow-col"><div class="flow-node">Queue<small>orders.created</small></div><div class="flow-node">Queue<small>orders.# (audit)</small></div></div><div class="flow-edge" aria-hidden="true"><i></i><em>deliver</em></div><div class="flow-col"><div class="flow-node">Consumers<small>order service</small></div><div class="flow-node">Consumers<small>audit service</small></div></div></div>
+<figcaption>The exchange decides where messages go; a message that matches no binding is dropped.</figcaption>
+</figure>
+
 ```text
 producer --(routing key)--> exchange --(bindings)--> queue(s) --> consumer(s)
 ```
@@ -89,6 +94,17 @@ Things I check on every cluster:
 ## When the queue is growing
 
 My checklist, in order:
+
+<figure class="term" data-reveal aria-label="Terminal: rabbitmqctl list_queues">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>rabbitmqctl list_queues</b></div>
+<pre><code><span class="tl c"><i>$</i> rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers</span>
+<span class="tl o">Listing queues for vhost / ...</span>
+<span class="tl o">name            messages_ready  messages_unacknowledged  consumers</span>
+<span class="tl o">orders          <span class="warn">184213</span>          <span class="warn">20</span>                       1</span>
+<span class="tl o">orders.dlq      <span class="err">37</span>              0                        0</span>
+<span class="tl o">notifications   0               3                        4</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>One consumer, prefetch full, and a dead letter queue nobody is watching.</figcaption>
+</figure>
 
 1. **Are consumers connected?** Management UI or `rabbitmqctl list_consumers`. Zero consumers means the problem is the app, not the broker.
 2. **Unacked count.** If messages are delivered but not acked, consumers are stuck or slow. Look at their logs and their downstream dependencies.

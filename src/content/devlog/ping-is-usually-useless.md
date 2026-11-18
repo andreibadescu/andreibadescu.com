@@ -55,6 +55,16 @@ That's not a network problem. That's your security context working. And distrole
 
 Test what you actually need: **a TCP connection to the right port**, ideally followed by a real request.
 
+<figure class="term" data-reveal aria-label="Terminal: ping vs nc">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>ping vs nc</b></div>
+<pre><code><span class="tl c"><i>$</i> ping -c 2 10.0.142.17</span>
+<span class="tl o">PING 10.0.142.17 (10.0.142.17) 56(84) bytes of data.</span>
+<span class="tl o">2 packets transmitted, 0 received, <span class="err">100% packet loss</span>, time 1031ms</span>
+<span class="tl c"><i>$</i> nc -vz -w 3 10.0.142.17 80</span>
+<span class="tl o">Connection to 10.0.142.17 80 port [tcp/http] <span class="ok">succeeded!</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>A perfectly healthy Service ClusterIP: ping says dead, nc says fine.</figcaption>
+</figure>
+
 ```bash
 # netcat: open the port, tell me what happened, give up after 3 seconds
 nc -vz -w 3 postgres.db.svc.cluster.local 5432

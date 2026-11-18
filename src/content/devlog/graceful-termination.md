@@ -13,6 +13,12 @@ It's almost never the new version. It's the **old pods shutting down badly**.
 
 When a pod is deleted (rolling update, scale-down, node drain), the API server marks it as terminating. Then **two things happen in parallel**, and that's the whole problem:
 
+<figure class="flow" data-reveal aria-label="Two parallel paths start when a pod is deleted: the network removes the endpoint while the kubelet runs preStop, sends SIGTERM and finally SIGKILL">
+<div class="flow-row"><div class="flow-node is-accent">Pod deleted<small>deletionTimestamp set</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>A</em></div><div class="flow-node">EndpointSlice<small>endpoint terminating</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">kube-proxy · gateways<small>rules updated</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">Cloud LB<small>next health check</small></div></div>
+<div class="flow-row"><div class="flow-node is-accent">Pod deleted<small>same moment</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>B</em></div><div class="flow-node">preStop<small>sleep 10s</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">SIGTERM<small>stop accepting, drain</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node is-dashed">SIGKILL<small>after grace period</small></div></div>
+<figcaption>Path A takes seconds; path B starts immediately. The preStop sleep gives path A time to finish.</figcaption>
+</figure>
+
 **Path A, the network:**
 
 1. The EndpointSlice controller marks the pod's endpoint as not ready (terminating).
@@ -107,6 +113,17 @@ Long-running workers (video processing, big batch messages) may need minutes. Be
 ## How I test it
 
 The metric to watch is the error side of your SLI; see [SRE without the buzzwords](/devlog/sre-slos-error-budgets-and-incidents) for why every dropped request counts against the error budget.
+
+<figure class="term" data-reveal aria-label="Terminal: hey during a rollout">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>hey during a rollout</b></div>
+<pre><code><span class="tl c"><i>$</i> hey -z 120s -c 50 http://api.shop.svc/api/orders   # meanwhile: kubectl rollout restart deploy/api</span>
+<span class="tl o">Status code distribution:</span>
+<span class="tl o">  [200] 182340 responses</span>
+<span class="tl o">  <span class="err">[502] 37 responses</span></span>
+<span class="tl o">Error distribution:</span>
+<span class="tl o">  <span class="err">[12] Get "http://api.shop.svc/api/orders": read: connection reset by peer</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>Before the fix: 49 failed requests in one rollout. After preStop and proper SIGTERM handling: zero.</figcaption>
+</figure>
 
 
 Run a load generator (`hey`, `k6`, `vegeta`) against the Service, roll the Deployment a few times, and count non-2xx responses. The target is zero. Then do the same while draining a node. It takes ten minutes and finds these problems before customers do.

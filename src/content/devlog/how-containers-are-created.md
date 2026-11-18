@@ -84,6 +84,24 @@ The image's files aren't copied either. Runtimes stack the image layers with **o
 
 When the kubelet starts a pod, the chain looks like this:
 
+<figure class="flow" data-reveal aria-label="The kubelet calls containerd over the CRI, containerd starts a shim, the shim runs runc, which creates the namespaces and starts your process">
+<div class="flow-row"><div class="flow-node">kubelet<small>pod spec</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>CRI gRPC</em></div><div class="flow-node is-accent">containerd<small>images · snapshots</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">shim<small>parent of the process</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>OCI bundle</em></div><div class="flow-node">runc<small>namespaces · cgroups · pivot_root</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>execve</em></div><div class="flow-node is-accent">Your process<small>PID 1 in the container</small></div></div>
+<figcaption>runc exits after start-up; the shim stays as the parent so containerd can restart.</figcaption>
+</figure>
+
+<figure class="term" data-reveal aria-label="Terminal: lsns for one container">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>lsns for one container</b></div>
+<pre><code><span class="tl c"><i>$</i> sudo lsns -p $(pidof payments)</span>
+<span class="tl o">        NS TYPE    NPROCS   PID USER   COMMAND</span>
+<span class="tl o">4026533112 mnt          1 41822 10001  /app/payments</span>
+<span class="tl o">4026533116 pid          1 41822 10001  /app/payments</span>
+<span class="tl o">4026533171 cgroup       1 41822 10001  /app/payments</span>
+<span class="tl o">4026533113 uts          2 41790 65535  <span class="hl">/pause</span></span>
+<span class="tl o">4026533114 ipc          2 41790 65535  <span class="hl">/pause</span></span>
+<span class="tl o">4026533001 net          2 41790 65535  <span class="hl">/pause</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>The app has its own mount, PID and cgroup namespaces; network, IPC and UTS belong to the pause container.</figcaption>
+</figure>
+
 ```text
 kubelet  --CRI (gRPC)-->  containerd  -->  containerd-shim-runc-v2  -->  runc
 ```

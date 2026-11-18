@@ -246,6 +246,16 @@ That's my unit test for compositions: render in CI, compare with expected output
 
 The app team writes this, in their own namespace, in their own repository:
 
+<figure class="term" data-reveal aria-label="Terminal: crossplane beta trace">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>crossplane beta trace</b></div>
+<pre><code><span class="tl c"><i>$</i> crossplane beta trace postgresdatabase orders-db -n team-orders</span>
+<span class="tl o">NAME                                      SYNCED   READY   STATUS</span>
+<span class="tl o">PostgresDatabase/orders-db (team-orders)  True     <span class="warn">False</span>   Creating: Unready resources: server</span>
+<span class="tl o">├─ FlexibleServer/orders-db-7k2lp         True     <span class="warn">False</span>   Creating</span>
+<span class="tl o">├─ FlexibleServerDatabase/orders-db-x9d   True     <span class="warn">False</span>   Waiting for server</span>
+<span class="tl o">└─ Secret/orders-db-connection            -        <span class="ok">True</span>    Available</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+</figure>
+
 ```yaml
 apiVersion: platform.example.com/v1alpha1
 kind: PostgresDatabase

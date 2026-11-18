@@ -47,6 +47,11 @@ The Ingress API itself isn't being removed. It's frozen: it will keep working wi
 
 Gateway API splits the problem into resources that map to **who owns what**:
 
+<figure class="flow" data-reveal aria-label="GatewayClass is owned by the infrastructure provider, Gateway by the platform team, and HTTPRoutes by app teams; routes send traffic to Services">
+<div class="flow-row"><div class="flow-node">GatewayClass<small>infrastructure provider</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node is-accent">Gateway<small>platform team · TLS · listeners</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>attach</em></div><div class="flow-col"><div class="flow-node">HTTPRoute<small>team shop</small></div><div class="flow-node">HTTPRoute<small>team billing</small></div></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-col"><div class="flow-node">Service<small>shop-api</small></div><div class="flow-node">Service<small>billing-api</small></div></div></div>
+<figcaption>Each resource maps to the people who own it.</figcaption>
+</figure>
+
 - **GatewayClass** (infrastructure provider): which implementation handles Gateways of this class. Cilium, Envoy Gateway, Istio, NGINX Gateway Fabric, Traefik, cloud load balancers.
 - **Gateway** (platform team): the actual entry point: listeners, ports, hostnames, TLS certificates, which namespaces may attach routes.
 - **Routes** (app teams): `HTTPRoute`, `GRPCRoute`, `TLSRoute`, plus TCP and UDP routes in implementations that support them. They attach to a Gateway and send traffic to Services.
@@ -98,6 +103,14 @@ Everything that needed an annotation above is now **in the spec**: timeouts, wei
 - **Safe cross-namespace references.** A route can only attach to a Gateway that allows its namespace, and a route pointing to a Service in another namespace needs a `ReferenceGrant` in that namespace. With Ingress, cross-namespace routing was either impossible or a security hole.
 - **Weights are first-class**, which makes canary releases portable. My [Argo Rollouts setup](/devlog/canary-deployments-argo-rollouts-part-2) just changes `weight` on an HTTPRoute.
 - **Status tells you what's wrong.** `kubectl describe httproute` shows whether the route was accepted by the Gateway and whether its backends resolved.
+
+<figure class="term" data-reveal aria-label="Terminal: HTTPRoute status">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>HTTPRoute status</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl get httproute shop -n shop -o jsonpath='{range .status.parents[*].conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'</span>
+<span class="tl o">Accepted=<span class="ok">True</span> Accepted</span>
+<span class="tl o">ResolvedRefs=<span class="err">False</span> BackendNotFound</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>The route attached to the Gateway, but its backend Service name has a typo.</figcaption>
+</figure>
 
 ## Migrating off ingress-nginx
 

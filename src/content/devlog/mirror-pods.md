@@ -17,6 +17,11 @@ The pod disappears and comes back within a second or two, with the same name. Th
 
 Normally, pods are created through the API server, and the scheduler assigns them to nodes. That can't work for the control plane itself: the API server can't be scheduled by a scheduler that needs the API server.
 
+<figure class="flow" data-reveal aria-label="The kubelet reads manifest files and runs the pods directly through the container runtime, and publishes a read-only mirror pod to the API server">
+<div class="flow-row"><div class="flow-node">/etc/kubernetes/manifests<small>kube-apiserver.yaml</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>watch</em></div><div class="flow-node is-accent">kubelet<small>no scheduler needed</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-col"><div class="flow-node">containerd<small>the real containers</small></div><div class="flow-node is-dashed">API server<small>read-only mirror pod</small></div></div></div>
+<figcaption>The file is the source of truth; the mirror is only a reflection.</figcaption>
+</figure>
+
 So the kubelet has a second source of pods: **files**. Every manifest in its static pod directory is run directly by the kubelet on that node, no API server required. On kubeadm clusters that directory is `/etc/kubernetes/manifests`:
 
 ```bash
@@ -36,6 +41,16 @@ The kubelet watches the directory (and re-checks it periodically, every 20 secon
 ## Mirror pods
 
 To make static pods visible, the kubelet creates a **mirror pod** for each one in the API server: a read-only reflection of the pod it's running. The name gets the node name appended (`kube-apiserver-cp-1`), and the object carries annotations that give it away:
+
+<figure class="term" data-reveal aria-label="Terminal: deleting a mirror pod">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>deleting a mirror pod</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl delete pod -n kube-system kube-apiserver-cp-1</span>
+<span class="tl o">pod "kube-apiserver-cp-1" deleted</span>
+<span class="tl c"><i>$</i> kubectl get pod -n kube-system kube-apiserver-cp-1</span>
+<span class="tl o">NAME                  READY   STATUS    RESTARTS   AGE</span>
+<span class="tl o">kube-apiserver-cp-1   1/1     Running   0          <span class="hl">3s</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>The mirror object comes back in seconds; the API server never stopped.</figcaption>
+</figure>
 
 ```yaml
 metadata:

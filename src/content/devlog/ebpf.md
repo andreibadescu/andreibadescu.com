@@ -26,6 +26,11 @@ Loading programs needs privileges: `CAP_BPF` plus `CAP_PERFMON` for tracing or `
 
 The hook decides what a program can see and do:
 
+<figure class="flow" data-reveal aria-label="A tool loads an eBPF program, the verifier checks it, the JIT compiles it, and it attaches to kernel hooks, sending data back through maps">
+<div class="flow-row"><div class="flow-node">bpftrace · Cilium<small>user space</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>load</em></div><div class="flow-node is-accent">Verifier<small>proves it is safe</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">JIT<small>native code</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>attach</em></div><div class="flow-col"><div class="flow-node">kprobes · tracepoints</div><div class="flow-node">XDP · tc</div><div class="flow-node">LSM · cgroup</div></div></div>
+<figcaption>Results flow back to user space through maps and ring buffers.</figcaption>
+</figure>
+
 - **kprobes / kretprobes**: any kernel function entry or return. Very flexible, but tied to kernel internals that change between versions.
 - **tracepoints**: stable, documented instrumentation points (syscalls, scheduler, block I/O, networking). Prefer them when they exist.
 - **uprobes**: functions in user-space binaries. Trace a TLS library or a Go function without changing the app.
@@ -39,6 +44,18 @@ The hook decides what a program can see and do:
 ## Things I use it for, directly
 
 **bpftrace** is the fastest way to ask the kernel a question. A few one-liners from my notes:
+
+<figure class="term" data-reveal aria-label="Terminal: bpftrace">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>bpftrace</b></div>
+<pre><code><span class="tl c"><i>$</i> sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf("%d %s\n", pid, comm); }'</span>
+<span class="tl o">Attaching 1 probe...</span>
+<span class="tl o">48211 sh</span>
+<span class="tl o">48212 <span class="hl">curl</span></span>
+<span class="tl o">48230 python3</span>
+<span class="tl o">48231 <span class="hl">pg_isready</span></span>
+<span class="tl o">^C</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>Every new process on the node, live: the fastest answer to &quot;what is this container actually running?&quot;</figcaption>
+</figure>
 
 ```bash
 # Which processes are opening which files?

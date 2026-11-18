@@ -17,6 +17,17 @@ Same story with `gdb -p`, `dlv attach`, `py-spy dump` or even reading `/proc/1/e
 
 `ptrace(2)` is the system call that lets one process observe and control another: read and write its memory and registers, stop it, single-step it, intercept its system calls. It's how debuggers and `strace` work.
 
+<figure class="term" data-reveal aria-label="Terminal: strace in a debug container">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>strace in a debug container</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl debug -it pod/orders-7f9c --image=nicolaka/netshoot --target=orders --profile=baseline -- strace -p 1</span>
+<span class="tl o">strace: attach: ptrace(PTRACE_SEIZE, 1): <span class="err">Operation not permitted</span></span>
+<span class="tl c"><i>$</i> kubectl debug -it pod/orders-7f9c --image=nicolaka/netshoot --target=orders --profile=general -- strace -f -p 1 -e trace=network</span>
+<span class="tl o">strace: Process 1 attached with 12 threads</span>
+<span class="tl o">[pid 31] accept4(7, {sa_family=AF_INET, sin_port=htons(51834), sin_addr=inet_addr("10.244.1.17")}, [16], SOCK_CLOEXEC) = 12</span>
+<span class="tl o">[pid 31] recvfrom(12, "GET /api/orders HTTP/1.1\r\nHost"..., 4096, 0, NULL, NULL) = <span class="ok">142</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>Same command, two profiles: baseline drops SYS_PTRACE, general adds it.</figcaption>
+</figure>
+
 Which also makes it one of the most powerful things a process can do. With ptrace on a target you can:
 
 - read secrets straight out of its memory (tokens, keys, decrypted data),

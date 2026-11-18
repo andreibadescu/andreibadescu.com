@@ -36,6 +36,11 @@ When an application calls `getaddrinfo("localhost")`, it gets a list, sorted by 
 
 Now combine that with a server that only listens on IPv4:
 
+<figure class="flow" data-reveal aria-label="A client resolves localhost to ::1 first, gets connection refused, and only reaches the server on 127.0.0.1 if it falls back">
+<div class="flow-row"><div class="flow-node">Client<small>http://localhost:9090</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>resolve</em></div><div class="flow-col"><div class="flow-node is-dashed">::1<small>tried first · refused</small></div><div class="flow-node">127.0.0.1<small>fallback · works</small></div></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node is-accent">Server<small>listens on 127.0.0.1 only</small></div></div>
+<figcaption>Good clients fall back to IPv4. Many don&#x27;t.</figcaption>
+</figure>
+
 ```bash
 $ ss -ltn
 State  Recv-Q Send-Q  Local Address:Port
@@ -73,6 +78,18 @@ ss -ltnp                            # what does the server actually listen on: 1
 curl -4 http://localhost:9090/      # force IPv4
 curl -6 http://localhost:9090/      # force IPv6
 ```
+
+<figure class="term" data-reveal aria-label="Terminal: curl -4 vs curl -6">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>curl -4 vs curl -6</b></div>
+<pre><code><span class="tl c"><i>$</i> curl -6 -sS http://localhost:9090/healthz</span>
+<span class="tl o">curl: (7) Failed to connect to localhost port 9090 after 0 ms: <span class="err">Couldn't connect to server</span></span>
+<span class="tl c"><i>$</i> curl -4 -sS http://localhost:9090/healthz</span>
+<span class="tl o"><span class="ok">ok</span></span>
+<span class="tl c"><i>$</i> ss -ltn 'sport = :9090'</span>
+<span class="tl o">State  Recv-Q Send-Q  Local Address:Port  Peer Address:Port</span>
+<span class="tl o">LISTEN 0      4096    <span class="hl">127.0.0.1:9090</span>      0.0.0.0:*</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>IPv6 first, nothing listening on ::1, connection refused.</figcaption>
+</figure>
 
 If `-4` works and `-6` fails, you've found it. More on reading `ss` output in [ss vs lsof](/devlog/ss-vs-lsof).
 

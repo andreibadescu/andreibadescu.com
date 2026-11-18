@@ -230,11 +230,15 @@ test.describe('devlog graphics', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('diagrams reveal and their arrows animate once in view', async ({ page }) => {
-    await page.goto('/devlog/opentelemetry-from-zero-to-production');
+    await page.goto('/devlog/graceful-termination');
     const figure = page.locator('figure.flow').first();
     await figure.scrollIntoViewIfNeeded();
     await expect(figure).toHaveClass(/is-in/);
     await expect(figure.locator('.flow-node').first()).toHaveCSS('opacity', '1', { timeout: 3000 });
+    const term = page.locator('figure.term').first();
+    await term.scrollIntoViewIfNeeded();
+    await expect(term).toHaveClass(/is-in/);
+    await expect(term.locator('.tl').last()).toHaveCSS('opacity', '1', { timeout: 5000 });
     expect(await figure.locator('.flow-edge i').first().evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('running');
   });
 });
@@ -250,4 +254,17 @@ test('under reduced motion, diagrams are complete and the toolkit is a plain lis
 test('the sitemap carries last-modified dates for devlog posts', async ({ request }) => {
   const xml = await (await request.get('/sitemap-0.xml')).text();
   expect(xml).toMatch(/<loc>https:\/\/andreibadescu\.com\/devlog\/cluster-api<\/loc><lastmod>2026-10-10/);
+});
+
+test('articles have a cover, a centred reading column and an "On this page" rail that tracks the section', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/devlog/graceful-termination');
+  await expect(page.locator('.cover > svg')).toBeVisible();
+  const box = (await page.locator('article').boundingBox())!;
+  expect(Math.abs(box.x + box.width / 2 - 720)).toBeLessThan(8);
+  for (let i = 0; i < 20; i++) {
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(100);
+  }
+  await expect(page.locator('.toc-link[aria-current="true"]')).toHaveCount(1);
 });

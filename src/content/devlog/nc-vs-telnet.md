@@ -24,6 +24,17 @@ For "does this port accept a connection?", telnet is fine. For anything else, it
 
 Netcat reads stdin, writes it to a socket, and writes whatever comes back to stdout. No interpretation, no negotiation. That makes it scriptable and binary-safe.
 
+<figure class="term" data-reveal aria-label="Terminal: nc -vz">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>nc -vz</b></div>
+<pre><code><span class="tl c"><i>$</i> nc -vz -w 3 postgres.db.svc 5432</span>
+<span class="tl o">Connection to postgres.db.svc (10.0.88.14) 5432 port [tcp/postgresql] <span class="ok">succeeded!</span></span>
+<span class="tl c"><i>$</i> nc -vz -w 3 postgres.db.svc 5433</span>
+<span class="tl o">nc: connect to postgres.db.svc (10.0.88.14) port 5433 (tcp) failed: <span class="err">Connection refused</span></span>
+<span class="tl c"><i>$</i> nc -vz -w 3 10.20.0.9 5432</span>
+<span class="tl o">nc: connect to 10.20.0.9 port 5432 (tcp) <span class="warn">timed out</span>: Operation now in progress</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>Connected, refused, timed out: three different answers that mean three different things.</figcaption>
+</figure>
+
 ```bash
 # Is the port open? (-z: just connect, -v: tell me, -w: timeout)
 nc -vz -w 3 postgres.db.svc 5432

@@ -13,6 +13,16 @@ On the clusters I build now, most of that is one thing: **Cilium**. I hold both 
 
 **Pod networking and NetworkPolicy.** The starting point, done in eBPF. On top of standard NetworkPolicy, `CiliumNetworkPolicy` adds L7 rules (HTTP methods and paths, DNS names, Kafka topics) and FQDN-based egress, like "this pod may only call `api.stripe.com`".
 
+<figure class="term" data-reveal aria-label="Terminal: cilium status">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>cilium status</b></div>
+<pre><code><span class="tl c"><i>$</i> cilium status --wait</span>
+<span class="tl o">Cilium:             <span class="ok">OK</span></span>
+<span class="tl o">Operator:           <span class="ok">OK</span></span>
+<span class="tl o">Envoy DaemonSet:    <span class="ok">OK</span></span>
+<span class="tl o">Hubble Relay:       <span class="ok">OK</span></span>
+<span class="tl o">ClusterMesh:        disabled</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+</figure>
+
 **kube-proxy replacement.** Service load balancing in eBPF instead of iptables or IPVS. For pod-to-Service traffic, Cilium rewrites the destination at `connect()` time, so there's no per-packet NAT at all. Fewer iptables rules, faster updates in big clusters, and source IPs preserved for many paths. With kube-proxy's IPVS mode on its way out upstream, it's a good time to make this jump.
 
 **Ingress and Gateway API.** Cilium implements Gateway API (and Ingress) using an Envoy proxy it manages on each node. No separate ingress controller Deployment. I covered the API itself in [Ingress vs Gateway API](/devlog/ingress-vs-gateway-api).

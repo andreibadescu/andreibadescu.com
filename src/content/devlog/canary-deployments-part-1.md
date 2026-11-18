@@ -22,6 +22,11 @@ Canary costs more to set up. It pays back the first time a bad release reaches 5
 
 The first requirement is controlling the share of requests that reach the canary. The tempting shortcut is replica count: 9 stable pods and 1 canary pod behind the same Service should be 10%, right?
 
+<figure class="flow" data-reveal aria-label="Users go through an L7 router that sends 95 percent of requests to the stable version and 5 percent to the canary; metrics from both feed the analysis">
+<div class="flow-row"><div class="flow-node">Users<small>real traffic</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>requests</em></div><div class="flow-node is-accent">L7 router<small>Gateway · weights</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-col"><div class="flow-node">Stable v1.8<small>95%</small></div><div class="flow-node is-accent">Canary v1.9<small>5%</small></div></div><div class="flow-edge" aria-hidden="true"><i></i><em>metrics</em></div><div class="flow-node">Analysis<small>canary vs stable</small></div></div>
+<figcaption>Per-request weights at L7, metrics per version, and an analysis that can say no.</figcaption>
+</figure>
+
 Not really:
 
 - kube-proxy balances **connections**, not requests. Clients with long-lived connections (HTTP/2, gRPC, connection pools) stay on whichever pod they first hit. One busy client can put 40% of traffic on your "10%" canary, or none.

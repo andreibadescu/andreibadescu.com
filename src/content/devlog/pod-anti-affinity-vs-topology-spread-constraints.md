@@ -11,6 +11,18 @@ You have three replicas and three availability zones. You want one replica per z
 
 Anti-affinity says: don't schedule this pod into a topology domain (a node, a zone) that already has a pod matching this selector.
 
+<figure class="term" data-reveal aria-label="Terminal: the fourth replica">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>the fourth replica</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl get pods -l app=api -o wide</span>
+<span class="tl o">NAME             READY   STATUS    NODE</span>
+<span class="tl o">api-6d4b9-2kq8x  1/1     Running   aks-np-vmss000000   (zone 1)</span>
+<span class="tl o">api-6d4b9-7xw2p  1/1     Running   aks-np-vmss000003   (zone 2)</span>
+<span class="tl o">api-6d4b9-h4n5d  1/1     Running   aks-np-vmss000006   (zone 3)</span>
+<span class="tl o">api-6d4b9-m8r2t  0/1     <span class="err">Pending</span>   &lt;none&gt;</span>
+<span class="tl c"><i>$</i> kubectl describe pod api-6d4b9-m8r2t | tail -1</span>
+<span class="tl o">  Warning  FailedScheduling  12s  default-scheduler  0/9 nodes are available: <span class="err">9 node(s) didn't match pod anti-affinity rules</span>.</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+</figure>
+
 ```yaml
 affinity:
   podAntiAffinity:

@@ -168,6 +168,21 @@ The Gateway API plugin supports header-based routes. With `managedRoutes` declar
 
 The kubectl plugin is the day-to-day interface:
 
+<figure class="term" data-reveal aria-label="Terminal: kubectl argo rollouts get rollout">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kubectl argo rollouts get rollout</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl argo rollouts get rollout shop -n shop</span>
+<span class="tl o">Name:            shop</span>
+<span class="tl o">Status:          <span class="warn">Paused</span></span>
+<span class="tl o">Message:         CanaryPauseStep</span>
+<span class="tl o">Strategy:        Canary</span>
+<span class="tl o">  Step:          1/6</span>
+<span class="tl o">  SetWeight:     <span class="hl">5</span></span>
+<span class="tl o">  ActualWeight:  <span class="hl">5</span></span>
+<span class="tl o">Images:          registry.example.com/shop:1.8.0 (<span class="ok">stable</span>)</span>
+<span class="tl o">                 registry.example.com/shop:1.9.0 (<span class="warn">canary</span>)</span>
+<span class="tl o">Replicas:        Desired: 6  Current: 7  Updated: 1  Ready: 7  Available: 7</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+</figure>
+
 ```bash
 kubectl argo rollouts get rollout shop -n shop --watch
 kubectl argo rollouts promote shop -n shop       # skip the current pause

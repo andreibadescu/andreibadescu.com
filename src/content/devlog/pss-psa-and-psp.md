@@ -86,6 +86,14 @@ Ephemeral containers are checked too, which is why `kubectl debug` with extra ca
 
 My process for an existing cluster:
 
+<figure class="term" data-reveal aria-label="Terminal: server-side dry run">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>server-side dry run</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl label --dry-run=server --overwrite ns shop pod-security.kubernetes.io/enforce=restricted</span>
+<span class="tl o"><span class="warn">Warning: existing pods in namespace "shop" violate the new PodSecurity enforce level "restricted:latest"</span></span>
+<span class="tl o"><span class="warn">Warning: api-6d4b9-x7k2p: allowPrivilegeEscalation != false, unrestricted capabilities, runAsNonRoot != true, seccompProfile</span></span>
+<span class="tl o">namespace/shop labeled (server dry run)</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+</figure>
+
 1. **Label every namespace with `warn` and `audit` at restricted**, enforce nothing yet.
 2. **Dry-run the enforce label** to see which running pods would fail:
 

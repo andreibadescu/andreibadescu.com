@@ -17,6 +17,15 @@ The app expected `REDIS_PORT=6379`. Kubernetes had helpfully set `REDIS_PORT` to
 
 When a container starts, the kubelet injects environment variables for **every Service in the pod's namespace** that exists at that moment. It's a leftover from Docker's old `--link` feature, from before cluster DNS was standard. For a Service called `redis` with port 6379, you get:
 
+<figure class="term" data-reveal aria-label="Terminal: env in a preview namespace">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>env in a preview namespace</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl exec -n preview-1234 deploy/api -- env | grep -c _SERVICE_HOST</span>
+<span class="tl o"><span class="warn">214</span></span>
+<span class="tl c"><i>$</i> kubectl exec -n preview-1234 deploy/api -- env | grep ^REDIS_PORT</span>
+<span class="tl o">REDIS_PORT=<span class="err">tcp://10.0.87.14:6379</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>214 injected services, and one of them just overwrote the app&#x27;s config.</figcaption>
+</figure>
+
 ```text
 REDIS_SERVICE_HOST=10.0.87.14
 REDIS_SERVICE_PORT=6379

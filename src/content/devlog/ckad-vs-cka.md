@@ -47,6 +47,22 @@ There's a lot of overlap: maybe half the skills are the same. CKAD tasks are sho
 
 **Speed with imperative commands.** Don't write YAML from scratch. Generate it:
 
+<figure class="term" data-reveal aria-label="Terminal: imperative YAML">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>imperative YAML</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl create deploy web --image=nginx:1.27 --replicas=3 --dry-run=client -o yaml | head -11</span>
+<span class="tl o">apiVersion: apps/v1</span>
+<span class="tl o">kind: Deployment</span>
+<span class="tl o">metadata:</span>
+<span class="tl o">  labels:</span>
+<span class="tl o">    app: web</span>
+<span class="tl o">  name: web</span>
+<span class="tl o">spec:</span>
+<span class="tl o">  replicas: 3</span>
+<span class="tl o">  selector:</span>
+<span class="tl o">    matchLabels:</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>Ten seconds of typing instead of two minutes of YAML from memory.</figcaption>
+</figure>
+
 ```bash
 export do="--dry-run=client -o yaml"
 kubectl create deploy web --image=nginx:1.27 --replicas=3 $do > web.yaml

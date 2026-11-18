@@ -59,6 +59,15 @@ In Kubernetes this layer is your Gateway API implementation or Ingress controlle
 
 The question that always comes up: why do my apps see a node IP instead of the client's IP?
 
+<figure class="term" data-reveal aria-label="Terminal: the gateway Service">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>the gateway Service</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl get svc -n gateway public-gateway -o wide</span>
+<span class="tl o">NAME             TYPE           CLUSTER-IP    EXTERNAL-IP     PORT(S)                      AGE</span>
+<span class="tl o">public-gateway   LoadBalancer   10.0.118.40   <span class="hl">20.105.88.12</span>    80:31380/TCP,443:31390/TCP   41d</span>
+<span class="tl c"><i>$</i> kubectl get svc -n gateway public-gateway -o jsonpath='{.spec.externalTrafficPolicy}'</span>
+<span class="tl o"><span class="ok">Local</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+</figure>
+
 With the default `externalTrafficPolicy: Cluster`, a node that receives a packet may forward it to a proxy pod on another node, and to make the reply come back the same way it SNATs the source. The client IP is gone.
 
 Options:

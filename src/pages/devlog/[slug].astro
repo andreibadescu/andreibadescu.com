@@ -10,6 +10,7 @@ import LinkedIn from '@/components/icons/LinkedIn.astro';
 import Nav from '@/components/Nav.astro';
 import { profile } from '@/data/profile';
 import Base from '@/layouts/Base.astro';
+import Cover from '@/components/Cover.astro';
 import PostList from '@/components/PostList.astro';
 import { formatDate, getPosts, modified, type Post, postUrl, readingMinutes, relatedPosts, tagUrl } from '@/lib/devlog';
 import { authorSchema, blogRef, breadcrumbSchema } from '@/lib/schema';
@@ -66,10 +67,10 @@ const schema = {
 
 <Base title={`${title} – ${profile.name}`} description={description} path={postUrl(post)} image={image} imageAlt={title} schema={schema} article={{ published: date, modified: updated, tags, minutes }}>
   <Nav devlog />
-  <main id="main" class="mx-auto max-w-6xl px-6 pt-32 pb-24 sm:pt-40">
-    <div class="grid gap-14 lg:grid-cols-[minmax(0,1fr)_15rem]">
-      <article class="min-w-0">
-        <header id="top" class="max-w-3xl">
+  <main id="main" class="mx-auto max-w-[90rem] px-6 pt-32 pb-24 sm:pt-40">
+    <div class="grid gap-14 lg:grid-cols-[minmax(0,44rem)_13rem] lg:justify-center lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,44rem)_minmax(0,1fr)]">
+      <article class="min-w-0 xl:col-start-2">
+        <header id="top">
           <nav aria-label="Breadcrumb" class="breadcrumbs rise" data-print-hide>
             <ol>
               <li><a href="/">Home</a></li>
@@ -95,6 +96,7 @@ const schema = {
               ))
             }
           </ul>
+          <div class="rise d-5 mt-10"><Cover slug={post.id} tags={tags} /></div>
           {
             series && (
               <nav aria-label={`Series: ${series.name}`} class="mt-8 rounded-lg border border-line bg-surface p-5">
@@ -115,11 +117,11 @@ const schema = {
           }
         </header>
 
-        <div class="prose mt-12 max-w-3xl">
+        <div class="prose mt-12">
           <Content />
         </div>
 
-        <footer class="mt-16 max-w-3xl border-t border-line pt-10">
+        <footer class="mt-16 border-t border-line pt-10">
           <div class="flex items-center gap-4">
             <Image src={photo} alt="" width={56} height={56} widths={[56, 112]} sizes="56px" class="size-14 rounded-full object-cover" />
             <div class="min-w-0 flex-1">
@@ -166,13 +168,13 @@ const schema = {
 
       {
         toc.length > 2 && (
-          <aside class="hidden lg:block" data-print-hide>
+          <aside class="hidden lg:block xl:col-start-3 xl:max-w-[16rem]" data-print-hide>
             <nav aria-label="On this page" class="sticky top-28">
               <p class="font-mono text-[10px] tracking-wider text-muted uppercase">On this page</p>
               <ol class="mt-4 space-y-2.5 border-l border-line text-sm">
                 {toc.map((h) => (
                   <li>
-                    <a href={`#${h.slug}`} class="-ml-px block border-l border-transparent pl-4 leading-snug text-dim hover:border-accent hover:text-ink">
+                    <a data-nav-link href={`#${h.slug}`} class="toc-link -ml-px block border-l border-transparent pl-4 leading-snug text-dim hover:border-accent hover:text-ink">
                       {h.text}
                     </a>
                   </li>

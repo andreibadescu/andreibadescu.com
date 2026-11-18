@@ -194,6 +194,20 @@ When using managed topologies, leave `replicas` unset on autoscaled pools, so th
 
 `clusterctl describe cluster` prints the whole object tree with conditions, the fastest way to see where a rollout is stuck:
 
+<figure class="term" data-reveal aria-label="Terminal: clusterctl describe cluster">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>clusterctl describe cluster</b></div>
+<pre><code><span class="tl c"><i>$</i> clusterctl describe cluster prod-weu-1 -n clusters</span>
+<span class="tl o">NAME                                               READY  REASON                   SINCE</span>
+<span class="tl o">Cluster/prod-weu-1                                 <span class="ok">True</span>                            41d</span>
+<span class="tl o">├─ClusterInfrastructure - AzureCluster/prod-weu-1  <span class="ok">True</span>                            41d</span>
+<span class="tl o">├─ControlPlane - KubeadmControlPlane/prod-weu-1    <span class="ok">True</span>                            12m</span>
+<span class="tl o">│ └─3 Machines...                                  <span class="ok">True</span>                            12m</span>
+<span class="tl o">└─Workers</span>
+<span class="tl o">  ├─MachineDeployment/md-general                   <span class="warn">False</span>  <span class="warn">RollingUpdateInProgress</span>  2m</span>
+<span class="tl o">  └─MachineDeployment/md-memory                    <span class="ok">True</span>                            41d</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>Control plane already upgraded; the general worker pool is rolling.</figcaption>
+</figure>
+
 ```bash
 clusterctl describe cluster prod-weu-1 -n clusters --show-conditions all
 kubectl get machines -n clusters -l cluster.x-k8s.io/cluster-name=prod-weu-1 -o wide

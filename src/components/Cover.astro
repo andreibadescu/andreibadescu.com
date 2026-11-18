@@ -1,0 +1,109 @@
+---
+/**
+ * A generated cover for a devlog post: a small circuit-like network on a grid, the post's topic icon in the
+ * middle, and packets travelling along the traces. Seeded by the slug, so every post gets its own layout,
+ * and the same one on every build. Decorative only: the title and text carry the meaning.
+ */
+import { topicIcon } from '@/lib/topics';
+
+interface Props {
+  slug: string;
+  tags: string[];
+}
+
+const { slug, tags } = Astro.props;
+const Icon = topicIcon(tags);
+
+// Small deterministic PRNG (mulberry32) seeded from the slug.
+let seed = [...slug].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0, 2166136261);
+const rand = () => {
+  seed = (seed + 0x6d2b79f5) >>> 0;
+  let t = seed;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const STEP = 60;
+const COLS = 13;
+const ROWS = 5;
+const at = (c: number, r: number) => ({ x: 30 + c * STEP, y: 30 + r * STEP });
+// The icon sits in the middle; traces route around it.
+const blocked = (c: number, r: number) => c >= 5 && c <= 7 && r >= 1 && r <= 3;
+
+type Edge = { a: [number, number]; b: [number, number] };
+const edges: Edge[] = [];
+const nodes = new Map<string, [number, number]>();
+const key = (c: number, r: number) => `${c},${r}`;
+for (let trace = 0; trace < 5; trace++) {
+  let c = Math.floor(rand() * COLS);
+  let r = Math.floor(rand() * ROWS);
+  if (blocked(c, r)) c = rand() < 0.5 ? 2 : 10;
+  nodes.set(key(c, r), [c, r]);
+  for (let step = 0; step < 6; step++) {
+    const dirs = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).filter(([dc, dr]) => {
+      const nc = c + dc;
+      const nr = r + dr;
+      return nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && !blocked(nc, nr);
+    });
+    const [dc, dr] = dirs[Math.floor(rand() * dirs.length)]!;
+    edges.push({ a: [c, r], b: [c + dc, r + dr] });
+    c += dc;
+    r += dr;
+    nodes.set(key(c, r), [c, r]);
+  }
+}
+// Connect a few traces to the icon, so the picture has a centre.
+for (const [c, r] of [[4, 2], [8, 2], [6, 0], [6, 4]] as const) {
+  if (rand() < 0.75) {
+    const inward: [number, number] = c === 4 ? [5, 2] : c === 8 ? [7, 2] : r === 0 ? [6, 1] : [6, 3];
+    edges.push({ a: [c, r], b: inward });
+    nodes.set(key(c, r), [c, r]);
+  }
+}
+const uniqueEdges = [...new Map(edges.map((e) => [[key(...e.a), key(...e.b)].sort().join('|'), e])).values()];
+const packets = uniqueEdges
+  .filter(() => rand() < 0.35)
+  .slice(0, 7)
+  .map((e, i) => {
+    const [dc, dr] = [e.b[0] - e.a[0], e.b[1] - e.a[1]];
+    const dir = dc === 1 ? 'r' : dc === -1 ? 'l' : dr === 1 ? 'd' : 'u';
+    return { ...at(...e.a), dir, delay: (i % 6) + 1 };
+  });
+const nodeList = [...nodes.values()].map(([c, r], i) => ({ ...at(c, r), accent: rand() < 0.22, blink: i % 4 === 0 ? (i % 6) + 1 : 0 }));
+const center = at(6, 2);
+---
+
+<div class="cover" aria-hidden="true" data-print-hide>
+  <svg viewBox="0 0 780 300" preserveAspectRatio="xMidYMid slice">
+    <g fill="#d6dce7">
+      {Array.from({ length: COLS * ROWS }, (_, i) => <circle cx={at(i % COLS, Math.floor(i / COLS)).x} cy={at(i % COLS, Math.floor(i / COLS)).y} r="1.6" />)}
+    </g>
+    <g stroke="#c3cde0" stroke-width="2" stroke-linecap="round">
+      {uniqueEdges.map((e) => <line x1={at(...e.a).x} y1={at(...e.a).y} x2={at(...e.b).x} y2={at(...e.b).y} />)}
+    </g>
+    <g>
+      {
+        nodeList.map((n) => (
+          <rect
+            class:list={[n.blink && `cover-blink d-${n.blink}`]}
+            x={n.x - 6}
+            y={n.y - 6}
+            width="12"
+            height="12"
+            rx="3"
+            fill={n.accent ? '#edf2ff' : '#ffffff'}
+            stroke={n.accent ? '#2854d8' : '#9aa6bb'}
+            stroke-width="1.5"
+          />
+        ))
+      }
+    </g>
+    <g fill="#2854d8">
+      {packets.map((p) => <circle class:list={['cover-packet', `cover-${p.dir}`, `d-${p.delay}`]} cx={p.x} cy={p.y} r="4" />)}
+    </g>
+    <rect x={center.x - 74} y={center.y - 74} width="148" height="148" rx="22" fill="#ffffff" stroke="#2854d8" stroke-width="2" />
+    <rect class="cover-halo" x={center.x - 84} y={center.y - 84} width="168" height="168" rx="28" fill="none" stroke="#2854d8" stroke-width="1" />
+    <Icon x={center.x - 34} y={center.y - 34} width="68" height="68" color="#2854d8" stroke-width="1.5" />
+  </svg>
+</div>

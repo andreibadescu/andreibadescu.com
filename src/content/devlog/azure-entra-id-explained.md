@@ -81,6 +81,11 @@ I prefer user-assigned identities for anything managed with Terraform: the ident
 
 Pods shouldn't use node identities or secrets to reach Azure. **Microsoft Entra Workload ID** lets a Kubernetes ServiceAccount act as a user-assigned managed identity:
 
+<figure class="flow" data-reveal aria-label="A pod presents its Kubernetes ServiceAccount token to Entra ID, which trusts it through a federated credential and returns an access token for Key Vault">
+<div class="flow-row"><div class="flow-node">Pod<small>ServiceAccount token</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>exchange</em></div><div class="flow-node is-accent">Entra ID<small>federated credential</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>access token</em></div><div class="flow-node">Managed identity<small>id-shop-api</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>RBAC</em></div><div class="flow-node">Key Vault<small>secrets</small></div></div>
+<figcaption>No secret anywhere: the cluster&#x27;s OIDC issuer vouches for the ServiceAccount.</figcaption>
+</figure>
+
 ```bash
 # 1. Cluster: enable the OIDC issuer and workload identity
 az aks update -g rg-platform -n aks-prod --enable-oidc-issuer --enable-workload-identity

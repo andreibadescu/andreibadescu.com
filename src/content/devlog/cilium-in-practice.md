@@ -11,6 +11,11 @@ I've written about [why Cilium replaces so many components](/devlog/cilium-kille
 
 Traditional network policy implementations translate rules into IP addresses: "pod A (10.244.1.7) may talk to pod B (10.244.3.12)". Every time a pod restarts and gets a new IP, rules on every node must be rewritten. In a busy cluster that's constant churn.
 
+<figure class="flow" data-reveal aria-label="A pod&#x27;s labels map to a numeric identity, the identity is checked against eBPF policy maps, and the datapath returns a verdict">
+<div class="flow-row"><div class="flow-node">Pod labels<small>app=api · ns=shop</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node is-accent">Identity<small>ID 31842</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>lookup</em></div><div class="flow-node">eBPF policy map<small>31842 → 20511 :5432</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">Verdict<small>forward or drop</small></div></div>
+<figcaption>A new pod IP changes one map entry; the policy itself stays the same.</figcaption>
+</figure>
+
 Cilium works with **security identities** instead:
 
 1. Every pod becomes a Cilium **endpoint**.
@@ -152,6 +157,14 @@ Turning on default-deny in a live namespace is how outages happen. Cilium has a 
 ## Debugging with Hubble
 
 This is the part that changed my day-to-day the most. Instead of guessing, I ask Hubble what happened to the traffic.
+
+<figure class="term" data-reveal aria-label="Terminal: hubble observe">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>hubble observe</b></div>
+<pre><code><span class="tl c"><i>$</i> hubble observe --namespace shop --verdict DROPPED --last 2</span>
+<span class="tl o">Nov 18 09:14:03.512: shop/api-6d4b9-x7k2p:48210 (ID:31842) &lt;&gt; shop/postgres-0:5432 (ID:20511) <span class="err">policy-verdict:none INGRESS DENIED</span> (TCP Flags: SYN)</span>
+<span class="tl o">Nov 18 09:14:03.512: shop/api-6d4b9-x7k2p:48210 (ID:31842) &lt;&gt; shop/postgres-0:5432 (ID:20511) <span class="err">Policy denied DROPPED</span> (TCP Flags: SYN)</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>Source and destination identities, the port and the reason, in one line.</figcaption>
+</figure>
 
 ```bash
 cilium hubble port-forward &        # Relay on localhost:4245

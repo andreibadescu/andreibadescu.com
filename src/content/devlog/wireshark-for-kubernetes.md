@@ -13,6 +13,18 @@ The problem on Kubernetes is that the pod you care about usually has no shell, n
 
 Every container in a pod shares one network namespace. An **ephemeral container** added with `kubectl debug` joins that namespace, so it sees exactly the same interfaces and traffic as the app, even if the app image is distroless.
 
+<figure class="term" data-reveal aria-label="Terminal: kubectl debug · tcpdump">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kubectl debug · tcpdump</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl debug -it pod/api-7c9f8 --image=nicolaka/netshoot --target=api -- tcpdump -i eth0 -nn port 8080</span>
+<span class="tl o">listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes</span>
+<span class="tl o">09:14:03.512 IP 10.244.1.17.51834 &gt; 10.244.3.12.8080: Flags <span class="hl">[S</span>], seq 1802201136, win 64240</span>
+<span class="tl o">09:14:03.513 IP 10.244.3.12.8080 &gt; 10.244.1.17.51834: Flags <span class="hl">[S.</span>], ack 1802201137, win 65160</span>
+<span class="tl o">09:14:03.513 IP 10.244.1.17.51834 &gt; 10.244.3.12.8080: Flags [.], ack 1, win 502</span>
+<span class="tl o">09:14:03.514 IP 10.244.1.17.51834 &gt; 10.244.3.12.8080: Flags [P.], length 142: HTTP: GET /api/orders HTTP/1.1</span>
+<span class="tl o">09:14:03.531 IP 10.244.3.12.8080 &gt; 10.244.1.17.51834: Flags [P.], length 512: HTTP: HTTP/1.1 <span class="ok">200 OK</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>A full TCP handshake and one request, captured from inside a distroless pod.</figcaption>
+</figure>
+
 ```bash
 kubectl debug -it pod/api-7c9f8 \
   --image=nicolaka/netshoot \

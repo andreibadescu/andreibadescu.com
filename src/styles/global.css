@@ -147,10 +147,11 @@
 
 /* Devlog articles: Markdown rendered by Astro, code highlighted by Prism (classes only, so the CSP allows it). */
 @layer components {
-  .prose { color: var(--color-dim); font-size: 1.0625rem; line-height: 1.75; }
+  /* Reading: ~70 characters per line in the centred column, a little larger and darker than UI text. */
+  .prose { color: #3a4456; font-size: 1.125rem; line-height: 1.8; }
   .prose > * + * { margin-top: 1.25em; }
   .prose h2, .prose h3 { color: var(--color-ink); font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em; scroll-margin-top: 7rem; }
-  .prose h2 { margin-top: 2.4em; font-size: 1.75rem; line-height: 1.2; }
+  .prose h2 { margin-top: 2.2em; font-size: 1.8rem; line-height: 1.2; }
   .prose h3 { margin-top: 1.9em; font-size: 1.3rem; line-height: 1.3; }
   .prose h2 + *, .prose h3 + * { margin-top: 0.75em; }
   .prose strong { color: var(--color-ink); font-weight: 600; }
@@ -164,6 +165,7 @@
   .prose blockquote { border-left: 3px solid var(--color-accent); background: var(--color-accent-soft); border-radius: 0 6px 6px 0; padding: 0.9em 1.2em; color: var(--color-ink); }
   .prose hr { border-color: var(--color-line); margin-block: 2.5em; }
   .prose :not(pre) > code { border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-surface); padding: 0.1em 0.35em; font-family: var(--font-mono); font-size: 0.85em; color: var(--color-ink); overflow-wrap: anywhere; }
+  .prose pre { font-size: 0.82rem !important; }
   .prose pre { overflow-x: auto; border: 1px solid var(--color-line); border-radius: 8px; background: #f6f8fb; padding: 1.1em 1.25em; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.65; color: #1f2937; }
   .prose pre code { font-family: inherit; }
   .prose table { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; font-size: 0.95rem; }
@@ -230,6 +232,69 @@
   .breadcrumbs a:hover { color: var(--color-accent); }
 }
 
+/* Cover art and terminal screenshots in devlog posts. */
+@layer components {
+  .cover { overflow: hidden; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); }
+  .cover svg { display: block; width: 100%; height: auto; aspect-ratio: 780 / 300; }
+  .toc-link[aria-current='true'] { border-color: var(--color-accent); color: var(--color-accent); }
+
+  .term { margin-block: 2.25em; overflow: hidden; border: 1px solid #1f2937; border-radius: 12px; background: #0d1117; box-shadow: 0 18px 40px -24px rgb(15 23 42 / 0.55); }
+  .term-bar { display: flex; align-items: center; gap: 0.45rem; border-bottom: 1px solid #1f2937; background: #161b22; padding: 0.6rem 0.9rem; }
+  .term-bar span { width: 0.7rem; height: 0.7rem; border-radius: 999px; background: #3b4252; }
+  .term-bar span:nth-child(1) { background: #ff5f57; }
+  .term-bar span:nth-child(2) { background: #febc2e; }
+  .term-bar span:nth-child(3) { background: #28c840; }
+  .term-bar b { margin-left: 0.6rem; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 400; color: #8b949e; }
+  .prose .term pre { margin: 0; border: 0; border-radius: 0; background: transparent; padding: 1rem 1.1rem 1.15rem; color: #c9d1d9; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .term .tl > i { font-style: normal; color: #3fb950; }
+  .term .tl.c { color: #f0f6fc; }
+  .term .tl.o { color: #8b949e; }
+  .term .ok { color: #3fb950; }
+  .term .err { color: #ff7b72; }
+  .term .hl { color: #79c0ff; }
+  .term .warn { color: #d29922; }
+  .term figcaption { border-top: 1px solid #1f2937; padding: 0.6rem 1rem; font-size: 0.78rem; color: #8b949e; }
+  .term-cursor { display: inline-block; width: 0.55em; height: 1.05em; margin-left: 0.15em; vertical-align: text-bottom; background: #c9d1d9; animation: blink 1.1s steps(1) infinite; }
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes cover-r { from { transform: none; opacity: 0; } 20%, 80% { opacity: 1; } to { transform: translateX(60px); opacity: 0; } }
+@keyframes cover-l { from { transform: none; opacity: 0; } 20%, 80% { opacity: 1; } to { transform: translateX(-60px); opacity: 0; } }
+@keyframes cover-d { from { transform: none; opacity: 0; } 20%, 80% { opacity: 1; } to { transform: translateY(60px); opacity: 0; } }
+@keyframes cover-u { from { transform: none; opacity: 0; } 20%, 80% { opacity: 1; } to { transform: translateY(-60px); opacity: 0; } }
+@keyframes cover-pulse { 50% { opacity: 0.35; } }
+@keyframes cover-halo { from { transform: scale(0.94); opacity: 0.9; } to { transform: scale(1.12); opacity: 0; } }
+.cover-packet { transform-box: fill-box; animation-duration: 2.6s; animation-timing-function: linear; animation-iteration-count: infinite; animation-fill-mode: both; }
+.cover-r { animation-name: cover-r; }
+.cover-l { animation-name: cover-l; }
+.cover-d { animation-name: cover-d; }
+.cover-u { animation-name: cover-u; }
+.cover-blink { animation-name: cover-pulse; animation-duration: 3.2s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.cover-halo { transform-box: fill-box; transform-origin: center; animation: cover-halo 2.8s var(--ease-out-expo) infinite; }
+/* Terminal screenshots type themselves out, line by line, once in view. */
+.js .term[data-reveal] .tl, .js .term[data-reveal] .term-cursor { opacity: 0; transition: opacity 200ms ease-out; }
+.js .term[data-reveal].is-in .tl, .js .term[data-reveal].is-in .term-cursor { opacity: 1; }
+.js .term[data-reveal] .tl:nth-child(2) { transition-delay: 180ms; }
+.js .term[data-reveal] .tl:nth-child(3) { transition-delay: 360ms; }
+.js .term[data-reveal] .tl:nth-child(4) { transition-delay: 540ms; }
+.js .term[data-reveal] .tl:nth-child(5) { transition-delay: 720ms; }
+.js .term[data-reveal] .tl:nth-child(6) { transition-delay: 900ms; }
+.js .term[data-reveal] .tl:nth-child(7) { transition-delay: 1080ms; }
+.js .term[data-reveal] .tl:nth-child(8) { transition-delay: 1260ms; }
+.js .term[data-reveal] .tl:nth-child(9) { transition-delay: 1440ms; }
+.js .term[data-reveal] .tl:nth-child(10) { transition-delay: 1620ms; }
+.js .term[data-reveal] .tl:nth-child(11) { transition-delay: 1800ms; }
+.js .term[data-reveal] .tl:nth-child(12) { transition-delay: 1980ms; }
+.js .term[data-reveal] .tl:nth-child(13) { transition-delay: 2160ms; }
+.js .term[data-reveal] .tl:nth-child(14) { transition-delay: 2340ms; }
+.js .term[data-reveal] .tl:nth-child(15) { transition-delay: 2520ms; }
+.js .term[data-reveal] .tl:nth-child(16) { transition-delay: 2700ms; }
+.js .term[data-reveal] .tl:nth-child(17) { transition-delay: 2880ms; }
+.js .term[data-reveal] .tl:nth-child(18) { transition-delay: 3060ms; }
+.js .term[data-reveal] .tl:nth-child(19) { transition-delay: 3240ms; }
+.js .term[data-reveal] .tl:nth-child(20) { transition-delay: 3420ms; }
+.js .term[data-reveal] .term-cursor { transition-delay: 3600ms; }
+
 @keyframes marquee { to { transform: translateX(calc(-100% - 0.5rem)); } }
 @keyframes flow-x {
   0% { transform: translateX(0); opacity: 0; }
@@ -287,6 +352,8 @@
   .marquee { flex-wrap: wrap; mask-image: none; }
   .marquee-track { flex-wrap: wrap; min-width: 0; }
   .marquee-track[aria-hidden='true'] { display: none; }
+  .js .term[data-reveal] .tl, .js .term[data-reveal] .term-cursor { opacity: 1; }
+  .cover-packet { opacity: 0; }
 }
 @media print {
   @page { margin: 14mm 14mm 16mm; }
@@ -294,7 +361,8 @@
   [data-print-hide] { display: none !important; }
   .marquee-track[aria-hidden='true'] { display: none !important; }
   .marquee, .marquee-track { flex-wrap: wrap; mask-image: none; animation: none !important; }
-  .flow .flow-node, .chart .chart-series { opacity: 1 !important; transform: none !important; }
+  .flow .flow-node, .chart .chart-series, .term .tl { opacity: 1 !important; transform: none !important; }
+  .term, .term pre { background: #fff !important; }
   .js [data-reveal], [data-reveal] { opacity: 1 !important; transform: none !important; }
   section { padding-block: 0.6rem !important; }
   #top > div { padding-top: 0 !important; }

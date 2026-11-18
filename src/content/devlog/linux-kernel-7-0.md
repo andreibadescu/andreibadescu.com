@@ -52,6 +52,16 @@ For stateful workloads on Kubernetes nodes, this is the kind of change you never
 
 Not soon, probably, and that's fine. Managed Kubernetes node images follow LTS kernels:
 
+<figure class="term" data-reveal aria-label="Terminal: kernel versions per node">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kernel versions per node</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl get nodes -o custom-columns=NAME:.metadata.name,OS:.status.nodeInfo.osImage,KERNEL:.status.nodeInfo.kernelVersion</span>
+<span class="tl o">NAME                         OS                    KERNEL</span>
+<span class="tl o">aks-system-12345-vmss000000  Azure Linux 3.0       <span class="hl">6.6.161.1-1.azl3</span></span>
+<span class="tl o">ip-10-0-12-41.ec2.internal   Amazon Linux 2023     <span class="hl">6.18.16-18.222.amzn2023.x86_64</span></span>
+<span class="tl o">workstation                  Arch Linux            <span class="ok">7.0.3-arch1-1</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>Managed node images follow LTS kernels; a rolling distro on a workstation gets 7.0 first.</figcaption>
+</figure>
+
 - **Azure Linux 3.0** runs a 6.6 LTS kernel, with a 6.12 hardware-enablement option.
 - **Amazon Linux 2023** moved its default kernel from 6.1 to 6.18 in August 2026, with 6.1 and 6.12 still available.
 - Ubuntu node images move with Ubuntu's own kernel schedule.

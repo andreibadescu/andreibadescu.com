@@ -13,6 +13,17 @@ The cause is almost always the same: **long-lived connections**.
 
 A ClusterIP Service, implemented by kube-proxy (iptables, nftables, IPVS) or an eBPF replacement, picks a backend pod when a connection is **opened**. Every packet on that connection then goes to the same pod until it closes.
 
+<figure class="term" data-reveal aria-label="Terminal: connections per pod after a scale-out">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>connections per pod after a scale-out</b></div>
+<pre><code><span class="tl c"><i>$</i> for p in $(kubectl get pods -l app=api -o name); do echo "$p $(kubectl exec $p -- ss -Htn state established '( sport = :8080 )' | wc -l)"; done</span>
+<span class="tl o">pod/api-6d4b9-2kq8x <span class="warn">412</span></span>
+<span class="tl o">pod/api-6d4b9-7xw2p <span class="warn">398</span></span>
+<span class="tl o">pod/api-6d4b9-h4n5d <span class="warn">405</span></span>
+<span class="tl o">pod/api-6d4b9-m8r2t <span class="err">3</span></span>
+<span class="tl o">pod/api-6d4b9-q9z6s <span class="err">1</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<figcaption>Two new pods, almost no connections: the old ones keep all the long-lived clients.</figcaption>
+</figure>
+
 That's perfect for short connections. It falls apart when connections live for hours:
 
 - HTTP clients with keep-alive connection pools,

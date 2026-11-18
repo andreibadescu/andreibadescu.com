@@ -34,6 +34,18 @@ Here's the map for a kubeadm-built node.
     └── etcd/                  # etcd's own CA and certificates
 ```
 
+<figure class="term" data-reveal aria-label="Terminal: kubeadm certs check-expiration">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kubeadm certs check-expiration</b></div>
+<pre><code><span class="tl c"><i>$</i> sudo kubeadm certs check-expiration</span>
+<span class="tl o">CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFICATE AUTHORITY</span>
+<span class="tl o">admin.conf                 Jun 02, 2027 09:14 UTC   <span class="ok">197d</span>            ca</span>
+<span class="tl o">apiserver                  Jun 02, 2027 09:14 UTC   <span class="ok">197d</span>            ca</span>
+<span class="tl o">apiserver-etcd-client      Jun 02, 2027 09:14 UTC   <span class="ok">197d</span>            etcd-ca</span>
+<span class="tl o">front-proxy-client         Jun 02, 2027 09:14 UTC   <span class="ok">197d</span>            front-proxy-ca</span>
+<span class="tl o">CERTIFICATE AUTHORITY   EXPIRES                  RESIDUAL TIME</span>
+<span class="tl o">ca                      May 31, 2036 09:14 UTC   9y</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+</figure>
+
 - `manifests/` is where the control plane comes from. I wrote a whole post about [mirror pods and static pods](/devlog/mirror-pods).
 - `pki/` is the first stop for "x509: certificate has expired". Check with:
 

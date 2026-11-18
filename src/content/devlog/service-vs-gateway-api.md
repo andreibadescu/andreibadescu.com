@@ -68,6 +68,11 @@ Most implementations use the Service only to find the pods (through its Endpoint
 
 GAMMA (Gateway API for Mesh Management and Administration) lets you attach a route to a **Service** instead of a Gateway:
 
+<figure class="flow" data-reveal aria-label="A client pod calls the payments Service; an HTTPRoute attached to that Service splits requests 90/10 between two versions">
+<div class="flow-row"><div class="flow-node">Client pod<small>calls payments</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node is-accent">Service payments<small>HTTPRoute parent</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>weights</em></div><div class="flow-col"><div class="flow-node">payments-v1<small>90%</small></div><div class="flow-node">payments-v2<small>10%</small></div></div></div>
+<figcaption>Same API as north-south routing, applied to calls inside the cluster.</figcaption>
+</figure>
+
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -106,6 +111,13 @@ Every client calling `payments` inside the cluster now gets the 90/10 split, wit
 - **Readiness**: a Gateway only routes to pods the Service considers ready. If the route is accepted but you get 503s, check the Service's EndpointSlices.
 - **Cross-namespace backends** need a `ReferenceGrant` in the Service's namespace.
 - **Session affinity**: a Service's `sessionAffinity: ClientIP` works per client IP at L4; behind a Gateway, the client IP the Service sees is the Gateway's. Use your implementation's session persistence instead.
+
+<figure class="term" data-reveal aria-label="Terminal: EndpointSlices behind a Service">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>EndpointSlices behind a Service</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl get endpointslices -n shop -l kubernetes.io/service-name=api</span>
+<span class="tl o">NAME        ADDRESSTYPE   PORTS   ENDPOINTS                              AGE</span>
+<span class="tl o">api-x7k2p   IPv4          8080    10.244.1.17,10.244.3.12 + 1 more...    41d</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+</figure>
 
 ## The short version
 

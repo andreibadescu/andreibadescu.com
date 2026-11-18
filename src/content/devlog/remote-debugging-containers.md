@@ -13,6 +13,19 @@ Here's the ladder I climb, from least to most invasive.
 
 An ephemeral container is a temporary container added to a running pod. It shares the pod's network namespace, and with `--target` it also shares the **process namespace** of one container.
 
+<figure class="term" data-reveal aria-label="Terminal: kubectl debug --target">
+<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kubectl debug --target</b></div>
+<pre><code><span class="tl c"><i>$</i> kubectl debug -it pod/payments-5d8f9 --image=busybox:1.36 --target=payments --profile=general</span>
+<span class="tl o">Targeting container "payments". If you don't see processes from this container it may be because the container runtime doesn't support this feature.</span>
+<span class="tl o">Defaulting debug container name to debugger-k2x9q.</span>
+<span class="tl c"><i>/ #</i> ps aux</span>
+<span class="tl o">PID   USER     TIME  COMMAND</span>
+<span class="tl o">    1 10001     2:41 <span class="hl">/app/payments --config /etc/payments/config.yaml</span></span>
+<span class="tl o">   23 root      0:00 sh</span>
+<span class="tl c"><i>/ #</i> ls /proc/1/root/etc/payments/</span>
+<span class="tl o">config.yaml  tls.crt  tls.key</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+</figure>
+
 ```bash
 kubectl debug -it pod/payments-5d8f9 \
   --image=busybox:1.36 \

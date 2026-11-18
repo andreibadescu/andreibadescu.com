@@ -365,6 +365,9 @@ img.deferred { background: var(--color-surface); opacity: 0; transition: opacity
 img.deferred.is-loaded { opacity: 1; }
 html:not(.js) img.deferred { display: none; }
 
+/* Heavy blocks below the fold skip rendering until they're near the screen (keeps the main thread free at load). */
+.prose > pre, .explainer, .video, .flow, .chart, .quiz { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+
 /* Copy-link button states */
 [data-copy] .cl-done, [data-copy][data-state='copied'] .cl-idle { display: none; }
 [data-copy][data-state='copied'] .cl-done { display: inline; color: var(--color-accent); }

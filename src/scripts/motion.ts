@@ -6,6 +6,9 @@ const w = window as Window & { __motion?: boolean };
 w.__motion = true;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Work for things below the fold runs when the browser is idle, so it never adds to load-time blocking.
+const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+
 // Reveal: [data-reveal] and [data-inview] get .is-in once they scroll into view.
 const reveal = new IntersectionObserver(
   (entries) => {
@@ -91,6 +94,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
 // Explainers: step-by-step teaching animations in devlog posts. The markup already holds every step's
 // caption and every element of the scene; this only decides which step is showing. Elements carry
 // data-from / data-to (1-based step numbers). Packets inside use SVG <animateMotion>, paused off-screen.
+idle(() => {
 document.querySelectorAll<HTMLElement>('[data-explainer]').forEach((fig) => {
   const steps = [...fig.querySelectorAll<HTMLLIElement>('.ex-steps > li')];
   const parts = [...fig.querySelectorAll<SVGElement | HTMLElement>('[data-from], [data-to]')];
@@ -162,6 +166,7 @@ document.querySelectorAll<HTMLElement>('[data-explainer]').forEach((fig) => {
     { threshold: 0.45 },
   ).observe(fig);
 });
+});
 
 // Recorded terminal sessions and other videos play only while on screen, and never on their own
 // under reduced motion (the controls stay available).
@@ -193,6 +198,7 @@ document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((vid
 
 
 // Quizzes: check each answer as it's picked, explain it, and score the set.
+idle(() => {
 document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((quiz) => {
   const items = [...quiz.querySelectorAll<HTMLLIElement>('.quiz-q')];
   const score = quiz.querySelector<HTMLElement>('.quiz-score');
@@ -232,6 +238,7 @@ document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((quiz) => {
     if (score) score.textContent = '';
     items[0]?.querySelector('input')?.focus();
   });
+});
 });
 
 // Reading progress: the line under the top edge and the reading meter in the article's left column.

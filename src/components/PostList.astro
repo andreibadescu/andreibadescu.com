@@ -1,22 +1,26 @@
 ---
-import { ArrowUpRight } from '@lucide/astro';
+import { Image } from 'astro:assets';
 import { formatDate, type Post, postUrl, readingMinutes } from '@/lib/devlog';
+import { photoFor } from '@/lib/photos';
 import { topicIcon } from '@/lib/topics';
 
 interface Props {
   posts: Post[];
+  /** Load the first photo eagerly when the list is the main content of the page (it's the LCP on phones). */
+  eager?: boolean;
 }
 
-const { posts } = Astro.props;
+const { posts, eager = false } = Astro.props;
 ---
 
 <ol class="border-t border-line">
   {
     posts.map((p, i) => {
       const Icon = topicIcon(p.data.tags);
+      const photo = photoFor(p.id);
       return (
       <li data-reveal class:list={['border-b border-line', `d-${(i % 3) + 1}`]}>
-        <a href={postUrl(p)} class="group grid gap-x-10 gap-y-3 py-7 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
+        <a href={postUrl(p)} class="group grid gap-x-8 gap-y-3 py-7 sm:grid-cols-[8rem_minmax(0,1fr)_13rem]">
           <p class="flex items-center gap-3 font-mono text-[11px] text-muted tabular-nums sm:flex-col sm:items-start">
             <span class="topic-icon transition-transform duration-300 group-hover:-translate-y-0.5" aria-hidden="true"><Icon class="size-4" stroke-width="1.75" /></span>
             <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
@@ -31,7 +35,13 @@ const { posts } = Astro.props;
               {readingMinutes(p.body)} min read · {p.data.tags.join(' · ')}
             </p>
           </div>
-          <ArrowUpRight class="hidden size-5 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent sm:block" aria-hidden="true" />
+          {
+            photo && (
+              <div class="order-first overflow-hidden rounded-xl border border-line bg-surface sm:order-none">
+                <Image src={photo.image} alt="" widths={[416, 640]} quality={60} sizes="(min-width: 640px) 13rem, calc(100vw - 3rem)" loading={eager && i === 0 ? 'eager' : 'lazy'} fetchpriority={eager && i === 0 ? 'high' : 'auto'} class="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+              </div>
+            )
+          }
         </a>
       </li>
       );

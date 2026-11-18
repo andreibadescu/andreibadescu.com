@@ -1,0 +1,24 @@
+target: cilium-in-practice
+after: How Cilium thinks: identities, not IPs
+label: Explainer: Cilium maps pod labels to identities and enforces policy by identity in eBPF, so pod restarts don't touch policy and unlabelled pods are dropped
+replace: A pod&#x27;s labels map to a numeric identity
+---
+<svg viewBox="0 0 800 400" role="img" aria-label="An api pod and a postgres pod with Cilium identities, an eBPF policy map allowing api to postgres on port 5432, and a frontend pod being denied">
+<defs><path id="ci-ok" d="M150,110 L630,110"/><path id="ci-no" d="M150,318 L440,318"/></defs>
+<image href="/devlog/icons/k8s/pod.svg" x="90" y="82" width="56" height="56"/><image href="/devlog/icons/k8s/pod.svg" x="634" y="82" width="56" height="56"/>
+<g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle"><text x="118" y="156">api</text><text x="662" y="156">postgres</text></g>
+<g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#626c7d"><text x="118" y="172">app=api</text><text x="662" y="172">app=postgres</text></g>
+<g font-size="12" font-weight="700" font-family="IBM Plex Mono, monospace" text-anchor="middle"><text x="118" y="70" fill="#2854d8">ID 31842</text><text x="662" y="70" fill="#2854d8">ID 20511</text></g>
+<g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#626c7d"><text x="118" y="188" data-to="3">10.244.1.17</text><text x="118" y="188" fill="#9a6700" data-from="4">10.244.2.40 (restarted)</text></g>
+<line x1="150" y1="110" x2="630" y2="110" stroke="#c3cde0" stroke-width="2.5"/>
+<g data-from="2"><rect x="290" y="196" width="220" height="66" rx="10" fill="#ffffff" stroke="#2854d8"/><text x="400" y="216" text-anchor="middle" font-size="11" font-weight="600" fill="#171d2b">eBPF policy map on every node</text><text x="400" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#2854d8" font-family="IBM Plex Mono, monospace">31842 → 20511 : 5432</text><text x="400" y="254" text-anchor="middle" font-size="10.5" fill="#626c7d" font-family="IBM Plex Mono, monospace">allow</text></g>
+<g fill="#1a7f37" data-from="3" data-to="4"><circle r="5"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#ci-ok"/></animateMotion></circle><circle r="5"><animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite"><mpath href="#ci-ok"/></animateMotion></circle><text x="390" y="98" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace">source ID 31842 → allowed</text></g>
+<g data-from="4" data-to="4"><text x="400" y="300" text-anchor="middle" font-size="11" fill="#9a6700" font-family="IBM Plex Mono, monospace">new IP: one ipcache entry changes · the policy map doesn't</text></g>
+<g data-from="5"><image href="/devlog/icons/k8s/pod.svg" x="90" y="290" width="56" height="56"/><text x="118" y="364" text-anchor="middle" font-size="13" font-weight="600" fill="#171d2b">frontend</text><text x="118" y="380" text-anchor="middle" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">ID 9001</text><circle r="5" fill="#cf222e"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#ci-no"/></animateMotion></circle><text x="452" y="326" font-size="22" font-weight="700" fill="#cf222e">✕</text><text x="490" y="316" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace">no entry for 9001 → DROPPED</text><text x="490" y="334" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">hubble: Policy denied</text></g>
+</svg>
+---
+4500|<b>Labels become identities.</b> Every pod with the same identity-relevant labels gets the same numeric identity, on every node.
+5000|<b>Policies compile to identity pairs.</b> "api may reach postgres on 5432" becomes one entry in an eBPF map: 31842 → 20511 : 5432.
+5000|<b>Each packet is checked by identity.</b> The datapath looks up the source IP's identity, finds the allow entry and forwards.
+5500|<b>The api pod restarts with a new IP.</b> Only the IP-to-identity entry changes; the policy map stays as it is. That's why Cilium scales with churn.
+5500|<b>A pod without the label tries.</b> frontend has identity 9001, there's no entry for it, so the packet is dropped, and Hubble records exactly why.

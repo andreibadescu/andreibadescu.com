@@ -11,10 +11,38 @@ I've written about [why Cilium replaces so many components](/devlog/cilium-kille
 
 Traditional network policy implementations translate rules into IP addresses: "pod A (10.244.1.7) may talk to pod B (10.244.3.12)". Every time a pod restarts and gets a new IP, rules on every node must be rewritten. In a busy cluster that's constant churn.
 
-<figure class="flow" data-reveal aria-label="A pod&#x27;s labels map to a numeric identity, the identity is checked against eBPF policy maps, and the datapath returns a verdict">
-<div class="flow-row"><div class="flow-node">Pod labels<small>app=api · ns=shop</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node is-accent">Identity<small>ID 31842</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>lookup</em></div><div class="flow-node">eBPF policy map<small>31842 → 20511 :5432</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">Verdict<small>forward or drop</small></div></div>
-<figcaption>A new pod IP changes one map entry; the policy itself stays the same.</figcaption>
+<!-- explainer:cilium-identity -->
+<figure class="explainer" data-explainer aria-label="Explainer: Cilium maps pod labels to identities and enforces policy by identity in eBPF, so pod restarts don&#x27;t touch policy and unlabelled pods are dropped">
+<div class="ex-stage">
+<svg viewBox="0 0 800 400" role="img" aria-label="An api pod and a postgres pod with Cilium identities, an eBPF policy map allowing api to postgres on port 5432, and a frontend pod being denied">
+<defs><path id="ci-ok" d="M150,110 L630,110"/><path id="ci-no" d="M150,318 L440,318"/></defs>
+<image href="/devlog/icons/k8s/pod.svg" x="90" y="82" width="56" height="56"/><image href="/devlog/icons/k8s/pod.svg" x="634" y="82" width="56" height="56"/>
+<g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle"><text x="118" y="156">api</text><text x="662" y="156">postgres</text></g>
+<g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#626c7d"><text x="118" y="172">app=api</text><text x="662" y="172">app=postgres</text></g>
+<g font-size="12" font-weight="700" font-family="IBM Plex Mono, monospace" text-anchor="middle"><text x="118" y="70" fill="#2854d8">ID 31842</text><text x="662" y="70" fill="#2854d8">ID 20511</text></g>
+<g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#626c7d"><text x="118" y="188" data-to="3">10.244.1.17</text><text x="118" y="188" fill="#9a6700" data-from="4">10.244.2.40 (restarted)</text></g>
+<line x1="150" y1="110" x2="630" y2="110" stroke="#c3cde0" stroke-width="2.5"/>
+<g data-from="2"><rect x="290" y="196" width="220" height="66" rx="10" fill="#ffffff" stroke="#2854d8"/><text x="400" y="216" text-anchor="middle" font-size="11" font-weight="600" fill="#171d2b">eBPF policy map on every node</text><text x="400" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#2854d8" font-family="IBM Plex Mono, monospace">31842 → 20511 : 5432</text><text x="400" y="254" text-anchor="middle" font-size="10.5" fill="#626c7d" font-family="IBM Plex Mono, monospace">allow</text></g>
+<g fill="#1a7f37" data-from="3" data-to="4"><circle r="5"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#ci-ok"/></animateMotion></circle><circle r="5"><animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite"><mpath href="#ci-ok"/></animateMotion></circle><text x="390" y="98" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace">source ID 31842 → allowed</text></g>
+<g data-from="4" data-to="4"><text x="400" y="300" text-anchor="middle" font-size="11" fill="#9a6700" font-family="IBM Plex Mono, monospace">new IP: one ipcache entry changes · the policy map doesn't</text></g>
+<g data-from="5"><image href="/devlog/icons/k8s/pod.svg" x="90" y="290" width="56" height="56"/><text x="118" y="364" text-anchor="middle" font-size="13" font-weight="600" fill="#171d2b">frontend</text><text x="118" y="380" text-anchor="middle" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">ID 9001</text><circle r="5" fill="#cf222e"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#ci-no"/></animateMotion></circle><text x="452" y="326" font-size="22" font-weight="700" fill="#cf222e">✕</text><text x="490" y="316" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace">no entry for 9001 → DROPPED</text><text x="490" y="334" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">hubble: Policy denied</text></g>
+</svg>
+</div>
+<div class="ex-bar" data-print-hide>
+<button type="button" class="ex-btn" data-ex="prev" aria-label="Previous step">‹</button>
+<button type="button" class="ex-btn ex-play" data-ex="play" aria-label="Play" aria-pressed="false"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button>
+<button type="button" class="ex-btn" data-ex="next" aria-label="Next step">›</button>
+<div class="ex-progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<ol class="ex-steps">
+<li value="1" data-duration="4500"><b>Labels become identities.</b> Every pod with the same identity-relevant labels gets the same numeric identity, on every node.</li>
+<li value="2" data-duration="5000"><b>Policies compile to identity pairs.</b> "api may reach postgres on 5432" becomes one entry in an eBPF map: 31842 → 20511 : 5432.</li>
+<li value="3" data-duration="5000"><b>Each packet is checked by identity.</b> The datapath looks up the source IP's identity, finds the allow entry and forwards.</li>
+<li value="4" data-duration="5500"><b>The api pod restarts with a new IP.</b> Only the IP-to-identity entry changes; the policy map stays as it is. That's why Cilium scales with churn.</li>
+<li value="5" data-duration="5500"><b>A pod without the label tries.</b> frontend has identity 9001, there's no entry for it, so the packet is dropped, and Hubble records exactly why.</li>
+</ol>
 </figure>
+<!-- /explainer:cilium-identity -->
 
 Cilium works with **security identities** instead:
 
@@ -158,13 +186,31 @@ Turning on default-deny in a live namespace is how outages happen. Cilium has a 
 
 This is the part that changed my day-to-day the most. Instead of guessing, I ask Hubble what happened to the traffic.
 
-<figure class="term" data-reveal aria-label="Terminal: hubble observe">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>hubble observe</b></div>
-<pre><code><span class="tl c"><i>$</i> hubble observe --namespace shop --verdict DROPPED --last 2</span>
-<span class="tl o">Nov 18 09:14:03.512: shop/api-6d4b9-x7k2p:48210 (ID:31842) &lt;&gt; shop/postgres-0:5432 (ID:20511) <span class="err">policy-verdict:none INGRESS DENIED</span> (TCP Flags: SYN)</span>
-<span class="tl o">Nov 18 09:14:03.512: shop/api-6d4b9-x7k2p:48210 (ID:31842) &lt;&gt; shop/postgres-0:5432 (ID:20511) <span class="err">Policy denied DROPPED</span> (TCP Flags: SYN)</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>Source and destination identities, the port and the reason, in one line.</figcaption>
+<!-- terminal:hubble-drops -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/hubble-drops.jpg" aria-label="Terminal recording: Recorded in my lab: a policy only lets the frontend call the api. The toolbox pod&#x27;s curl times out (exit 28) and Hubble shows why: both identities, the port, and Policy denied DROPPED."><source src="/media/terminals/hubble-drops.webm" type="video/webm"><source src="/media/terminals/hubble-drops.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- curl -s -m 3 http://api/ ; echo "curl exit co
+de: $?"
+command terminated with exit code 28
+curl exit code: 28
+$ hubble observe -n shop --verdict DROPPED --last 3
+Nov 18 15:09:29.064: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:
+80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)
+Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:
+80 (ID:28215) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
+Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:
+80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)</code></pre></details>
+<figcaption>Recorded in my lab: a policy only lets the frontend call the api. The toolbox pod's curl times out (exit 28) and Hubble shows why: both identities, the port, and Policy denied DROPPED.</figcaption>
 </figure>
+<!-- /terminal:hubble-drops -->
+
+<!-- screenshot:hubble-ui-service-map -->
+
+![Hubble UI showing the shop namespace service map and a live flow table](./images/hubble-ui-service-map.png)
+
+<p class="img-caption">Hubble UI in my lab: the shop namespace's service map, built from real flows (frontend → api → redis). The toolbox's probes to ports 81 and 5432 leave the cluster as "world", and the table underneath lists each flow with its verdict.</p>
+
+<!-- /screenshot:hubble-ui-service-map -->
 
 ```bash
 cilium hubble port-forward &        # Relay on localhost:4245

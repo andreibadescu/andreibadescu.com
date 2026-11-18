@@ -1,0 +1,33 @@
+target: cluster-api
+after: Upgrades are replacements
+label: Explainer: Cluster API upgrades a cluster by replacing machines, control plane first and then workers, draining each node on the way
+---
+<svg viewBox="0 0 800 340" role="img" aria-label="Three control plane machines and three worker machines being replaced one at a time with machines running the new Kubernetes version">
+<g font-size="13" font-weight="600" fill="#171d2b"><text x="40" y="52">Control plane</text><text x="40" y="192">Workers</text></g>
+<g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle">
+<g data-to="2"><image href="/devlog/icons/k8s/control-plane.svg" x="200" y="26" width="52" height="52"/><text x="226" y="96" fill="#626c7d">v1.36</text></g>
+<g data-to="3"><image href="/devlog/icons/k8s/control-plane.svg" x="290" y="26" width="52" height="52"/><text x="316" y="96" fill="#626c7d">v1.36</text></g>
+<g data-to="3"><image href="/devlog/icons/k8s/control-plane.svg" x="380" y="26" width="52" height="52"/><text x="406" y="96" fill="#626c7d">v1.36</text></g>
+<g data-from="2"><image href="/devlog/icons/k8s/control-plane.svg" x="470" y="26" width="52" height="52"/><text x="496" y="96" fill="#1a7f37">v1.37</text></g>
+<g data-from="3"><image href="/devlog/icons/k8s/control-plane.svg" x="560" y="26" width="52" height="52"/><text x="586" y="96" fill="#1a7f37">v1.37</text><image href="/devlog/icons/k8s/control-plane.svg" x="650" y="26" width="52" height="52"/><text x="676" y="96" fill="#1a7f37">v1.37</text></g>
+<g data-to="4"><image href="/devlog/icons/k8s/node.svg" x="200" y="166" width="52" height="52"/><text x="226" y="236" fill="#626c7d">v1.36</text></g>
+<g data-from="4" data-to="4"><text x="226" y="252" fill="#9a6700">draining</text></g>
+<g data-to="4"><image href="/devlog/icons/k8s/node.svg" x="290" y="166" width="52" height="52"/><text x="316" y="236" fill="#626c7d">v1.36</text><image href="/devlog/icons/k8s/node.svg" x="380" y="166" width="52" height="52"/><text x="406" y="236" fill="#626c7d">v1.36</text></g>
+<g data-from="4"><image href="/devlog/icons/k8s/node.svg" x="470" y="166" width="52" height="52"/><text x="496" y="236" fill="#1a7f37">v1.37</text></g>
+<g data-from="5"><image href="/devlog/icons/k8s/node.svg" x="560" y="166" width="52" height="52"/><text x="586" y="236" fill="#1a7f37">v1.37</text><image href="/devlog/icons/k8s/node.svg" x="650" y="166" width="52" height="52"/><text x="676" y="236" fill="#1a7f37">v1.37</text></g>
+</g>
+<g font-size="11" font-family="IBM Plex Mono, monospace">
+<text x="40" y="300" fill="#626c7d" data-to="1">spec.topology.version: v1.36.0</text>
+<text x="40" y="300" fill="#2854d8" data-from="2">spec.topology.version: v1.37.0  ← the only change you make</text>
+<text x="40" y="322" fill="#9a6700" data-from="2" data-to="2">new control plane machine joins etcd, then an old one is removed</text>
+<text x="40" y="322" fill="#9a6700" data-from="3" data-to="3">control plane done, one machine at a time, etcd healthy throughout</text>
+<text x="40" y="322" fill="#9a6700" data-from="4" data-to="4">workers: new node first, then cordon + drain (PDBs respected), then delete</text>
+<text x="40" y="322" fill="#1a7f37" data-from="5">every node freshly built from the new image: no drift</text>
+</g>
+</svg>
+---
+4000|<b>A cluster on v1.36</b>: three control plane machines and three workers.
+5000|<b>You change one field.</b> KubeadmControlPlane creates a new v1.37 control plane machine, waits for it to join etcd and be healthy, then removes an old one.
+5000|<b>Control plane finished</b>, one machine at a time, with etcd quorum intact throughout.
+5500|<b>Then each worker pool.</b> A new v1.37 node joins first; the old one is cordoned and drained, respecting PodDisruptionBudgets, then deleted.
+4500|<b>Done.</b> Every machine was replaced from a known image and configuration, so there's nothing left to drift.

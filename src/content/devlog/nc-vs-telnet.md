@@ -24,16 +24,21 @@ For "does this port accept a connection?", telnet is fine. For anything else, it
 
 Netcat reads stdin, writes it to a socket, and writes whatever comes back to stdout. No interpretation, no negotiation. That makes it scriptable and binary-safe.
 
-<figure class="term" data-reveal aria-label="Terminal: nc -vz">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>nc -vz</b></div>
-<pre><code><span class="tl c"><i>$</i> nc -vz -w 3 postgres.db.svc 5432</span>
-<span class="tl o">Connection to postgres.db.svc (10.0.88.14) 5432 port [tcp/postgresql] <span class="ok">succeeded!</span></span>
-<span class="tl c"><i>$</i> nc -vz -w 3 postgres.db.svc 5433</span>
-<span class="tl o">nc: connect to postgres.db.svc (10.0.88.14) port 5433 (tcp) failed: <span class="err">Connection refused</span></span>
-<span class="tl c"><i>$</i> nc -vz -w 3 10.20.0.9 5432</span>
-<span class="tl o">nc: connect to 10.20.0.9 port 5432 (tcp) <span class="warn">timed out</span>: Operation now in progress</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>Connected, refused, timed out: three different answers that mean three different things.</figcaption>
+<!-- terminal:nc-results -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="630" poster="/media/terminals/nc-results.jpg" aria-label="Terminal recording: Recorded in my lab: an open port connects at once. Port 81 isn&#x27;t defined on the Service and 10.20.0.9 doesn&#x27;t exist, so both time out: a timeout means nothing answered, not that something refused."><source src="/media/terminals/nc-results.webm" type="video/webm"><source src="/media/terminals/nc-results.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- nc -vz -w 3 redis 6379
+Connection to redis (10.96.214.168) 6379 port [tcp/redis] succeeded!
+$ kubectl -n shop exec toolbox -- nc -vz -w 3 api 81
+nc: connect to api (10.96.240.58) port 81 (tcp) timed out: Operation in progres
+s
+command terminated with exit code 1
+$ kubectl -n shop exec toolbox -- nc -vz -w 3 10.20.0.9 5432
+nc: connect to 10.20.0.9 port 5432 (tcp) timed out: Operation in progress
+command terminated with exit code 1</code></pre></details>
+<figcaption>Recorded in my lab: an open port connects at once. Port 81 isn't defined on the Service and 10.20.0.9 doesn't exist, so both time out: a timeout means nothing answered, not that something refused.</figcaption>
 </figure>
+<!-- /terminal:nc-results -->
 
 ```bash
 # Is the port open? (-z: just connect, -v: tell me, -w: timeout)

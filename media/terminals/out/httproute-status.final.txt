@@ -1,0 +1,4 @@
+$ kubectl -n shop get httproute shop -o jsonpath='{range .status.parents[*].con
+ditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
+Accepted=True Accepted
+ResolvedRefs=False BackendNotFound

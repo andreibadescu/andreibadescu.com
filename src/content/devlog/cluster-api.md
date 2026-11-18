@@ -162,6 +162,49 @@ On Azure, CAPZ authenticates with an `AzureClusterIdentity`. I use the **workloa
 
 Cluster API treats machines as **immutable**. Upgrading Kubernetes, changing the VM size, or rolling a new node image doesn't patch nodes in place; it creates new Machines and removes old ones:
 
+<!-- explainer:capi-upgrade -->
+<figure class="explainer" data-explainer aria-label="Explainer: Cluster API upgrades a cluster by replacing machines, control plane first and then workers, draining each node on the way">
+<div class="ex-stage">
+<svg viewBox="0 0 800 340" role="img" aria-label="Three control plane machines and three worker machines being replaced one at a time with machines running the new Kubernetes version">
+<g font-size="13" font-weight="600" fill="#171d2b"><text x="40" y="52">Control plane</text><text x="40" y="192">Workers</text></g>
+<g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle">
+<g data-to="2"><image href="/devlog/icons/k8s/control-plane.svg" x="200" y="26" width="52" height="52"/><text x="226" y="96" fill="#626c7d">v1.36</text></g>
+<g data-to="3"><image href="/devlog/icons/k8s/control-plane.svg" x="290" y="26" width="52" height="52"/><text x="316" y="96" fill="#626c7d">v1.36</text></g>
+<g data-to="3"><image href="/devlog/icons/k8s/control-plane.svg" x="380" y="26" width="52" height="52"/><text x="406" y="96" fill="#626c7d">v1.36</text></g>
+<g data-from="2"><image href="/devlog/icons/k8s/control-plane.svg" x="470" y="26" width="52" height="52"/><text x="496" y="96" fill="#1a7f37">v1.37</text></g>
+<g data-from="3"><image href="/devlog/icons/k8s/control-plane.svg" x="560" y="26" width="52" height="52"/><text x="586" y="96" fill="#1a7f37">v1.37</text><image href="/devlog/icons/k8s/control-plane.svg" x="650" y="26" width="52" height="52"/><text x="676" y="96" fill="#1a7f37">v1.37</text></g>
+<g data-to="4"><image href="/devlog/icons/k8s/node.svg" x="200" y="166" width="52" height="52"/><text x="226" y="236" fill="#626c7d">v1.36</text></g>
+<g data-from="4" data-to="4"><text x="226" y="252" fill="#9a6700">draining</text></g>
+<g data-to="4"><image href="/devlog/icons/k8s/node.svg" x="290" y="166" width="52" height="52"/><text x="316" y="236" fill="#626c7d">v1.36</text><image href="/devlog/icons/k8s/node.svg" x="380" y="166" width="52" height="52"/><text x="406" y="236" fill="#626c7d">v1.36</text></g>
+<g data-from="4"><image href="/devlog/icons/k8s/node.svg" x="470" y="166" width="52" height="52"/><text x="496" y="236" fill="#1a7f37">v1.37</text></g>
+<g data-from="5"><image href="/devlog/icons/k8s/node.svg" x="560" y="166" width="52" height="52"/><text x="586" y="236" fill="#1a7f37">v1.37</text><image href="/devlog/icons/k8s/node.svg" x="650" y="166" width="52" height="52"/><text x="676" y="236" fill="#1a7f37">v1.37</text></g>
+</g>
+<g font-size="11" font-family="IBM Plex Mono, monospace">
+<text x="40" y="300" fill="#626c7d" data-to="1">spec.topology.version: v1.36.0</text>
+<text x="40" y="300" fill="#2854d8" data-from="2">spec.topology.version: v1.37.0  ← the only change you make</text>
+<text x="40" y="322" fill="#9a6700" data-from="2" data-to="2">new control plane machine joins etcd, then an old one is removed</text>
+<text x="40" y="322" fill="#9a6700" data-from="3" data-to="3">control plane done, one machine at a time, etcd healthy throughout</text>
+<text x="40" y="322" fill="#9a6700" data-from="4" data-to="4">workers: new node first, then cordon + drain (PDBs respected), then delete</text>
+<text x="40" y="322" fill="#1a7f37" data-from="5">every node freshly built from the new image: no drift</text>
+</g>
+</svg>
+</div>
+<div class="ex-bar" data-print-hide>
+<button type="button" class="ex-btn" data-ex="prev" aria-label="Previous step">‹</button>
+<button type="button" class="ex-btn ex-play" data-ex="play" aria-label="Play" aria-pressed="false"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button>
+<button type="button" class="ex-btn" data-ex="next" aria-label="Next step">›</button>
+<div class="ex-progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<ol class="ex-steps">
+<li value="1" data-duration="4000"><b>A cluster on v1.36</b>: three control plane machines and three workers.</li>
+<li value="2" data-duration="5000"><b>You change one field.</b> KubeadmControlPlane creates a new v1.37 control plane machine, waits for it to join etcd and be healthy, then removes an old one.</li>
+<li value="3" data-duration="5000"><b>Control plane finished</b>, one machine at a time, with etcd quorum intact throughout.</li>
+<li value="4" data-duration="5500"><b>Then each worker pool.</b> A new v1.37 node joins first; the old one is cordoned and drained, respecting PodDisruptionBudgets, then deleted.</li>
+<li value="5" data-duration="4500"><b>Done.</b> Every machine was replaced from a known image and configuration, so there's nothing left to drift.</li>
+</ol>
+</figure>
+<!-- /explainer:capi-upgrade -->
+
 1. **Control plane first.** KubeadmControlPlane creates a new control plane machine with the new version, waits for it to join and for etcd to be healthy, then removes an old one. Repeat until all are replaced.
 2. **Then workers**, pool by pool, according to each MachineDeployment's strategy (`maxSurge`, `maxUnavailable`). Old nodes are cordoned and **drained**, which respects your [PodDisruptionBudgets](/devlog/poddisruptionbudget).
 
@@ -194,20 +237,6 @@ When using managed topologies, leave `replicas` unset on autoscaled pools, so th
 
 `clusterctl describe cluster` prints the whole object tree with conditions, the fastest way to see where a rollout is stuck:
 
-<figure class="term" data-reveal aria-label="Terminal: clusterctl describe cluster">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>clusterctl describe cluster</b></div>
-<pre><code><span class="tl c"><i>$</i> clusterctl describe cluster prod-weu-1 -n clusters</span>
-<span class="tl o">NAME                                               READY  REASON                   SINCE</span>
-<span class="tl o">Cluster/prod-weu-1                                 <span class="ok">True</span>                            41d</span>
-<span class="tl o">├─ClusterInfrastructure - AzureCluster/prod-weu-1  <span class="ok">True</span>                            41d</span>
-<span class="tl o">├─ControlPlane - KubeadmControlPlane/prod-weu-1    <span class="ok">True</span>                            12m</span>
-<span class="tl o">│ └─3 Machines...                                  <span class="ok">True</span>                            12m</span>
-<span class="tl o">└─Workers</span>
-<span class="tl o">  ├─MachineDeployment/md-general                   <span class="warn">False</span>  <span class="warn">RollingUpdateInProgress</span>  2m</span>
-<span class="tl o">  └─MachineDeployment/md-memory                    <span class="ok">True</span>                            41d</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>Control plane already upgraded; the general worker pool is rolling.</figcaption>
-</figure>
-
 ```bash
 clusterctl describe cluster prod-weu-1 -n clusters --show-conditions all
 kubectl get machines -n clusters -l cluster.x-k8s.io/cluster-name=prod-weu-1 -o wide
@@ -219,6 +248,14 @@ The controllers also expose metrics; at minimum I alert on Machines stuck in `Pr
 ## A new cluster isn't useful until it has add-ons
 
 Cluster API gives you a cluster with no CNI, so nodes stay `NotReady` until something installs one. Options:
+
+<!-- screenshot:argocd-guestbook -->
+
+![Argo CD application tree for the guestbook example, Synced and Healthy](./images/argocd-guestbook.png)
+
+<p class="img-caption">Argo CD in my lab syncing the guestbook example: Synced and Healthy, with the Service, Deployment, ReplicaSet and Pod it manages.</p>
+
+<!-- /screenshot:argocd-guestbook -->
 
 - **ClusterResourceSet**: applies a set of manifests to every new cluster matching a label. Simple, but limited for anything with lifecycle.
 - **The Helm add-on provider (CAAPH)**: a `HelmChartProxy` installs a chart into every matching cluster and templates values from the Cluster object:

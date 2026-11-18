@@ -97,6 +97,54 @@ The magic is that it turns "ops says no" vs "product says ship" into a shared ru
 
 The naive SLO alert, "page if the error ratio over the last 5 minutes exceeds 0.1%", is terrible. It fires on every blip and tells you nothing about whether the monthly objective is at risk.
 
+<!-- explainer:slo-burn-rate -->
+<figure class="explainer" data-explainer aria-label="Explainer: how a multi-window burn-rate alert ignores short blips, pages on a sustained fast burn, resolves quickly after a fix, and catches slow burns">
+<div class="ex-stage">
+<svg viewBox="0 0 800 390" role="img" aria-label="Two burn-rate gauges for a 5-minute and a 1-hour window with a 14.4x threshold, an alert status and the remaining error budget">
+<g font-size="13" font-weight="600" fill="#171d2b"><text x="40" y="44">Error ratio</text><text x="40" y="118">Short window · 5m</text><text x="40" y="192">Long window · 1h</text><text x="40" y="300">Error budget left · 30 days</text></g>
+<g font-size="12" font-family="IBM Plex Mono, monospace" font-weight="600">
+<text x="240" y="44" fill="#1a7f37" data-to="1">0.05% → burn rate 0.5×</text>
+<text x="240" y="44" fill="#cf222e" data-from="2" data-to="3">2% → burn rate 20×</text>
+<text x="240" y="44" fill="#1a7f37" data-from="4" data-to="4">0.05% (fix deployed)</text>
+<text x="240" y="44" fill="#9a6700" data-from="5">0.6% for hours → 6×</text>
+</g>
+<rect x="40" y="128" width="600" height="18" rx="6" fill="#f1f3f7"/><rect x="40" y="202" width="600" height="18" rx="6" fill="#f1f3f7"/>
+<line x1="472" y1="120" x2="472" y2="232" stroke="#cf222e" stroke-width="2" stroke-dasharray="4 4"/><text x="478" y="240" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace">14.4× threshold</text>
+<g data-to="1"><rect x="40" y="128" width="15" height="18" rx="6" fill="#1a7f37"/><rect x="40" y="202" width="15" height="18" rx="6" fill="#1a7f37"/></g>
+<g data-from="2" data-to="2"><rect class="ex-grow" x="40" y="128" width="600" height="18" rx="6" fill="#cf222e"/><rect class="ex-grow" x="40" y="202" width="110" height="18" rx="6" fill="#d4a72c"/></g>
+<g data-from="3" data-to="3"><rect x="40" y="128" width="600" height="18" rx="6" fill="#cf222e"/><rect class="ex-grow" x="40" y="202" width="520" height="18" rx="6" fill="#cf222e"/></g>
+<g data-from="4" data-to="4"><rect x="40" y="128" width="15" height="18" rx="6" fill="#1a7f37"/><rect x="40" y="202" width="480" height="18" rx="6" fill="#d4a72c"/></g>
+<g data-from="5"><rect x="40" y="128" width="180" height="18" rx="6" fill="#d4a72c"/><rect x="40" y="202" width="180" height="18" rx="6" fill="#d4a72c"/><text x="232" y="215" font-size="11" fill="#9a6700" font-family="IBM Plex Mono, monospace">6× on the 30m and 6h windows → slow-burn page</text></g>
+<g font-size="13" font-weight="700">
+<g data-to="1"><rect x="660" y="122" width="110" height="34" rx="9" fill="#dafbe1" stroke="#1a7f37"/><text x="715" y="144" text-anchor="middle" fill="#116329">no alert</text></g>
+<g data-from="2" data-to="2"><rect x="660" y="122" width="110" height="34" rx="9" fill="#fff8c5" stroke="#9a6700"/><text x="715" y="144" text-anchor="middle" fill="#7d4e00">waiting</text></g>
+<g data-from="3" data-to="3"><rect x="660" y="122" width="110" height="34" rx="9" fill="#cf222e"/><text x="715" y="144" text-anchor="middle" fill="#ffffff">PAGE</text></g>
+<g data-from="4" data-to="4"><rect x="660" y="122" width="110" height="34" rx="9" fill="#dafbe1" stroke="#1a7f37"/><text x="715" y="144" text-anchor="middle" fill="#116329">resolved</text></g>
+<g data-from="5"><rect x="660" y="122" width="110" height="34" rx="9" fill="#cf222e"/><text x="715" y="144" text-anchor="middle" fill="#ffffff">PAGE</text></g>
+</g>
+<rect x="40" y="312" width="730" height="22" rx="7" fill="#f1f3f7"/>
+<rect x="40" y="312" width="700" height="22" rx="7" fill="#2854d8" data-to="2"/>
+<rect x="40" y="312" width="640" height="22" rx="7" fill="#2854d8" data-from="3" data-to="4"/>
+<rect x="40" y="312" width="420" height="22" rx="7" fill="#9a6700" data-from="5"/>
+<g font-size="11" font-family="IBM Plex Mono, monospace" fill="#626c7d"><text x="40" y="358" data-to="2">96% left · fine</text><text x="40" y="358" data-from="3" data-to="4">88% left · one incident used 8% in an hour</text><text x="40" y="358" data-from="5">57% left · slow burns add up</text></g>
+</svg>
+</div>
+<div class="ex-bar" data-print-hide>
+<button type="button" class="ex-btn" data-ex="prev" aria-label="Previous step">‹</button>
+<button type="button" class="ex-btn ex-play" data-ex="play" aria-label="Play" aria-pressed="false"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button>
+<button type="button" class="ex-btn" data-ex="next" aria-label="Next step">›</button>
+<div class="ex-progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<ol class="ex-steps">
+<li value="1" data-duration="4500"><b>Normal day.</b> 0.05% of requests fail against a 99.9% SLO: a burn rate of 0.5×, so the budget would last two months.</li>
+<li value="2" data-duration="5500"><b>A spike starts.</b> The 5-minute window shoots past 14.4×, but the 1-hour window hasn't yet. No page: a short blip shouldn't wake anyone.</li>
+<li value="3" data-duration="5500"><b>The problem persists.</b> Both windows are above 14.4×: at this pace 2% of the monthly budget is gone in an hour. Page.</li>
+<li value="4" data-duration="5000"><b>A fix ships.</b> The short window drops at once, so the alert resolves within minutes, even though the 1-hour average is still high.</li>
+<li value="5" data-duration="5500"><b>Slow burns are caught too.</b> 0.6% errors for hours never trips the fast alert, but 6× over 6 hours and 30 minutes does.</li>
+</ol>
+</figure>
+<!-- /explainer:slo-burn-rate -->
+
 **Burn rate** fixes that. It's how fast you're spending the budget compared to the rate that would exactly exhaust it at the end of the window:
 
 ```text

@@ -13,15 +13,24 @@ On the clusters I build now, most of that is one thing: **Cilium**. I hold both 
 
 **Pod networking and NetworkPolicy.** The starting point, done in eBPF. On top of standard NetworkPolicy, `CiliumNetworkPolicy` adds L7 rules (HTTP methods and paths, DNS names, Kafka topics) and FQDN-based egress, like "this pod may only call `api.stripe.com`".
 
-<figure class="term" data-reveal aria-label="Terminal: cilium status">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>cilium status</b></div>
-<pre><code><span class="tl c"><i>$</i> cilium status --wait</span>
-<span class="tl o">Cilium:             <span class="ok">OK</span></span>
-<span class="tl o">Operator:           <span class="ok">OK</span></span>
-<span class="tl o">Envoy DaemonSet:    <span class="ok">OK</span></span>
-<span class="tl o">Hubble Relay:       <span class="ok">OK</span></span>
-<span class="tl o">ClusterMesh:        disabled</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<!-- terminal:cilium-status -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" poster="/media/terminals/cilium-status.jpg" aria-label="Terminal recording: Recorded in my lab: four nodes on Kubernetes v1.37, with Cilium, its operator, Envoy and Hubble Relay healthy and managing every pod."><source src="/media/terminals/cilium-status.webm" type="video/webm"><source src="/media/terminals/cilium-status.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl get nodes
+NAME                   STATUS   ROLES           AGE   VERSION
+devlog-control-plane   Ready    control-plane   58m   v1.37.0
+devlog-worker          Ready    &lt;none&gt;          57m   v1.37.0
+devlog-worker2         Ready    &lt;none&gt;          57m   v1.37.0
+devlog-worker3         Ready    &lt;none&gt;          57m   v1.37.0
+$ cilium status | grep -E 'Cilium:|Operator:|Envoy|Hubble Relay|Cluster Pods'
+ /¯¯\__/¯¯\    Cilium:             OK
+ \__/¯¯\__/    Operator:           OK
+ /¯¯\__/¯¯\    Envoy DaemonSet:    OK
+ \__/¯¯\__/    Hubble Relay:       OK
+Cluster Pods:          34/35 managed by Cilium</code></pre></details>
+<figcaption>Recorded in my lab: four nodes on Kubernetes v1.37, with Cilium, its operator, Envoy and Hubble Relay healthy and managing every pod.</figcaption>
 </figure>
+<!-- /terminal:cilium-status -->
 
 **kube-proxy replacement.** Service load balancing in eBPF instead of iptables or IPVS. For pod-to-Service traffic, Cilium rewrites the destination at `connect()` time, so there's no per-packet NAT at all. Fewer iptables rules, faster updates in big clusters, and source IPs preserved for many paths. With kube-proxy's IPVS mode on its way out upstream, it's a good time to make this jump.
 

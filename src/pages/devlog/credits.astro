@@ -1,0 +1,39 @@
+---
+import Footer from '@/components/Footer.astro';
+import Nav from '@/components/Nav.astro';
+import { profile } from '@/data/profile';
+import Base from '@/layouts/Base.astro';
+import { allCredits } from '@/lib/photos';
+
+const credits = allCredits();
+const license = (c: (typeof credits)[number][1]) => c.license;
+---
+
+<Base title={`Image credits – Devlog – ${profile.name}`} description="Credits and licences for the photos, icons and logos used in the devlog." path="/devlog/credits">
+  <Nav devlog />
+  <main id="main" class="mx-auto max-w-3xl px-6 pt-32 pb-24 sm:pt-40">
+    <nav aria-label="Breadcrumb" class="breadcrumbs"><ol><li><a href="/">Home</a></li><li><a href="/devlog">Devlog</a></li><li aria-current="page">Credits</li></ol></nav>
+    <h1 class="display mt-8 text-4xl">Image credits</h1>
+    <div class="prose mt-8">
+      <p>Photos on devlog cards and link previews are openly licensed and were found through <a href="https://openverse.org">Openverse</a>. They are cropped and darkened for link previews.</p>
+      <ul>
+        {
+          credits.map(([, c]) => (
+            <li>
+              <a href={c.source}>{c.title || 'Untitled'}</a> by {c.creatorUrl ? <a href={c.creatorUrl}>{c.creator}</a> : c.creator}, {c.licenseUrl ? <a href={c.licenseUrl}>{license(c)}</a> : license(c)}, via {c.provider}.
+            </li>
+          ))
+        }
+      </ul>
+      <h2>Icons and logos</h2>
+      <ul>
+        <li>Kubernetes icons: the <a href="https://github.com/kubernetes/community/tree/master/icons">Kubernetes Icons Set</a>, Apache-2.0 or CC BY 4.0.</li>
+        <li>Brand glyphs: <a href="https://simpleicons.org">Simple Icons</a>, CC0. Logos and trademarks belong to their owners and are used only to identify the projects being discussed.</li>
+        <li>Other icons: <a href="https://lucide.dev">Lucide</a>, ISC.</li>
+      </ul>
+      <h2>Terminal recordings and screenshots</h2>
+      <p>Recorded by me in a local lab cluster (kind with Cilium, Argo Rollouts, Argo CD and Prometheus/Grafana) using <a href="https://github.com/charmbracelet/vhs">VHS</a> and Playwright.</p>
+    </div>
+  </main>
+  <Footer />
+</Base>

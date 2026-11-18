@@ -23,10 +23,54 @@ This is a **half-open connection**. Your side thinks it's connected. The other s
 
 Every stateful device between client and server keeps a table of flows, and drops entries that are idle for too long:
 
-<figure class="flow" data-reveal aria-label="A client and server are connected through a load balancer that silently drops the flow after four idle minutes, leaving both sides with a half-open connection">
-<div class="flow-row"><div class="flow-node">Client<small>thinks: ESTABLISHED</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>idle</em></div><div class="flow-node is-accent">Load balancer<small>idle timeout 4 min</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>dropped</em></div><div class="flow-node is-dashed">Server<small>forgot the flow</small></div></div>
-<figcaption>Nobody sent a FIN or RST, so neither side knows the connection is gone.</figcaption>
+<!-- explainer:tcp-keepalive -->
+<figure class="explainer" data-explainer aria-label="Explainer: a load balancer silently forgets an idle TCP connection, leaving both ends hanging, and how keepalive probes prevent or detect it">
+<div class="ex-stage">
+<svg viewBox="0 0 800 380" role="img" aria-label="A consumer and a broker connected through a load balancer whose flow table entry expires after four idle minutes">
+<defs><path id="tk-f" d="M128,150 L672,150"/><path id="tk-b" d="M672,150 L128,150"/></defs>
+<line x1="128" y1="150" x2="300" y2="150" stroke="#c3cde0" stroke-width="2.5"/><line x1="500" y1="150" x2="672" y2="150" stroke="#c3cde0" stroke-width="2.5"/>
+<image href="/devlog/icons/k8s/pod.svg" x="70" y="122" width="56" height="56"/><image href="/devlog/icons/k8s/pod.svg" x="674" y="122" width="56" height="56"/>
+<g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle">
+<text x="98" y="102" fill="#1a7f37" data-to="5">ESTABLISHED</text><text x="702" y="102" fill="#1a7f37" data-to="5">ESTABLISHED</text>
+<text x="98" y="102" fill="#1a7f37" data-from="6">reconnecting</text><text x="702" y="102" fill="#9aa6bb" data-from="6">(restarted)</text>
+</g>
+<g fill="#2854d8" data-to="1"><circle r="5"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#tk-f"/></animateMotion></circle><circle r="5"><animateMotion dur="1.6s" begin="-0.8s" repeatCount="indefinite"><mpath href="#tk-b"/></animateMotion></circle></g>
+<g data-from="2" data-to="2"><rect x="300" y="222" width="200" height="10" rx="4" fill="#f1f3f7"/><rect class="ex-grow" x="300" y="222" width="200" height="10" rx="4" fill="#d4a72c"/><text x="400" y="252" text-anchor="middle" font-size="11" fill="#626c7d">silence… the idle timer runs to 4 minutes</text></g>
+<g data-from="3" data-to="4"><text x="400" y="88" text-anchor="middle" font-size="12" font-weight="600" fill="#cf222e">no FIN, no RST: nobody is told</text></g>
+<g data-from="4" data-to="4"><circle r="5" fill="#cf222e"><animateMotion dur="2.4s" repeatCount="indefinite" path="M672,150 L500,150"/></circle><text x="560" y="230" text-anchor="middle" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace">message dropped</text><text x="98" y="230" text-anchor="middle" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace">recv() waits… for hours</text></g>
+<g data-from="5" data-to="5"><circle r="3.5" fill="#1a7f37"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#tk-f"/></animateMotion></circle><circle r="3.5" fill="#1a7f37"><animateMotion dur="3s" begin="-1.5s" repeatCount="indefinite"><mpath href="#tk-b"/></animateMotion></circle><text x="400" y="240" text-anchor="middle" font-size="11" fill="#116329" font-family="IBM Plex Mono, monospace">keepalive probe every 60s · ACK</text></g>
+<g data-from="6"><circle r="3.5" fill="#cf222e"><animateMotion dur="1.8s" repeatCount="indefinite" path="M128,150 L560,150"/></circle><text x="400" y="240" text-anchor="middle" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace">probe 1 … 2 … 3: no ACK → socket closed</text><text x="98" y="230" text-anchor="middle" font-size="11" fill="#116329" font-family="IBM Plex Mono, monospace">error → reconnect</text></g>
+<g font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace"><text x="40" y="320">Linux defaults: keepalive OFF per socket · first probe after 2h · Azure LB idle timeout 4 min</text><text x="40" y="344">Fix: SO_KEEPALIVE with TCP_KEEPIDLE=60s, or protocol heartbeats (AMQP, MQTT, HTTP/2 PING)</text></g>
+<rect x="300" y="104" width="200" height="92" rx="12" fill="#ffffff" stroke="#9aa6bb" stroke-width="1.5"/>
+<g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle"><text x="98" y="198">consumer</text><text x="702" y="198">broker</text><text x="400" y="126">Load balancer</text></g>
+<g font-size="10.5" font-family="IBM Plex Mono, monospace" text-anchor="middle">
+<text x="400" y="150" fill="#171d2b" data-to="2">10.0.1.7 ↔ 10.0.4.2:5672</text>
+<text x="400" y="150" fill="#cf222e" text-decoration="line-through" data-from="3" data-to="4">10.0.1.7 ↔ 10.0.4.2:5672</text>
+<text x="400" y="150" fill="#1a7f37" data-from="5">10.0.1.7 ↔ 10.0.4.2:5672</text>
+<text x="400" y="172" fill="#626c7d" data-to="1">idle 0s</text>
+<text x="400" y="172" fill="#9a6700" data-from="2" data-to="2">idle 3m59s…</text>
+<text x="400" y="172" fill="#cf222e" data-from="3" data-to="4">entry expired, dropped</text>
+<text x="400" y="172" fill="#1a7f37" data-from="5" data-to="5">idle reset every 60s</text>
+<text x="400" y="172" fill="#cf222e" data-from="6">peer gone: 3 probes lost</text>
+</g>
+</svg>
+</div>
+<div class="ex-bar" data-print-hide>
+<button type="button" class="ex-btn" data-ex="prev" aria-label="Previous step">‹</button>
+<button type="button" class="ex-btn ex-play" data-ex="play" aria-label="Play" aria-pressed="false"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button>
+<button type="button" class="ex-btn" data-ex="next" aria-label="Next step">›</button>
+<div class="ex-progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<ol class="ex-steps">
+<li value="1" data-duration="4000"><b>A healthy connection.</b> Every hop keeps state for the flow, including the load balancer's flow table.</li>
+<li value="2" data-duration="5000"><b>Then it goes quiet.</b> No messages for a few minutes, so the load balancer's idle timer keeps running.</li>
+<li value="3" data-duration="5000"><b>After 4 minutes, the load balancer forgets the flow</b>, silently. Both ends still think the connection is ESTABLISHED.</li>
+<li value="4" data-duration="5500"><b>The next message disappears.</b> The broker's packet hits a load balancer that no longer knows the flow; the consumer blocks in <code>recv()</code> for hours.</li>
+<li value="5" data-duration="5500"><b>With keepalive every 60 seconds</b>, a tiny probe crosses the path before the idle timer expires, so every middlebox keeps the entry alive.</li>
+<li value="6" data-duration="5500"><b>And if the peer really is gone,</b> unanswered probes make the kernel close the socket. The app gets an error and reconnects, instead of hanging.</li>
+</ol>
 </figure>
+<!-- /explainer:tcp-keepalive -->
 
 - **Azure Load Balancer**: 4 minutes idle by default (configurable).
 - **AWS Network Load Balancer**: 350 seconds for TCP by default (configurable).
@@ -39,16 +83,17 @@ When the entry is gone, the next packet on that connection is either dropped sil
 
 The defaults are from a different era:
 
-<figure class="term" data-reveal aria-label="Terminal: ss -tnoi">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>ss -tnoi</b></div>
-<pre><code><span class="tl c"><i>$</i> ss -tnoi state established '( dport = :5672 )'</span>
-<span class="tl o">Recv-Q Send-Q  Local Address:Port   Peer Address:Port</span>
-<span class="tl o">0      0       10.244.2.31:48210    10.0.142.9:5672   <span class="ok">timer:(keepalive,41sec,0)</span></span>
-<span class="tl o">         cubic rto:204 rtt:1.4/0.6 retrans:0/0</span>
-<span class="tl o">0      2880    10.244.2.31:48230    10.0.142.9:5672   <span class="err">timer:(on,52sec,7)</span></span>
-<span class="tl o">         cubic rto:61440 backoff:7 retrans:1/7 unacked:2</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>The first connection has keepalive on. The second is retransmitting into the void: backoff 7, nobody answering.</figcaption>
+<!-- terminal:keepalive-ss -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" poster="/media/terminals/keepalive-ss.jpg" aria-label="Terminal recording: Recorded in my lab: two idle connections to Redis. Only the one with SO_KEEPALIVE has a keepalive timer (next probe in 50 seconds); the other would stay silent forever."><source src="/media/terminals/keepalive-ss.webm" type="video/webm"><source src="/media/terminals/keepalive-ss.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- ss -tno '( dport = :6379 )'
+State Recv-Q Send-Q Local Address:Port   Peer Address:Port
+ESTAB 0      0       10.244.2.142:59368 10.96.214.168:6379
+ESTAB 0      0       10.244.2.142:59376 10.96.214.168:6379 timer:(keepalive,50s
+ec,0)</code></pre></details>
+<figcaption>Recorded in my lab: two idle connections to Redis. Only the one with SO_KEEPALIVE has a keepalive timer (next probe in 50 seconds); the other would stay silent forever.</figcaption>
 </figure>
+<!-- /terminal:keepalive-ss -->
 
 ```bash
 sysctl net.ipv4.tcp_keepalive_time    # 7200  (2 hours before the first probe)

@@ -13,17 +13,6 @@ The cause is almost always the same: **long-lived connections**.
 
 A ClusterIP Service, implemented by kube-proxy (iptables, nftables, IPVS) or an eBPF replacement, picks a backend pod when a connection is **opened**. Every packet on that connection then goes to the same pod until it closes.
 
-<figure class="term" data-reveal aria-label="Terminal: connections per pod after a scale-out">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>connections per pod after a scale-out</b></div>
-<pre><code><span class="tl c"><i>$</i> for p in $(kubectl get pods -l app=api -o name); do echo "$p $(kubectl exec $p -- ss -Htn state established '( sport = :8080 )' | wc -l)"; done</span>
-<span class="tl o">pod/api-6d4b9-2kq8x <span class="warn">412</span></span>
-<span class="tl o">pod/api-6d4b9-7xw2p <span class="warn">398</span></span>
-<span class="tl o">pod/api-6d4b9-h4n5d <span class="warn">405</span></span>
-<span class="tl o">pod/api-6d4b9-m8r2t <span class="err">3</span></span>
-<span class="tl o">pod/api-6d4b9-q9z6s <span class="err">1</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>Two new pods, almost no connections: the old ones keep all the long-lived clients.</figcaption>
-</figure>
-
 That's perfect for short connections. It falls apart when connections live for hours:
 
 - HTTP clients with keep-alive connection pools,
@@ -37,6 +26,45 @@ When you scale out, existing connections stay where they are. New pods only get 
 ## The fix sounds wrong: close connections on purpose
 
 If balancing happens at connect time, make connections reconnect regularly. Each reconnect is a new balancing decision, and over time the load spreads across whatever pods exist **now**.
+
+<!-- explainer:distributing-load -->
+<figure class="explainer" data-explainer aria-label="Explainer: long-lived connections keep load on old pods after a scale-out until connections are closed on purpose and clients reconnect to the new pods">
+<div class="ex-stage">
+<svg viewBox="0 0 800 380" role="img" aria-label="Clients hold long-lived connections through a Service to three pods; two new pods get no traffic until connections are recycled">
+<defs><path id="dl-1" d="M96,188 L286,188 L520,48"/><path id="dl-2" d="M96,188 L286,188 L520,118"/><path id="dl-3" d="M96,188 L286,188 L520,188"/><path id="dl-4" d="M96,188 L286,188 L520,258"/><path id="dl-5" d="M96,188 L286,188 L520,328"/></defs>
+<g stroke="#c3cde0" stroke-width="2.5" fill="none" stroke-linecap="round"><line x1="96" y1="188" x2="230" y2="188"/><line x1="286" y1="188" x2="520" y2="48"/><line x1="286" y1="188" x2="520" y2="118"/><line x1="286" y1="188" x2="520" y2="188"/></g>
+<g stroke="#c3cde0" stroke-width="2.5" fill="none" stroke-dasharray="5 7" data-from="2" data-to="2"><line x1="286" y1="188" x2="520" y2="258"/><line x1="286" y1="188" x2="520" y2="328"/></g>
+<g stroke="#c3cde0" stroke-width="2.5" fill="none" data-from="3"><line x1="286" y1="188" x2="520" y2="258"/><line x1="286" y1="188" x2="520" y2="328"/></g>
+<image href="/devlog/icons/k8s/user.svg" x="40" y="160" width="56" height="56"/>
+<image href="/devlog/icons/k8s/svc.svg" x="230" y="160" width="56" height="56"/>
+<image href="/devlog/icons/k8s/pod.svg" x="520" y="22" width="52" height="52"/><image href="/devlog/icons/k8s/pod.svg" x="520" y="92" width="52" height="52"/><image href="/devlog/icons/k8s/pod.svg" x="520" y="162" width="52" height="52"/>
+<g data-from="2"><image href="/devlog/icons/k8s/pod.svg" x="520" y="232" width="52" height="52"/><image href="/devlog/icons/k8s/pod.svg" x="520" y="302" width="52" height="52"/><text x="470" y="262" font-size="11" fill="#626c7d" text-anchor="end">new</text><text x="470" y="332" font-size="11" fill="#626c7d" text-anchor="end">new</text></g>
+<g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle"><text x="68" y="236">Clients</text><text x="258" y="236">Service</text></g>
+<text x="590" y="16" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">CPU</text>
+<g data-to="2"><rect x="590" y="40" width="150" height="14" rx="4" fill="#cf222e"/><rect x="590" y="110" width="140" height="14" rx="4" fill="#cf222e"/><rect x="590" y="180" width="145" height="14" rx="4" fill="#cf222e"/></g>
+<g data-from="2" data-to="2"><rect x="590" y="250" width="4" height="14" rx="2" fill="#9aa6bb"/><rect x="590" y="320" width="4" height="14" rx="2" fill="#9aa6bb"/><text x="602" y="261" font-size="11" fill="#626c7d">idle</text><text x="602" y="331" font-size="11" fill="#626c7d">idle</text></g>
+<g data-from="3" data-to="3"><rect x="590" y="40" width="120" height="14" rx="4" fill="#9a6700"/><rect x="590" y="110" width="110" height="14" rx="4" fill="#9a6700"/><rect x="590" y="180" width="115" height="14" rx="4" fill="#9a6700"/><rect class="ex-grow" x="590" y="250" width="50" height="14" rx="4" fill="#2854d8"/><rect class="ex-grow" x="590" y="320" width="45" height="14" rx="4" fill="#2854d8"/></g>
+<g data-from="4"><rect x="590" y="40" width="88" height="14" rx="4" fill="#1a7f37"/><rect x="590" y="110" width="84" height="14" rx="4" fill="#1a7f37"/><rect x="590" y="180" width="86" height="14" rx="4" fill="#1a7f37"/><rect x="590" y="250" width="85" height="14" rx="4" fill="#1a7f37"/><rect x="590" y="320" width="87" height="14" rx="4" fill="#1a7f37"/></g>
+<g fill="#2854d8"><circle r="5"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#dl-1"/></animateMotion></circle><circle r="5"><animateMotion dur="1.6s" begin="-0.5s" repeatCount="indefinite"><mpath href="#dl-2"/></animateMotion></circle><circle r="5"><animateMotion dur="1.6s" begin="-1.1s" repeatCount="indefinite"><mpath href="#dl-3"/></animateMotion></circle></g>
+<g fill="#2854d8" data-to="2"><circle r="5"><animateMotion dur="1.6s" begin="-0.8s" repeatCount="indefinite"><mpath href="#dl-1"/></animateMotion></circle><circle r="5"><animateMotion dur="1.6s" begin="-0.2s" repeatCount="indefinite"><mpath href="#dl-2"/></animateMotion></circle><circle r="5"><animateMotion dur="1.6s" begin="-1.4s" repeatCount="indefinite"><mpath href="#dl-3"/></animateMotion></circle></g>
+<g fill="#2854d8" data-from="3"><circle r="5"><animateMotion dur="1.6s" begin="-0.4s" repeatCount="indefinite"><mpath href="#dl-4"/></animateMotion></circle><circle r="5"><animateMotion dur="1.6s" begin="-1.2s" repeatCount="indefinite"><mpath href="#dl-5"/></animateMotion></circle></g>
+<g data-from="3" data-to="3"><rect x="300" y="24" width="150" height="26" rx="7" fill="#fff8c5" stroke="#9a6700"/><text x="375" y="41" text-anchor="middle" font-size="11" font-weight="600" fill="#7d4e00" font-family="IBM Plex Mono, monospace">GOAWAY · max age 5m</text></g>
+</svg>
+</div>
+<div class="ex-bar" data-print-hide>
+<button type="button" class="ex-btn" data-ex="prev" aria-label="Previous step">‹</button>
+<button type="button" class="ex-btn ex-play" data-ex="play" aria-label="Play" aria-pressed="false"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button>
+<button type="button" class="ex-btn" data-ex="next" aria-label="Next step">›</button>
+<div class="ex-progress" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+</div>
+<ol class="ex-steps">
+<li value="1" data-duration="4500"><b>Long-lived connections.</b> Each client opened a connection once, and kube-proxy picked a pod at that moment. Every request since then goes to the same pod.</li>
+<li value="2" data-duration="5000"><b>The HPA adds two pods.</b> They're Ready, but existing connections don't move. Old pods stay hot, new pods sit idle.</li>
+<li value="3" data-duration="5500"><b>Close connections on purpose.</b> The server sends GOAWAY (HTTP/2, gRPC) or <code>Connection: close</code> once a connection reaches its maximum age. Clients reconnect, and each reconnect is a new balancing decision.</li>
+<li value="4" data-duration="5000"><b>Balanced.</b> Within one max-age period, connections spread across all five pods, without a single failed request.</li>
+</ol>
+</figure>
+<!-- /explainer:distributing-load -->
 
 The trick is to do it gracefully, so clients don't see errors.
 

@@ -13,22 +13,42 @@ Crossplane's answer is to turn Kubernetes into a **control plane for everything*
 
 You install **providers** that teach Kubernetes about a cloud's resources (a storage account, a PostgreSQL server, a DNS zone) as custom resources. Then you define **your own** higher-level API with a **composite resource definition**, and a **composition** that says which real resources make up one instance of it. App teams create instances of your API in their namespace. Crossplane creates, updates and repairs everything underneath, forever, the same way Kubernetes keeps a Deployment's pods running.
 
-<figure class="flow" data-reveal aria-label="A team creates a PostgresDatabase in its namespace; a composition function pipeline turns it into managed resources and Kubernetes objects; providers reconcile them with the Azure API">
-<div class="flow-row">
-<div class="flow-node">App team<small>PostgresDatabase · size: medium</small></div>
-<div class="flow-edge" aria-hidden="true"><i></i><em>XR</em></div>
-<div class="flow-node is-accent">Composition<small>function pipeline</small></div>
-<div class="flow-edge" aria-hidden="true"><i></i><em>compose</em></div>
-<div class="flow-col">
-<div class="flow-node">Flexible<wbr>Server<small>managed resource</small></div>
-<div class="flow-node">Database + firewall rules<small>managed resources</small></div>
-<div class="flow-node is-dashed">Secret · ConfigMap<small>any Kubernetes object</small></div>
+<!-- explainer:crossplane-reconcile -->
+<figure class="explainer" data-explainer aria-label="Explainer: Crossplane turns a team&#x27;s PostgresDatabase into managed resources, creates them in Azure, reverts drift, and applies changes continuously">
+<div class="ex-stage">
+<svg viewBox="0 0 800 360" role="img" aria-label="A composite resource, a composition pipeline, managed resources and the Azure resource they represent, kept in sync by continuous reconciliation">
+<defs><path id="xr-1" d="M200,150 L280,150"/><path id="xr-2" d="M420,150 L500,150"/><path id="xr-3" d="M650,150 L690,150"/></defs>
+<g stroke="#c3cde0" stroke-width="2.5"><line x1="200" y1="150" x2="280" y2="150"/><line x1="420" y1="150" x2="500" y2="150"/><line x1="650" y1="150" x2="690" y2="150"/></g>
+<rect x="30" y="90" width="170" height="120" rx="12" fill="#ffffff" stroke="#2854d8" stroke-width="1.5"/>
+<text x="46" y="114" font-size="12" font-weight="700" fill="#171d2b">PostgresDatabase</text><text x="46" y="134" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">orders-db</text><text x="46" y="152" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">team-orders</text>
+<text x="46" y="186" font-size="12" font-weight="700" fill="#2854d8" font-family="IBM Plex Mono, monospace" data-to="5">size: medium</text><text x="46" y="186" font-size="12" font-weight="700" fill="#9a6700" font-family="IBM Plex Mono, monospace" data-from="6">size: large</text>
+<g data-from="2"><rect x="280" y="90" width="140" height="120" rx="12" fill="#ffffff" stroke="#9aa6bb"/><text x="350" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#171d2b">Composition</text><text x="350" y="140" text-anchor="middle" font-size="10.5" fill="#626c7d" font-family="IBM Plex Mono, monospace">patch-and-transform</text><text x="350" y="158" text-anchor="middle" font-size="10.5" fill="#626c7d" font-family="IBM Plex Mono, monospace">auto-ready</text><text x="350" y="188" text-anchor="middle" font-size="10.5" fill="#2854d8" font-family="IBM Plex Mono, monospace">medium → D2ds_v5</text></g>
+<g data-from="2"><rect x="500" y="70" width="150" height="160" rx="12" fill="#ffffff" stroke="#9aa6bb"/><text x="516" y="94" font-size="12" font-weight="700" fill="#171d2b">Managed resources</text>
+<g font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#171d2b"><text x="516" y="120">FlexibleServer</text><text x="516" y="160">Database</text><text x="516" y="200">Secret</text></g>
+<g font-size="10" font-family="IBM Plex Mono, monospace"><text x="516" y="136" fill="#9a6700" data-to="2">Creating…</text><text x="516" y="136" fill="#1a7f37" data-from="3" data-to="3">Ready</text><text x="516" y="136" fill="#cf222e" data-from="4" data-to="4">drift detected</text><text x="516" y="136" fill="#1a7f37" data-from="5" data-to="5">Synced · Ready</text><text x="516" y="136" fill="#9a6700" data-from="6">updating → D4ds_v5</text><text x="516" y="176" fill="#1a7f37" data-from="3">Ready</text><text x="516" y="216" fill="#1a7f37" data-from="2">Available</text></g></g>
+<g data-from="3"><rect x="690" y="100" width="90" height="100" rx="12" fill="#eff6ff" stroke="#0078d4"/><text x="735" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#0b4f8a">Azure</text>
+<g font-size="10" font-family="IBM Plex Mono, monospace" text-anchor="middle"><text x="735" y="160" fill="#1a7f37" data-to="3">D2ds_v5</text><text x="735" y="160" fill="#cf222e" data-from="4" data-to="4">B1ms ✎</text><text x="735" y="160" fill="#1a7f37" data-from="5" data-to="5">D2ds_v5 ↺</text><text x="735" y="160" fill="#9a6700" data-from="6">D4ds_v5</text></g></g>
+<g data-from="4" data-to="4"><text x="735" y="226" text-anchor="middle" font-size="10.5" fill="#cf222e">changed in the portal</text></g>
+<g fill="#2854d8"><circle r="4.5" data-from="1"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#xr-1"/></animateMotion></circle><circle r="4.5" data-from="2"><animateMotion dur="1.6s" begin="-0.5s" repeatCount="indefinite"><mpath href="#xr-2"/></animateMotion></circle><circle r="4.5" data-from="3"><animateMotion dur="1.6s" begin="-1s" repeatCount="indefinite"><mpath href="#xr-3"/></animateMotion></circle></g>
+<g data-from="3"><path d="M735,240 C735,320 115,320 115,220" fill="none" stroke="#2854d8" stroke-width="1.5" stroke-dasharray="5 6"/><text x="425" y="312" text-anchor="middle" font-size="11" fill="#2854d8" font-family="IBM Plex Mono, monospace">status flows back · reconcile runs again and again</text></g>
+</svg>
 </div>
-<div class="flow-edge" aria-hidden="true"><i></i><em>reconcile</em></div>
-<div class="flow-node">Azure API<small>via provider-azure</small></div>
+<div class="ex-bar" data-print-hide>
+<button type="button" class="ex-btn" data-ex="prev" aria-label="Previous step">‹</button>
+<button type="button" class="ex-btn ex-play" data-ex="play" aria-label="Play" aria-pressed="false"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button>
+<button type="button" class="ex-btn" data-ex="next" aria-label="Next step">›</button>
+<div class="ex-progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 </div>
-<figcaption>The team asks for what they need; the platform decides how it's built. Crossplane keeps the two in sync.</figcaption>
+<ol class="ex-steps">
+<li value="1" data-duration="4000"><b>The team asks for a database</b> in its own namespace: three fields, no Azure details.</li>
+<li value="2" data-duration="5000"><b>The composition renders managed resources</b>: the platform's decisions (SKU for "medium", backups, networking) live here, not with the team.</li>
+<li value="3" data-duration="5000"><b>Providers create the real resources in Azure</b>, and their status flows back up to the team's object.</li>
+<li value="4" data-duration="5000"><b>Someone changes the SKU in the portal.</b> On the next reconcile, Crossplane sees that reality no longer matches the desired state.</li>
+<li value="5" data-duration="5000"><b>It puts it back.</b> Drift is corrected automatically, not discovered weeks later at the next plan.</li>
+<li value="6" data-duration="5000"><b>The team changes <code>size: large</code></b>, and the same loop updates the managed resource and scales the server.</li>
+</ol>
 </figure>
+<!-- /explainer:crossplane-reconcile -->
 
 ## The building blocks
 
@@ -245,16 +265,6 @@ That's my unit test for compositions: render in CI, compare with expected output
 ## Using it
 
 The app team writes this, in their own namespace, in their own repository:
-
-<figure class="term" data-reveal aria-label="Terminal: crossplane beta trace">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>crossplane beta trace</b></div>
-<pre><code><span class="tl c"><i>$</i> crossplane beta trace postgresdatabase orders-db -n team-orders</span>
-<span class="tl o">NAME                                      SYNCED   READY   STATUS</span>
-<span class="tl o">PostgresDatabase/orders-db (team-orders)  True     <span class="warn">False</span>   Creating: Unready resources: server</span>
-<span class="tl o">├─ FlexibleServer/orders-db-7k2lp         True     <span class="warn">False</span>   Creating</span>
-<span class="tl o">├─ FlexibleServerDatabase/orders-db-x9d   True     <span class="warn">False</span>   Waiting for server</span>
-<span class="tl o">└─ Secret/orders-db-connection            -        <span class="ok">True</span>    Available</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-</figure>
 
 ```yaml
 apiVersion: platform.example.com/v1alpha1

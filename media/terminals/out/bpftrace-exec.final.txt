@@ -1,0 +1,29 @@
+$ colima ssh -- sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf(
+"%-8d %s\n", pid, comm); }'
+Attaching 1 probe...
+49255    curl
+49256    curl
+49261    nc
+49262    sleep
+49263    nc
+49264    sleep
+49265    curl
+49266    curl
+49271    nc
+49273    sleep
+49272    nc
+49274    sleep
+49275    curl
+49276    curl
+49281    nc
+49282    nc
+49283    sleep
+49284    sleep
+49285    curl
+49286    curl
+49291    nc
+49292    nc
+49293    sleep
+49294    sleep
+49296    curl
+49295    curl

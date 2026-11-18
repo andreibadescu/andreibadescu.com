@@ -230,22 +230,49 @@ test.describe('devlog graphics', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('diagrams reveal and their arrows animate once in view', async ({ page }) => {
-    await page.goto('/devlog/graceful-termination');
+    await page.goto('/devlog/observability-in-practice');
     const figure = page.locator('figure.flow').first();
     await figure.scrollIntoViewIfNeeded();
     await expect(figure).toHaveClass(/is-in/);
     await expect(figure.locator('.flow-node').first()).toHaveCSS('opacity', '1', { timeout: 3000 });
-    const term = page.locator('figure.term').first();
-    await term.scrollIntoViewIfNeeded();
-    await expect(term).toHaveClass(/is-in/);
-    await expect(term.locator('.tl').last()).toHaveCSS('opacity', '1', { timeout: 5000 });
     expect(await figure.locator('.flow-edge i').first().evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('running');
+  });
+
+  test('explainers auto-play on screen and can be stepped through', async ({ page }) => {
+    await page.goto('/devlog/graceful-termination');
+    const ex = page.locator('[data-explainer]').first();
+    await ex.scrollIntoViewIfNeeded();
+    await expect(ex).toHaveClass(/is-playing/);
+    await expect(ex.locator('.ex-steps li.is-current')).toHaveCount(1);
+    await ex.locator('[data-ex="play"]').click();
+    await expect(ex).not.toHaveClass(/is-playing/);
+    await ex.locator('.ex-steps li').first().evaluate((el) => (el as HTMLElement).click());
+    await expect(ex).toHaveAttribute('data-step', '1');
+    await ex.locator('[data-ex="next"]').click();
+    await expect(ex).toHaveAttribute('data-step', '2');
+    await expect(ex.locator('.ex-steps li.is-current')).toHaveAttribute('value', '2');
+    await ex.locator('[data-ex="prev"]').click();
+    await expect(ex).toHaveAttribute('data-step', '1');
+  });
+
+  test('recorded terminal sessions play while visible and have a transcript', async ({ page }) => {
+    await page.goto('/devlog/cilium-in-practice');
+    const fig = page.locator('figure.video').first();
+    await fig.scrollIntoViewIfNeeded();
+    await expect.poll(() => fig.locator('video').evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 8000 }).toBe(true);
+    await expect(fig.locator('details.transcript pre')).toContainText('hubble observe');
   });
 });
 
 test('under reduced motion, diagrams are complete and the toolkit is a plain list', async ({ page }) => {
   await page.goto('/devlog/opentelemetry-from-zero-to-production');
   await expect(page.locator('figure.flow .flow-node').first()).toHaveCSS('opacity', '1');
+  await page.goto('/devlog/graceful-termination');
+  await expect(page.locator('[data-explainer]').first()).not.toHaveClass(/is-playing/);
+  await page.goto('/devlog/cilium-in-practice');
+  await page.locator('figure.video').first().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  expect(await page.locator('figure.video video').first().evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   await page.goto('/');
   await expect(page.locator('.marquee-track[aria-hidden="true"]')).toBeHidden();
   await expect(page.locator('.marquee-track').first()).toHaveCSS('animation-name', 'none');
@@ -267,4 +294,12 @@ test('articles have a cover, a centred reading column and an "On this page" rail
     await page.waitForTimeout(100);
   }
   await expect(page.locator('.toc-link[aria-current="true"]')).toHaveCount(1);
+});
+
+test('devlog cards show their photo, and every photo is credited', async ({ page }) => {
+  await page.goto('/devlog');
+  const cards = page.locator('main ol.border-t > li');
+  expect(await cards.locator('img').count()).toBe(await cards.count());
+  await page.goto('/devlog/credits');
+  expect(await page.locator('main li a[href*="commons.wikimedia.org"]').count()).toBeGreaterThan(20);
 });

@@ -71,14 +71,22 @@ The reverse is useful too: a [debug copy](/devlog/remote-debugging-containers) o
 
 Not everything speaks HTTP. For TCP protocols (a device protocol, Redis, SMTP, a custom binary format), `nc` lets you send exactly the bytes you want and see exactly what comes back.
 
-<figure class="term" data-reveal aria-label="Terminal: nc · xxd">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>nc · xxd</b></div>
-<pre><code><span class="tl c"><i>$</i> echo '7e01000a0102030405060708090a7e' | xxd -r -p | nc -w 3 127.0.0.1 9000 | xxd</span>
-<span class="tl o">00000000: <span class="ok">7e81 0002 0a00 7e</span>                        ~.....~</span>
-<span class="tl c"><i>$</i> printf 'PING\r\n' | nc -w 2 127.0.0.1 6379</span>
-<span class="tl o"><span class="ok">+PONG</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>Exact bytes in, exact bytes out: no client library in the way.</figcaption>
+<!-- terminal:raw-nc -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="540" poster="/media/terminals/raw-nc.jpg" aria-label="Terminal recording: Recorded in my lab: raw Redis commands with nc. PING answers +PONG, INFO returns the server section. No client library involved."><source src="/media/terminals/raw-nc.webm" type="video/webm"><source src="/media/terminals/raw-nc.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- sh -c "printf 'PING\r\n' | nc -w 2 redis 6379
+"
++PONG
+$ kubectl -n shop exec toolbox -- sh -c "printf 'INFO server\r\n' | nc -w 2 red
+is 6379 | head -5"
+$626
+# Server
+redis_version:7.4.12
+redis_git_sha1:00000000
+redis_git_dirty:0</code></pre></details>
+<figcaption>Recorded in my lab: raw Redis commands with nc. PING answers +PONG, INFO returns the server section. No client library involved.</figcaption>
 </figure>
+<!-- /terminal:raw-nc -->
 
 Plain text protocols:
 

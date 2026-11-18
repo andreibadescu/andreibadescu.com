@@ -1,0 +1,28 @@
+target: crossplane-v2
+after: The idea in one paragraph
+label: Explainer: Crossplane turns a team's PostgresDatabase into managed resources, creates them in Azure, reverts drift, and applies changes continuously
+replace: A team creates a PostgresDatabase
+---
+<svg viewBox="0 0 800 360" role="img" aria-label="A composite resource, a composition pipeline, managed resources and the Azure resource they represent, kept in sync by continuous reconciliation">
+<defs><path id="xr-1" d="M200,150 L280,150"/><path id="xr-2" d="M420,150 L500,150"/><path id="xr-3" d="M650,150 L690,150"/></defs>
+<g stroke="#c3cde0" stroke-width="2.5"><line x1="200" y1="150" x2="280" y2="150"/><line x1="420" y1="150" x2="500" y2="150"/><line x1="650" y1="150" x2="690" y2="150"/></g>
+<rect x="30" y="90" width="170" height="120" rx="12" fill="#ffffff" stroke="#2854d8" stroke-width="1.5"/>
+<text x="46" y="114" font-size="12" font-weight="700" fill="#171d2b">PostgresDatabase</text><text x="46" y="134" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">orders-db</text><text x="46" y="152" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">team-orders</text>
+<text x="46" y="186" font-size="12" font-weight="700" fill="#2854d8" font-family="IBM Plex Mono, monospace" data-to="5">size: medium</text><text x="46" y="186" font-size="12" font-weight="700" fill="#9a6700" font-family="IBM Plex Mono, monospace" data-from="6">size: large</text>
+<g data-from="2"><rect x="280" y="90" width="140" height="120" rx="12" fill="#ffffff" stroke="#9aa6bb"/><text x="350" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#171d2b">Composition</text><text x="350" y="140" text-anchor="middle" font-size="10.5" fill="#626c7d" font-family="IBM Plex Mono, monospace">patch-and-transform</text><text x="350" y="158" text-anchor="middle" font-size="10.5" fill="#626c7d" font-family="IBM Plex Mono, monospace">auto-ready</text><text x="350" y="188" text-anchor="middle" font-size="10.5" fill="#2854d8" font-family="IBM Plex Mono, monospace">medium → D2ds_v5</text></g>
+<g data-from="2"><rect x="500" y="70" width="150" height="160" rx="12" fill="#ffffff" stroke="#9aa6bb"/><text x="516" y="94" font-size="12" font-weight="700" fill="#171d2b">Managed resources</text>
+<g font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#171d2b"><text x="516" y="120">FlexibleServer</text><text x="516" y="160">Database</text><text x="516" y="200">Secret</text></g>
+<g font-size="10" font-family="IBM Plex Mono, monospace"><text x="516" y="136" fill="#9a6700" data-to="2">Creating…</text><text x="516" y="136" fill="#1a7f37" data-from="3" data-to="3">Ready</text><text x="516" y="136" fill="#cf222e" data-from="4" data-to="4">drift detected</text><text x="516" y="136" fill="#1a7f37" data-from="5" data-to="5">Synced · Ready</text><text x="516" y="136" fill="#9a6700" data-from="6">updating → D4ds_v5</text><text x="516" y="176" fill="#1a7f37" data-from="3">Ready</text><text x="516" y="216" fill="#1a7f37" data-from="2">Available</text></g></g>
+<g data-from="3"><rect x="690" y="100" width="90" height="100" rx="12" fill="#eff6ff" stroke="#0078d4"/><text x="735" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#0b4f8a">Azure</text>
+<g font-size="10" font-family="IBM Plex Mono, monospace" text-anchor="middle"><text x="735" y="160" fill="#1a7f37" data-to="3">D2ds_v5</text><text x="735" y="160" fill="#cf222e" data-from="4" data-to="4">B1ms ✎</text><text x="735" y="160" fill="#1a7f37" data-from="5" data-to="5">D2ds_v5 ↺</text><text x="735" y="160" fill="#9a6700" data-from="6">D4ds_v5</text></g></g>
+<g data-from="4" data-to="4"><text x="735" y="226" text-anchor="middle" font-size="10.5" fill="#cf222e">changed in the portal</text></g>
+<g fill="#2854d8"><circle r="4.5" data-from="1"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#xr-1"/></animateMotion></circle><circle r="4.5" data-from="2"><animateMotion dur="1.6s" begin="-0.5s" repeatCount="indefinite"><mpath href="#xr-2"/></animateMotion></circle><circle r="4.5" data-from="3"><animateMotion dur="1.6s" begin="-1s" repeatCount="indefinite"><mpath href="#xr-3"/></animateMotion></circle></g>
+<g data-from="3"><path d="M735,240 C735,320 115,320 115,220" fill="none" stroke="#2854d8" stroke-width="1.5" stroke-dasharray="5 6"/><text x="425" y="312" text-anchor="middle" font-size="11" fill="#2854d8" font-family="IBM Plex Mono, monospace">status flows back · reconcile runs again and again</text></g>
+</svg>
+---
+4000|<b>The team asks for a database</b> in its own namespace: three fields, no Azure details.
+5000|<b>The composition renders managed resources</b>: the platform's decisions (SKU for "medium", backups, networking) live here, not with the team.
+5000|<b>Providers create the real resources in Azure</b>, and their status flows back up to the team's object.
+5000|<b>Someone changes the SKU in the portal.</b> On the next reconcile, Crossplane sees that reality no longer matches the desired state.
+5000|<b>It puts it back.</b> Drift is corrected automatically, not discovered weeks later at the next plan.
+5000|<b>The team changes <code>size: large</code></b>, and the same loop updates the managed resource and scales the server.

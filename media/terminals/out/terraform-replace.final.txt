@@ -1,0 +1,22 @@
+$ terraform plan -var zone=2 -no-color | sed -n '/Terraform will perform/,/^Pla
+n:/p'
+Terraform will perform the following actions:
+
+  # terraform_data.database must be replaced
+-/+ resource "terraform_data" "database" {
+      ~ id               = "81e3a62b-eb2e-c4cf-1036-937831828277" -> (known aft
+er apply)
+      ~ input            = {
+            name = "psql-orders-prod"
+          ~ zone = "1" -> "2"
+        }
+      ~ output           = {
+          - name = "psql-orders-prod"
+          - zone = "1"
+        } -> (known after apply)
+      ~ triggers_replace = [
+          ~ "1" -> "2",
+        ]
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.

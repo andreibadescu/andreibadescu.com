@@ -72,17 +72,6 @@ What changes is everything **on the node**:
 - I migrate with a **new node pool**, not in place: add an Azure Linux or AL2023 pool, cordon and drain the old pool (with [PodDisruptionBudgets](/devlog/poddisruptionbudget) in place), watch for a few days, then delete the old one.
 - And I put the end-of-life dates in the team calendar. Both clouds gave plenty of warning for Azure Linux 2.0 and Amazon Linux 2. Nobody should be surprised by them.
 
-<figure class="term" data-reveal aria-label="Terminal: az aks nodepool list">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>az aks nodepool list</b></div>
-<pre><code><span class="tl c"><i>$</i> az aks nodepool list -g rg-platform --cluster-name aks-prod -o table --query "[].{Name:name, OsSku:osSku, Version:orchestratorVersion, Count:count}"</span>
-<span class="tl o">Name    OsSku       Version    Count</span>
-<span class="tl o">------  ----------  ---------  -------</span>
-<span class="tl o">system  <span class="ok">AzureLinux</span>  1.37.1     3</span>
-<span class="tl o">azl3    <span class="ok">AzureLinux</span>  1.37.1     6</span>
-<span class="tl o">legacy  <span class="warn">Ubuntu</span>      1.37.1     2</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>Mid-migration: a new Azure Linux pool next to the Ubuntu pool being drained.</figcaption>
-</figure>
-
 ## The short version
 
 - Azure Linux 3.0 on AKS and AL2023 on EKS are minimal, cloud-tuned, RPM-based container hosts.

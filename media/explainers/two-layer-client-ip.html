@@ -1,0 +1,25 @@
+target: two-layer-load-balancer-architecture
+after: Getting the client IP right
+label: Explainer: with externalTrafficPolicy Cluster the client IP is lost to SNAT; with Local, health checks keep traffic on nodes that run a proxy pod and the client IP is preserved
+---
+<svg viewBox="0 0 800 340" role="img" aria-label="A client reaches a cloud load balancer, two nodes, and a proxy pod on one of them, showing which source IP the proxy sees">
+<defs><path id="ip-c" d="M96,150 L304,150 L360,112 L560,112 L560,200"/><path id="ip-l" d="M96,150 L304,150 L360,222 L540,222"/><path id="ip-l2" d="M96,150 L304,150 L360,90 L640,90"/></defs>
+<line x1="96" y1="150" x2="196" y2="150" stroke="#c3cde0" stroke-width="2.5"/>
+<image href="/devlog/icons/k8s/user.svg" x="40" y="122" width="56" height="56"/>
+<text x="68" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#171d2b">client</text><text x="68" y="212" text-anchor="middle" font-size="10.5" fill="#626c7d" font-family="IBM Plex Mono, monospace">203.0.113.7</text>
+<rect x="360" y="40" width="380" height="96" rx="12" fill="#ffffff" stroke="#9aa6bb"/><rect x="360" y="170" width="380" height="110" rx="12" fill="#ffffff" stroke="#9aa6bb"/>
+<rect x="360" y="40" width="380" height="96" rx="12" fill="#f1f3f7" stroke="#cf222e" stroke-dasharray="6 6" data-from="2" data-to="2"/>
+<image href="/devlog/icons/k8s/node.svg" x="372" y="50" width="28" height="28"/><image href="/devlog/icons/k8s/node.svg" x="372" y="180" width="28" height="28"/>
+<g font-size="12" font-weight="600" fill="#171d2b"><text x="406" y="69">node-1 · no proxy pod</text><text x="406" y="199">node-2</text></g>
+<image href="/devlog/icons/k8s/pod.svg" x="540" y="198" width="50" height="50"/><text x="565" y="266" text-anchor="middle" font-size="11" font-weight="600" fill="#171d2b">proxy pod</text>
+<g data-to="1"><path d="M304,150 L360,112 L560,112 L560,198" fill="none" stroke="#c3cde0" stroke-width="2.5"/><circle r="5" fill="#9a6700"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#ip-c"/></animateMotion></circle><text x="580" y="128" font-size="10.5" fill="#9a6700" font-family="IBM Plex Mono, monospace">SNAT → 10.240.0.4</text><rect x="604" y="210" width="126" height="40" rx="8" fill="#ffebe9" stroke="#cf222e"/><text x="667" y="226" text-anchor="middle" font-size="10" fill="#82071e">proxy sees</text><text x="667" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#82071e" font-family="IBM Plex Mono, monospace">10.240.0.4</text></g>
+<g data-from="2"><path d="M304,150 L360,222 L540,222" fill="none" stroke="#c3cde0" stroke-width="2.5"/><circle r="5" fill="#1a7f37"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#ip-l"/></animateMotion></circle><rect x="604" y="210" width="126" height="40" rx="8" fill="#dafbe1" stroke="#1a7f37"/><text x="667" y="226" text-anchor="middle" font-size="10" fill="#116329">proxy sees</text><text x="667" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#116329" font-family="IBM Plex Mono, monospace">203.0.113.7</text></g>
+<g data-from="2" data-to="2"><text x="406" y="104" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace">health check fails → no traffic sent here</text></g>
+<g data-from="3"><path d="M304,150 L360,90 L640,90" fill="none" stroke="#c3cde0" stroke-width="2.5"/><image href="/devlog/icons/k8s/pod.svg" x="640" y="64" width="46" height="46"/><circle r="5" fill="#1a7f37"><animateMotion dur="2.2s" begin="-1.1s" repeatCount="indefinite"><mpath href="#ip-l2"/></animateMotion></circle><text x="406" y="122" font-size="11" fill="#1a7f37" font-family="IBM Plex Mono, monospace">proxy pod here too → healthy, client IP kept</text></g>
+<rect x="196" y="120" width="108" height="60" rx="10" fill="#ffffff" stroke="#9aa6bb"/><text x="250" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#171d2b">Cloud LB</text><text x="250" y="164" text-anchor="middle" font-size="10" fill="#626c7d" font-family="IBM Plex Mono, monospace">L4</text>
+<g font-size="11" font-family="IBM Plex Mono, monospace"><text x="40" y="318" fill="#9a6700" data-to="1">externalTrafficPolicy: Cluster</text><text x="40" y="318" fill="#1a7f37" data-from="2">externalTrafficPolicy: Local</text></g>
+</svg>
+---
+5000|<b>Cluster policy (the default).</b> The load balancer may send the connection to node-1, which has no proxy pod. node-1 forwards it to node-2 and SNATs it so replies return the same way. The client's IP is gone.
+5500|<b>Local policy.</b> Nodes only forward to proxy pods on themselves. The load balancer's health check fails on node-1, so traffic only lands on nodes with a proxy pod, with no SNAT and the real client IP intact.
+5000|<b>Spread the proxy pods</b> across nodes (topology spread constraints), so every node passes the health check and load stays balanced.

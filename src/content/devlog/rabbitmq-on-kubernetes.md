@@ -95,17 +95,6 @@ Things I check on every cluster:
 
 My checklist, in order:
 
-<figure class="term" data-reveal aria-label="Terminal: rabbitmqctl list_queues">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>rabbitmqctl list_queues</b></div>
-<pre><code><span class="tl c"><i>$</i> rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers</span>
-<span class="tl o">Listing queues for vhost / ...</span>
-<span class="tl o">name            messages_ready  messages_unacknowledged  consumers</span>
-<span class="tl o">orders          <span class="warn">184213</span>          <span class="warn">20</span>                       1</span>
-<span class="tl o">orders.dlq      <span class="err">37</span>              0                        0</span>
-<span class="tl o">notifications   0               3                        4</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>One consumer, prefetch full, and a dead letter queue nobody is watching.</figcaption>
-</figure>
-
 1. **Are consumers connected?** Management UI or `rabbitmqctl list_consumers`. Zero consumers means the problem is the app, not the broker.
 2. **Unacked count.** If messages are delivered but not acked, consumers are stuck or slow. Look at their logs and their downstream dependencies.
 3. **Publish rate vs deliver rate.** If publishers suddenly doubled, you need more consumers, not a bigger broker.

@@ -21,6 +21,22 @@ Rule of thumb: **sockets, use ss. Anything about files, use lsof.**
 ss -ltnp
 ```
 
+<!-- terminal:ss-listen -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" poster="/media/terminals/ss-listen.jpg" aria-label="Terminal recording: Recorded in my lab: ss -ltn inside the api pod&#x27;s network namespace. nginx listens on port 80 for IPv4 and IPv6."><source src="/media/terminals/ss-listen.webm" type="video/webm"><source src="/media/terminals/ss-listen.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- sh -
+c 'sleep 2; ss -ltn'
+y be because the container runtime doesn't support this feature.
+ncluding credentials and sensitive information passed through the command promp
+t.
+State     Recv-Q    Send-Q       Local Address:Port       Peer Address:Port
+LISTEN    0         511                0.0.0.0:80              0.0.0.0:*
+LISTEN    0         511                   [::]:80                 [::]:*
+if it is still running</code></pre></details>
+<figcaption>Recorded in my lab: ss -ltn inside the api pod's network namespace. nginx listens on port 80 for IPv4 and IPv6.</figcaption>
+</figure>
+<!-- /terminal:ss-listen -->
+
 - `-l` listening sockets, `-t` TCP (`-u` for UDP), `-n` numeric (don't resolve names, much faster), `-p` show the process.
 
 ```text
@@ -68,17 +84,6 @@ ss -s
 ## What files does this process have open?
 
 This is lsof territory:
-
-<figure class="term" data-reveal aria-label="Terminal: df vs du vs lsof">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>df vs du vs lsof</b></div>
-<pre><code><span class="tl c"><i>$</i> df -h /</span>
-<span class="tl o">Filesystem      Size  Used Avail Use% Mounted on</span>
-<span class="tl o">/dev/sda1        30G   30G     0 <span class="err">100%</span> /</span>
-<span class="tl c"><i>$</i> sudo lsof -nP +L1</span>
-<span class="tl o">COMMAND  PID USER  FD   TYPE DEVICE    SIZE/OFF NLINK  NODE NAME</span>
-<span class="tl o">java    1873 app   7w   REG    8,1 <span class="err">27917287424</span>     0 52410 /var/log/app/app.log <span class="err">(deleted)</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>A deleted 26 GB log file, still held open by the process that wrote it.</figcaption>
-</figure>
 
 ```bash
 lsof -p 1                 # everything process 1 has open

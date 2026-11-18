@@ -17,16 +17,28 @@ Same story with `gdb -p`, `dlv attach`, `py-spy dump` or even reading `/proc/1/e
 
 `ptrace(2)` is the system call that lets one process observe and control another: read and write its memory and registers, stop it, single-step it, intercept its system calls. It's how debuggers and `strace` work.
 
-<figure class="term" data-reveal aria-label="Terminal: strace in a debug container">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>strace in a debug container</b></div>
-<pre><code><span class="tl c"><i>$</i> kubectl debug -it pod/orders-7f9c --image=nicolaka/netshoot --target=orders --profile=baseline -- strace -p 1</span>
-<span class="tl o">strace: attach: ptrace(PTRACE_SEIZE, 1): <span class="err">Operation not permitted</span></span>
-<span class="tl c"><i>$</i> kubectl debug -it pod/orders-7f9c --image=nicolaka/netshoot --target=orders --profile=general -- strace -f -p 1 -e trace=network</span>
-<span class="tl o">strace: Process 1 attached with 12 threads</span>
-<span class="tl o">[pid 31] accept4(7, {sa_family=AF_INET, sin_port=htons(51834), sin_addr=inet_addr("10.244.1.17")}, [16], SOCK_CLOEXEC) = 12</span>
-<span class="tl o">[pid 31] recvfrom(12, "GET /api/orders HTTP/1.1\r\nHost"..., 4096, 0, NULL, NULL) = <span class="ok">142</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>Same command, two profiles: baseline drops SYS_PTRACE, general adds it.</figcaption>
+<!-- terminal:strace-profiles -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="900" poster="/media/terminals/strace-profiles.jpg" aria-label="Terminal recording: Recorded in my lab: the same strace, first with the baseline debug profile (no SYS_PTRACE: Operation not permitted), then with general (attached)."><source src="/media/terminals/strace-profiles.webm" type="video/webm"><source src="/media/terminals/strace-profiles.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=bas
+eline -- sh -c 'sleep 1; apk add -q strace; strace -p 1'
+y be because the container runtime doesn't support this feature.
+ncluding credentials and sensitive information passed through the command promp
+t.
+strace: attach: ptrace(PTRACE_SEIZE, 1): Operation not permitted
+if it is still running
+$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=gen
+eral -- sh -c 'sleep 1; apk add -q strace; timeout 3 strace -p 1'
+y be because the container runtime doesn't support this feature.
+ncluding credentials and sensitive information passed through the command promp
+t.
+strace: Process 1 attached
+rt_sigsuspend([], 8strace: Process 1 detached
+ &lt;detached ...&gt;
+if it is still running</code></pre></details>
+<figcaption>Recorded in my lab: the same strace, first with the baseline debug profile (no SYS_PTRACE: Operation not permitted), then with general (attached).</figcaption>
 </figure>
+<!-- /terminal:strace-profiles -->
 
 Which also makes it one of the most powerful things a process can do. With ptrace on a target you can:
 

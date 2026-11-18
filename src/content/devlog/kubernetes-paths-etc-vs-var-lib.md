@@ -34,17 +34,40 @@ Here's the map for a kubeadm-built node.
     └── etcd/                  # etcd's own CA and certificates
 ```
 
-<figure class="term" data-reveal aria-label="Terminal: kubeadm certs check-expiration">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kubeadm certs check-expiration</b></div>
-<pre><code><span class="tl c"><i>$</i> sudo kubeadm certs check-expiration</span>
-<span class="tl o">CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFICATE AUTHORITY</span>
-<span class="tl o">admin.conf                 Jun 02, 2027 09:14 UTC   <span class="ok">197d</span>            ca</span>
-<span class="tl o">apiserver                  Jun 02, 2027 09:14 UTC   <span class="ok">197d</span>            ca</span>
-<span class="tl o">apiserver-etcd-client      Jun 02, 2027 09:14 UTC   <span class="ok">197d</span>            etcd-ca</span>
-<span class="tl o">front-proxy-client         Jun 02, 2027 09:14 UTC   <span class="ok">197d</span>            front-proxy-ca</span>
-<span class="tl o">CERTIFICATE AUTHORITY   EXPIRES                  RESIDUAL TIME</span>
-<span class="tl o">ca                      May 31, 2036 09:14 UTC   9y</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<!-- terminal:kubeadm-certs -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="960" poster="/media/terminals/kubeadm-certs.jpg" aria-label="Terminal recording: Recorded in my lab, on the kind control-plane node: the static pod manifests and kubeadm&#x27;s certificate expiry table."><source src="/media/terminals/kubeadm-certs.webm" type="video/webm"><source src="/media/terminals/kubeadm-certs.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ docker exec devlog-control-plane ls /etc/kubernetes/manifests
+etcd.yaml
+kube-apiserver.yaml
+kube-controller-manager.yaml
+kube-scheduler.yaml
+$ docker exec devlog-control-plane kubeadm certs check-expiration 2&gt;/dev/null |
+ sed -n '3,22p'
+&#10;CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFICATE
+ AUTHORITY   EXTERNALLY MANAGED
+admin.conf                 Nov 18, 2027 14:09 UTC   364d            ca
+             no
+apiserver                  Nov 18, 2027 14:09 UTC   364d            ca
+             no
+apiserver-etcd-client      Nov 18, 2027 14:09 UTC   364d            etcd-ca
+             no
+apiserver-kubelet-client   Nov 18, 2027 14:09 UTC   364d            ca
+             no
+controller-manager.conf    Nov 18, 2027 14:09 UTC   364d            ca
+             no
+etcd-healthcheck-client    Nov 18, 2027 14:09 UTC   364d            etcd-ca
+             no
+etcd-peer                  Nov 18, 2027 14:09 UTC   364d            etcd-ca
+             no
+etcd-server                Nov 18, 2027 14:09 UTC   364d            etcd-ca
+             no
+front-proxy-client         Nov 18, 2027 14:09 UTC   364d            front-proxy
+-ca          no
+scheduler.conf             Nov 18, 2027 14:09 UTC   364d            ca</code></pre></details>
+<figcaption>Recorded in my lab, on the kind control-plane node: the static pod manifests and kubeadm's certificate expiry table.</figcaption>
 </figure>
+<!-- /terminal:kubeadm-certs -->
 
 - `manifests/` is where the control plane comes from. I wrote a whole post about [mirror pods and static pods](/devlog/mirror-pods).
 - `pki/` is the first stop for "x509: certificate has expired". Check with:

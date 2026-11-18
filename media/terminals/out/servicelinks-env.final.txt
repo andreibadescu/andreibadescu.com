@@ -1,0 +1,8 @@
+$ kubectl -n preview exec app -- sh -c 'env | grep -c _SERVICE_HOST'
+62
+$ kubectl -n preview exec app -- sh -c 'env | grep ^REDIS_PORT'
+REDIS_PORT=tcp://10.96.139.18:6379
+REDIS_PORT_6379_TCP_ADDR=10.96.139.18
+REDIS_PORT_6379_TCP_PORT=6379
+REDIS_PORT_6379_TCP_PROTO=tcp
+REDIS_PORT_6379_TCP=tcp://10.96.139.18:6379

@@ -13,18 +13,32 @@ Here's the ladder I climb, from least to most invasive.
 
 An ephemeral container is a temporary container added to a running pod. It shares the pod's network namespace, and with `--target` it also shares the **process namespace** of one container.
 
-<figure class="term" data-reveal aria-label="Terminal: kubectl debug --target">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kubectl debug --target</b></div>
-<pre><code><span class="tl c"><i>$</i> kubectl debug -it pod/payments-5d8f9 --image=busybox:1.36 --target=payments --profile=general</span>
-<span class="tl o">Targeting container "payments". If you don't see processes from this container it may be because the container runtime doesn't support this feature.</span>
-<span class="tl o">Defaulting debug container name to debugger-k2x9q.</span>
-<span class="tl c"><i>/ #</i> ps aux</span>
-<span class="tl o">PID   USER     TIME  COMMAND</span>
-<span class="tl o">    1 10001     2:41 <span class="hl">/app/payments --config /etc/payments/config.yaml</span></span>
-<span class="tl o">   23 root      0:00 sh</span>
-<span class="tl c"><i>/ #</i> ls /proc/1/root/etc/payments/</span>
-<span class="tl o">config.yaml  tls.crt  tls.key</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<!-- terminal:debug-ephemeral -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/debug-ephemeral.jpg" aria-label="Terminal recording: Recorded in my lab: a busybox debug container targeting nginx sees its processes (the nginx master is PID 1) and its files through /proc/1/root."><source src="/media/terminals/debug-ephemeral.webm" type="video/webm"><source src="/media/terminals/debug-ephemeral.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=busybox:1.36 --target=api -- sh -c 'sl
+eep 2; ps; ls /proc/1/root/etc/nginx/'
+y be because the container runtime doesn't support this feature.
+ncluding credentials and sensitive information passed through the command promp
+t.
+PID   USER     TIME  COMMAND
+    1 root      0:00 nginx: master process nginx -g daemon off;
+   37 101       0:00 nginx: worker process
+   38 101       0:00 nginx: worker process
+   39 101       0:00 nginx: worker process
+   40 101       0:00 nginx: worker process
+   41 101       0:00 nginx: worker process
+   42 101       0:00 nginx: worker process
+   43 101       0:00 nginx: worker process
+   44 101       0:00 nginx: worker process
+  186 root      0:00 sh -c sleep 2; ps; ls /proc/1/root/etc/nginx/
+  199 root      0:00 ps
+conf.d          fastcgi_params  modules         scgi_params
+fastcgi.conf    mime.types      nginx.conf      uwsgi_params
+if it is still running</code></pre></details>
+<figcaption>Recorded in my lab: a busybox debug container targeting nginx sees its processes (the nginx master is PID 1) and its files through /proc/1/root.</figcaption>
 </figure>
+<!-- /terminal:debug-ephemeral -->
 
 ```bash
 kubectl debug -it pod/payments-5d8f9 \

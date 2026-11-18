@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -13,6 +13,15 @@ const posts = readdirSync(dir)
   });
 
 describe('devlog', () => {
+  it('keeps raw HTML figures free of blank lines, which would end the HTML block in Markdown', () => {
+    for (const p of posts) for (const fig of p.text.match(/<figure[\s\S]*?<\/figure>/g) ?? []) expect(fig, p.slug).not.toMatch(/\n[ \t]*\n/);
+  });
+
+  it('references only media files that exist', () => {
+    for (const p of posts)
+      for (const [, path] of p.text.matchAll(/(?:src|poster|href)="(\/(?:media|devlog\/icons)\/[^"]+)"/g)) expect(existsSync(join(process.cwd(), 'public', path!)), `${p.slug}: ${path}`).toBe(true);
+  });
+
   it('uses URL-safe file names', () => {
     for (const p of posts) expect(p.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });

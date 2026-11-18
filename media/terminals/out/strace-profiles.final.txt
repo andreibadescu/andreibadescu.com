@@ -1,0 +1,28 @@
+$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=bas
+eline -- sh -c 'sleep 1; apk add -q strace; strace -p 1'
+Targeting container "api". If you don't see processes from this container it ma
+y be because the container runtime doesn't support this feature.
+Defaulting debug container name to debugger-9s524.
+All commands and output from this session will be recorded in container logs, i
+ncluding credentials and sensitive information passed through the command promp
+t.
+If you don't see a command prompt, try pressing enter.
+strace: attach: ptrace(PTRACE_SEIZE, 1): Operation not permitted
+Session ended, the ephemeral container will not be restarted but may be reattac
+hed using 'kubectl attach api-74cbf7b5c-cfstp -c debugger-9s524 -n shop -i -t'
+if it is still running
+$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=gen
+eral -- sh -c 'sleep 1; apk add -q strace; timeout 3 strace -p 1'
+Targeting container "api". If you don't see processes from this container it ma
+y be because the container runtime doesn't support this feature.
+Defaulting debug container name to debugger-nbbrh.
+All commands and output from this session will be recorded in container logs, i
+ncluding credentials and sensitive information passed through the command promp
+t.
+If you don't see a command prompt, try pressing enter.
+strace: Process 1 attached
+rt_sigsuspend([], 8strace: Process 1 detached
+ <detached ...>
+Session ended, the ephemeral container will not be restarted but may be reattac
+hed using 'kubectl attach api-74cbf7b5c-cfstp -c debugger-nbbrh -n shop -i -t'
+if it is still running

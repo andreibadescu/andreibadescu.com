@@ -42,15 +42,26 @@ The kubelet watches the directory (and re-checks it periodically, every 20 secon
 
 To make static pods visible, the kubelet creates a **mirror pod** for each one in the API server: a read-only reflection of the pod it's running. The name gets the node name appended (`kube-apiserver-cp-1`), and the object carries annotations that give it away:
 
-<figure class="term" data-reveal aria-label="Terminal: deleting a mirror pod">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>deleting a mirror pod</b></div>
-<pre><code><span class="tl c"><i>$</i> kubectl delete pod -n kube-system kube-apiserver-cp-1</span>
-<span class="tl o">pod "kube-apiserver-cp-1" deleted</span>
-<span class="tl c"><i>$</i> kubectl get pod -n kube-system kube-apiserver-cp-1</span>
-<span class="tl o">NAME                  READY   STATUS    RESTARTS   AGE</span>
-<span class="tl o">kube-apiserver-cp-1   1/1     Running   0          <span class="hl">3s</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>The mirror object comes back in seconds; the API server never stopped.</figcaption>
+<!-- terminal:mirror-pod -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" poster="/media/terminals/mirror-pod.jpg" aria-label="Terminal recording: Recorded in my lab: deleting the kube-apiserver mirror pod. The object goes Terminating while the API server keeps answering, and about a minute later the kubelet has created a new mirror object."><source src="/media/terminals/mirror-pod.webm" type="video/webm"><source src="/media/terminals/mirror-pod.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
+NAME                                  READY   STATUS    RESTARTS   AGE
+kube-apiserver-devlog-control-plane   1/1     Running   0          34m
+$ kubectl -n kube-system delete pod kube-apiserver-devlog-control-plane --wait=
+false
+pod "kube-apiserver-devlog-control-plane" deleted from kube-system namespace
+$ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
+NAME                                  READY   STATUS        RESTARTS   AGE
+kube-apiserver-devlog-control-plane   1/1     Terminating   0          34m
+$ sleep 70
+$ # about 70 seconds later
+$ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
+NAME                                  READY   STATUS    RESTARTS   AGE
+kube-apiserver-devlog-control-plane   1/1     Running   0          51s</code></pre></details>
+<figcaption>Recorded in my lab: deleting the kube-apiserver mirror pod. The object goes Terminating while the API server keeps answering, and about a minute later the kubelet has created a new mirror object.</figcaption>
 </figure>
+<!-- /terminal:mirror-pod -->
 
 ```yaml
 metadata:

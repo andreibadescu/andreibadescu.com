@@ -1,0 +1,30 @@
+target: how-containers-are-created
+after: Three kernel features
+label: Explainer: an ordinary process becomes a container by adding PID, network and mount namespaces, a new root filesystem, cgroup limits, and dropped capabilities
+---
+<svg viewBox="0 0 800 360" role="img" aria-label="A process surrounded by successive isolation layers, with a panel describing what the process can see at each step">
+<rect x="40" y="30" width="420" height="300" rx="16" fill="#ffffff" stroke="#e2e6ed"/>
+<text x="56" y="54" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">host kernel</text>
+<rect x="64" y="66" width="372" height="248" rx="14" fill="#f6f8fa" stroke="#7c3aed" stroke-width="1.5" data-from="6"/><text x="80" y="86" font-size="10.5" fill="#7c3aed" font-family="IBM Plex Mono, monospace" data-from="6">capabilities dropped · seccomp</text>
+<rect x="84" y="96" width="332" height="206" rx="12" fill="#fff8e6" stroke="#9a6700" stroke-width="1.5" data-from="5"/><text x="100" y="116" font-size="10.5" fill="#9a6700" font-family="IBM Plex Mono, monospace" data-from="5">cgroup · memory.max 256Mi · cpu.max 0.5</text>
+<rect x="104" y="126" width="292" height="164" rx="10" fill="#eef4ff" stroke="#2854d8" stroke-width="1.5" data-from="4"/><text x="120" y="146" font-size="10.5" fill="#2854d8" font-family="IBM Plex Mono, monospace" data-from="4">mnt ns + pivot_root · image layers</text>
+<rect x="124" y="156" width="252" height="122" rx="10" fill="#effaf2" stroke="#1a7f37" stroke-width="1.5" data-from="3"/><text x="140" y="176" font-size="10.5" fill="#1a7f37" font-family="IBM Plex Mono, monospace" data-from="3">net ns · lo + eth0 (veth)</text>
+<rect x="144" y="186" width="212" height="80" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5" data-from="2"/><text x="160" y="206" font-size="10.5" fill="#cf222e" font-family="IBM Plex Mono, monospace" data-from="2">pid ns</text>
+<rect x="190" y="216" width="120" height="38" rx="8" fill="#171d2b"/><text x="250" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="IBM Plex Mono, monospace">/app/server</text>
+<g font-size="12" fill="#36404f">
+<text x="490" y="60" font-size="13" font-weight="700" fill="#171d2b">What the process sees</text>
+<g data-to="1"><text x="490" y="92">• every process on the host</text><text x="490" y="116">• the host's network interfaces</text><text x="490" y="140">• the host's whole filesystem</text><text x="490" y="164">• all of root's powers, no limits</text></g>
+<g data-from="2" data-to="2"><text x="490" y="92">• it is PID 1</text><text x="490" y="116">• ps shows only itself</text><text x="490" y="140">• still the host network and files</text></g>
+<g data-from="3" data-to="3"><text x="490" y="92">• only lo, until the CNI</text><text x="490" y="116">  plugs in eth0: 10.244.1.17</text><text x="490" y="140">• its own routes and iptables</text></g>
+<g data-from="4" data-to="4"><text x="490" y="92">• / is the image's filesystem</text><text x="490" y="116">• overlayfs: read-only layers</text><text x="490" y="140">  + one writable layer</text><text x="490" y="164">• the old root is unmounted</text></g>
+<g data-from="5" data-to="5"><text x="490" y="92">• memory capped at 256Mi:</text><text x="490" y="116">  above it, the OOM killer</text><text x="490" y="140">• half a CPU, then throttled</text></g>
+<g data-from="6"><text x="490" y="92">• root, but without most powers</text><text x="490" y="116">• dangerous syscalls filtered</text><text x="490" y="152" font-weight="700" fill="#171d2b">That's a container:</text><text x="490" y="176">a normal process, same kernel,</text><text x="490" y="200">with a restricted view.</text></g>
+</g>
+</svg>
+---
+4000|<b>An ordinary process</b> sees everything on the host: every process, every interface, the whole filesystem.
+4500|<b>A new PID namespace.</b> The process is PID 1 and can only see itself and its children.
+4500|<b>A new network namespace.</b> At first it only has a loopback interface; the CNI plugin adds eth0 through a veth pair and gives it the pod's IP.
+5000|<b>A new mount namespace and pivot_root.</b> The image's layers, stacked with overlayfs, become the root filesystem.
+4500|<b>cgroups set the limits.</b> This is what your Kubernetes requests and limits turn into, and where OOM kills come from.
+5500|<b>Capabilities dropped, syscalls filtered.</b> What's left is a container: still a normal process on the same kernel, with a restricted view.

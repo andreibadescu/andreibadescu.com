@@ -1,109 +1,106 @@
 ---
 /**
- * A generated cover for a devlog post: a small circuit-like network on a grid, the post's topic icon in the
- * middle, and packets travelling along the traces. Seeded by the slug, so every post gets its own layout,
- * and the same one on every build. Decorative only: the title and text carry the meaning.
+ * Article banner: a brand panel on the left (simple-icons glyph, CC0) and a small architecture scene on the
+ * right built from the official Kubernetes icons, with packets travelling along the connections.
+ * Scenes are defined per post in src/data/banners.ts. Decorative: the title and text carry the meaning.
  */
-import { topicIcon } from '@/lib/topics';
+import Blocks from '@lucide/astro/icons/blocks';
+import Cloud from '@lucide/astro/icons/cloud';
+import Cpu from '@lucide/astro/icons/cpu';
+import Gauge from '@lucide/astro/icons/gauge';
+import * as si from 'simple-icons';
+import { type Brand, bannerFor } from '@/data/banners';
 
 interface Props {
   slug: string;
-  tags: string[];
 }
 
-const { slug, tags } = Astro.props;
-const Icon = topicIcon(tags);
+const { slug } = Astro.props;
+const { brand, caption, scene } = bannerFor(slug);
 
-// Small deterministic PRNG (mulberry32) seeded from the slug.
-let seed = [...slug].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0, 2166136261);
-const rand = () => {
-  seed = (seed + 0x6d2b79f5) >>> 0;
-  let t = seed;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+const simple: Partial<Record<Brand, keyof typeof si>> = {
+  kubernetes: 'siKubernetes', cilium: 'siCilium', argo: 'siArgo', opentelemetry: 'siOpentelemetry', prometheus: 'siPrometheus',
+  grafana: 'siGrafana', linux: 'siLinux', terraform: 'siTerraform', rabbitmq: 'siRabbitmq', wireshark: 'siWireshark',
+  containerd: 'siContainerd', cncf: 'siCncf', gnubash: 'siGnubash',
 };
+const custom: Partial<Record<Brand, { title: string; hex: string; Icon: typeof Cloud }>> = {
+  azure: { title: 'Microsoft Azure', hex: '3B9BFF', Icon: Cloud },
+  aws: { title: 'AWS', hex: 'FF9900', Icon: Cloud },
+  ebpf: { title: 'eBPF', hex: 'F2B705', Icon: Cpu },
+  crossplane: { title: 'Crossplane', hex: 'F7B94B', Icon: Blocks },
+  sre: { title: 'Site Reliability', hex: '7AA2FF', Icon: Gauge },
+};
+const icon = simple[brand] ? (si[simple[brand]!] as { title: string; hex: string; path: string }) : undefined;
+const meta = icon ?? custom[brand]!;
+// Very dark brand colours (black logos) are drawn white on the dark tile.
+const lum = (hex: string) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+const glyph = lum(meta.hex) < 0.25 ? '#ffffff' : `#${meta.hex}`;
+const CustomIcon = custom[brand]?.Icon;
 
-const STEP = 60;
-const COLS = 13;
-const ROWS = 5;
-const at = (c: number, r: number) => ({ x: 30 + c * STEP, y: 30 + r * STEP });
-// The icon sits in the middle; traces route around it.
-const blocked = (c: number, r: number) => c >= 5 && c <= 7 && r >= 1 && r <= 3;
-
-type Edge = { a: [number, number]; b: [number, number] };
-const edges: Edge[] = [];
-const nodes = new Map<string, [number, number]>();
-const key = (c: number, r: number) => `${c},${r}`;
-for (let trace = 0; trace < 5; trace++) {
-  let c = Math.floor(rand() * COLS);
-  let r = Math.floor(rand() * ROWS);
-  if (blocked(c, r)) c = rand() < 0.5 ? 2 : 10;
-  nodes.set(key(c, r), [c, r]);
-  for (let step = 0; step < 6; step++) {
-    const dirs = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).filter(([dc, dr]) => {
-      const nc = c + dc;
-      const nr = r + dr;
-      return nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && !blocked(nc, nr);
-    });
-    const [dc, dr] = dirs[Math.floor(rand() * dirs.length)]!;
-    edges.push({ a: [c, r], b: [c + dc, r + dr] });
-    c += dc;
-    r += dr;
-    nodes.set(key(c, r), [c, r]);
-  }
-}
-// Connect a few traces to the icon, so the picture has a centre.
-for (const [c, r] of [[4, 2], [8, 2], [6, 0], [6, 4]] as const) {
-  if (rand() < 0.75) {
-    const inward: [number, number] = c === 4 ? [5, 2] : c === 8 ? [7, 2] : r === 0 ? [6, 1] : [6, 3];
-    edges.push({ a: [c, r], b: inward });
-    nodes.set(key(c, r), [c, r]);
-  }
-}
-const uniqueEdges = [...new Map(edges.map((e) => [[key(...e.a), key(...e.b)].sort().join('|'), e])).values()];
-const packets = uniqueEdges
-  .filter(() => rand() < 0.35)
-  .slice(0, 7)
-  .map((e, i) => {
-    const [dc, dr] = [e.b[0] - e.a[0], e.b[1] - e.a[1]];
-    const dir = dc === 1 ? 'r' : dc === -1 ? 'l' : dr === 1 ? 'd' : 'u';
-    return { ...at(...e.a), dir, delay: (i % 6) + 1 };
-  });
-const nodeList = [...nodes.values()].map(([c, r], i) => ({ ...at(c, r), accent: rand() < 0.22, blink: i % 4 === 0 ? (i % 6) + 1 : 0 }));
-const center = at(6, 2);
+const cols = scene.map((c) => (Array.isArray(c) ? c : [c]));
+const X0 = 520;
+const X1 = 1075;
+const cx = (i: number) => (cols.length === 1 ? (X0 + X1) / 2 : X0 + (i * (X1 - X0)) / (cols.length - 1));
+const size = (m: number) => (m >= 3 ? 62 : 80);
+const cy = (j: number, m: number) => 196 + (j - (m - 1) / 2) * (m >= 3 ? 104 : 136);
+const nodes = cols.flatMap((col, i) => col.map((node, j) => ({ ...node, x: cx(i), y: cy(j, col.length), s: size(col.length), col: i })));
+const edges = cols.slice(0, -1).flatMap((col, i) => {
+  const next = cols[i + 1]!;
+  return col.flatMap((_, j) =>
+    next
+      .map((__, k) => ({ j, k }))
+      .filter(({ k }) => col.length === 1 || next.length === 1 || k === j)
+      .map(({ k }) => {
+        const a = { x: cx(i), y: cy(j, col.length), s: size(col.length) };
+        const b = { x: cx(i + 1), y: cy(k, next.length), s: size(next.length) };
+        return `M${a.x + a.s / 2 + 10},${a.y} L${b.x - b.s / 2 - 10},${b.y}`;
+      }),
+  );
+});
 ---
 
 <div class="cover" aria-hidden="true" data-print-hide>
-  <svg viewBox="0 0 780 300" preserveAspectRatio="xMidYMid slice">
-    <g fill="#d6dce7">
-      {Array.from({ length: COLS * ROWS }, (_, i) => <circle cx={at(i % COLS, Math.floor(i / COLS)).x} cy={at(i % COLS, Math.floor(i / COLS)).y} r="1.6" />)}
-    </g>
-    <g stroke="#c3cde0" stroke-width="2" stroke-linecap="round">
-      {uniqueEdges.map((e) => <line x1={at(...e.a).x} y1={at(...e.a).y} x2={at(...e.b).x} y2={at(...e.b).y} />)}
-    </g>
-    <g>
+  <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <pattern id={`dots-${slug}`} width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#d9dfea" /></pattern>
+    </defs>
+    <rect width="1200" height="420" fill="#f6f8fb" />
+    <rect width="1200" height="420" fill={`url(#dots-${slug})`} />
+    <g class="cover-brand">
+      <rect x="40" y="40" width="400" height="340" rx="26" fill="#ffffff" stroke="#e2e6ed" />
+      <rect x="76" y="76" width="132" height="132" rx="30" fill="#171d2b" />
       {
-        nodeList.map((n) => (
-          <rect
-            class:list={[n.blink && `cover-blink d-${n.blink}`]}
-            x={n.x - 6}
-            y={n.y - 6}
-            width="12"
-            height="12"
-            rx="3"
-            fill={n.accent ? '#edf2ff' : '#ffffff'}
-            stroke={n.accent ? '#2854d8' : '#9aa6bb'}
-            stroke-width="1.5"
-          />
+        icon ? (
+          <svg x="102" y="102" width="80" height="80" viewBox="0 0 24 24"><path d={icon.path} fill={glyph} /></svg>
+        ) : (
+          CustomIcon && <CustomIcon x="102" y="102" width="80" height="80" color={glyph} stroke-width="1.6" />
+        )
+      }
+      <text x="76" y="266" font-size="34" font-weight="700" fill="#171d2b" font-family="Space Grotesk, Inter, sans-serif" letter-spacing="-0.5">{meta.title}</text>
+      <text x="76" y="306" font-size="17" fill="#626c7d" font-family="IBM Plex Mono, monospace">{caption}</text>
+      <rect x="76" y="330" width="56" height="5" rx="2.5" fill={`#${lum(meta.hex) < 0.25 ? '2854d8' : meta.hex}`} />
+    </g>
+    <g stroke="#b8c3d6" stroke-width="2.5" stroke-dasharray="7 7" fill="none">{edges.map((d) => <path d={d} />)}</g>
+    <g fill="#2854d8">
+      {
+        edges.map((d, i) => (
+          <circle r="6">
+            <animateMotion dur="2.4s" begin={`${-(i * 0.55) % 2.4}s`} repeatCount="indefinite" path={d} />
+          </circle>
         ))
       }
     </g>
-    <g fill="#2854d8">
-      {packets.map((p) => <circle class:list={['cover-packet', `cover-${p.dir}`, `d-${p.delay}`]} cx={p.x} cy={p.y} r="4" />)}
-    </g>
-    <rect x={center.x - 74} y={center.y - 74} width="148" height="148" rx="22" fill="#ffffff" stroke="#2854d8" stroke-width="2" />
-    <rect class="cover-halo" x={center.x - 84} y={center.y - 84} width="168" height="168" rx="28" fill="none" stroke="#2854d8" stroke-width="1" />
-    <Icon x={center.x - 34} y={center.y - 34} width="68" height="68" color="#2854d8" stroke-width="1.5" />
+    {
+      nodes.map((nd, i) => (
+        <g class:list={['cover-node', `d-${(nd.col % 5) + 1}`]}>
+          <circle cx={nd.x} cy={nd.y} r={nd.s / 2 + 12} fill="#ffffff" stroke="#e2e6ed" />
+          <image href={`/devlog/icons/k8s/${nd.icon}.svg`} x={nd.x - nd.s / 2} y={nd.y - nd.s / 2} width={nd.s} height={nd.s} />
+          <text x={nd.x} y={nd.y + nd.s / 2 + 34} text-anchor="middle" font-size="17" font-weight="600" fill="#171d2b" font-family="Inter, sans-serif">{nd.label}</text>
+        </g>
+      ))
+    }
   </svg>
 </div>

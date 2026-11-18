@@ -41,17 +41,32 @@ I split by **environment** and by **component**: network, AKS cluster, databases
 
 The plan is the review. What gets applied must be what was reviewed:
 
-<figure class="term" data-reveal aria-label="Terminal: terraform plan">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>terraform plan</b></div>
-<pre><code><span class="tl c"><i>$</i> terraform plan -out=tfplan</span>
-<span class="tl o">  # azurerm_postgresql_flexible_server.main must be <span class="err">replaced</span></span>
-<span class="tl o"><span class="err">-/+</span> resource "azurerm_postgresql_flexible_server" "main" {</span>
-<span class="tl o">      <span class="warn">~ zone = "1" -&gt; "2" # forces replacement</span></span>
-<span class="tl o">        name = "psql-orders-prod"</span>
-<span class="tl o">    }</span>
-<span class="tl o">Plan: 1 to add, 0 to change, <span class="err">1 to destroy</span>.</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>The line that ruins weekends: a replace on a database.</figcaption>
+<!-- terminal:terraform-replace -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="840" poster="/media/terminals/terraform-replace.jpg" aria-label="Terminal recording: Recorded with a tiny real config: an input that forces replacement shows up as -/+ and &#x27;must be replaced&#x27;. On a database, that&#x27;s where you stop."><source src="/media/terminals/terraform-replace.webm" type="video/webm"><source src="/media/terminals/terraform-replace.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ terraform plan -var zone=2 -no-color | sed -n '/Terraform will perform/,/^Pla
+n:/p'
+Terraform will perform the following actions:
+&#10;  # terraform_data.database must be replaced
+-/+ resource "terraform_data" "database" {
+      ~ id               = "81e3a62b-eb2e-c4cf-1036-937831828277" -&gt; (known aft
+er apply)
+      ~ input            = {
+            name = "psql-orders-prod"
+          ~ zone = "1" -&gt; "2"
+        }
+      ~ output           = {
+          - name = "psql-orders-prod"
+          - zone = "1"
+        } -&gt; (known after apply)
+      ~ triggers_replace = [
+          ~ "1" -&gt; "2",
+        ]
+    }
+&#10;Plan: 1 to add, 0 to change, 1 to destroy.</code></pre></details>
+<figcaption>Recorded with a tiny real config: an input that forces replacement shows up as -/+ and 'must be replaced'. On a database, that's where you stop.</figcaption>
 </figure>
+<!-- /terminal:terraform-replace -->
 
 ```bash
 terraform plan -out=tfplan

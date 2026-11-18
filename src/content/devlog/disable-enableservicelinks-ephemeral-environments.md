@@ -17,14 +17,20 @@ The app expected `REDIS_PORT=6379`. Kubernetes had helpfully set `REDIS_PORT` to
 
 When a container starts, the kubelet injects environment variables for **every Service in the pod's namespace** that exists at that moment. It's a leftover from Docker's old `--link` feature, from before cluster DNS was standard. For a Service called `redis` with port 6379, you get:
 
-<figure class="term" data-reveal aria-label="Terminal: env in a preview namespace">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>env in a preview namespace</b></div>
-<pre><code><span class="tl c"><i>$</i> kubectl exec -n preview-1234 deploy/api -- env | grep -c _SERVICE_HOST</span>
-<span class="tl o"><span class="warn">214</span></span>
-<span class="tl c"><i>$</i> kubectl exec -n preview-1234 deploy/api -- env | grep ^REDIS_PORT</span>
-<span class="tl o">REDIS_PORT=<span class="err">tcp://10.0.87.14:6379</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>214 injected services, and one of them just overwrote the app&#x27;s config.</figcaption>
+<!-- terminal:servicelinks-env -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" poster="/media/terminals/servicelinks-env.jpg" aria-label="Terminal recording: Recorded in my lab: 62 Services in a namespace means 62 sets of injected variables in every pod, and a Service called redis defines REDIS_PORT=tcp://…, which breaks apps that expect a port number."><source src="/media/terminals/servicelinks-env.webm" type="video/webm"><source src="/media/terminals/servicelinks-env.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n preview exec app -- sh -c 'env | grep -c _SERVICE_HOST'
+62
+$ kubectl -n preview exec app -- sh -c 'env | grep ^REDIS_PORT'
+REDIS_PORT=tcp://10.96.139.18:6379
+REDIS_PORT_6379_TCP_ADDR=10.96.139.18
+REDIS_PORT_6379_TCP_PORT=6379
+REDIS_PORT_6379_TCP_PROTO=tcp
+REDIS_PORT_6379_TCP=tcp://10.96.139.18:6379</code></pre></details>
+<figcaption>Recorded in my lab: 62 Services in a namespace means 62 sets of injected variables in every pod, and a Service called redis defines REDIS_PORT=tcp://…, which breaks apps that expect a port number.</figcaption>
 </figure>
+<!-- /terminal:servicelinks-env -->
 
 ```text
 REDIS_SERVICE_HOST=10.0.87.14

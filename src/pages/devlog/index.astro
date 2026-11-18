@@ -65,16 +65,17 @@ const schema = {
 
     <div class="mx-auto max-w-6xl px-6 pb-28">
       {
-        years.map((year) => (
+        years.map((year, k) => (
           <section aria-labelledby={`year-${year}`} class="mt-10 first:mt-0">
             <h2 id={`year-${year}`} class="font-mono text-xs text-muted">{year}</h2>
             <div class="mt-4">
-              <PostList posts={posts.filter((p) => p.data.date.getUTCFullYear() === year)} />
+              <PostList posts={posts.filter((p) => p.data.date.getUTCFullYear() === year)} eager={k === 0} />
             </div>
           </section>
         ))
       }
     </div>
+    <p class="mt-16 font-mono text-[11px] text-muted"><a href="/devlog/credits" class="hover:text-accent">Image credits and licences</a></p>
   </main>
   <Footer />
 </Base>

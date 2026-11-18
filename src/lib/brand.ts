@@ -106,9 +106,10 @@ export const ogSvg = async () => {
 };
 
 /** Link preview for a devlog article: the title, wrapped to fit, with the author underneath. */
-export const articleOgSvg = async ({ title, meta }: { title: string; meta: string }) => {
+export const articleOgSvg = async ({ title, meta, background }: { title: string; meta: string; background?: string }) => {
   const { parsed } = await fonts();
   const photo = readFileSync(join(root, 'src/assets/andrei.jpg')).toString('base64');
+  const bg = background ? readFileSync(join(root, background)).toString('base64') : undefined;
   const maxWidth = 1040;
   const wrap = (size: number) => {
     const lines: string[] = [];
@@ -124,6 +125,27 @@ export const articleOgSvg = async ({ title, meta }: { title: string; meta: strin
   while (lines.length > 3 && size > 48) lines = wrap((size -= 4));
   const lh = size * 1.18;
   const top = 290 - ((lines.length - 1) * lh) / 2;
+  // With a background photo: full-bleed photo, dark overlay, light text.
+  if (bg)
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <clipPath id="avatar"><circle cx="102" cy="547" r="30"/></clipPath>
+    <linearGradient id="shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0b1020" stop-opacity="0.92"/><stop offset="0.65" stop-color="#0b1020" stop-opacity="0.72"/><stop offset="1" stop-color="#0b1020" stop-opacity="0.35"/></linearGradient>
+  </defs>
+  <image x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${bg}"/>
+  <rect width="1200" height="630" fill="url(#shade)"/>
+  <rect x="0" y="0" width="1200" height="8" fill="${C.accent}"/>
+  <text x="72" y="104" font-family="IBM Plex Mono" font-size="20" fill="#8fb0ff">// DEVLOG</text>
+  <text x="200" y="104" font-family="IBM Plex Mono" font-size="20" fill="#c9d1d9">${esc(meta.toUpperCase())}</text>
+  <text font-family="Inter" font-weight="600" font-size="${size}" letter-spacing="${(-size * 0.025).toFixed(1)}" fill="#ffffff">
+    ${lines.map((l, i) => `<tspan x="72" y="${(top + i * lh).toFixed(0)}">${esc(l)}</tspan>`).join('')}
+  </text>
+  <line x1="72" x2="1128" y1="480" y2="480" stroke="#ffffff" stroke-opacity="0.25"/>
+  <image x="72" y="517" width="60" height="60" clip-path="url(#avatar)" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${photo}"/>
+  <text x="150" y="541" font-family="Inter" font-weight="600" font-size="22" fill="#ffffff">${esc(profile.name)}</text>
+  <text x="150" y="571" font-family="Inter" font-size="19" fill="#c9d1d9">${esc(profile.role)} · ${esc(profile.award.name)}</text>
+  <text x="1128" y="556" text-anchor="end" font-family="IBM Plex Mono" font-size="18" fill="#8fb0ff">${esc(new URL(profile.url).hostname)}/devlog</text>
+</svg>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
   <defs><clipPath id="avatar"><circle cx="102" cy="547" r="30"/></clipPath></defs>
   <rect width="1200" height="630" fill="${C.paper}"/>

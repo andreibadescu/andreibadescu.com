@@ -1,0 +1,16 @@
+# Local lab for the devlog's real terminal recordings and UI screenshots. Four nodes, three "zones",
+# no default CNI and no kube-proxy: Cilium provides networking and Service load balancing.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: devlog
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: none
+nodes:
+  - role: control-plane
+  - role: worker
+    labels: { topology.kubernetes.io/zone: zone-a }
+  - role: worker
+    labels: { topology.kubernetes.io/zone: zone-b }
+  - role: worker
+    labels: { topology.kubernetes.io/zone: zone-c }

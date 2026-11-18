@@ -45,17 +45,41 @@ The hook decides what a program can see and do:
 
 **bpftrace** is the fastest way to ask the kernel a question. A few one-liners from my notes:
 
-<figure class="term" data-reveal aria-label="Terminal: bpftrace">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>bpftrace</b></div>
-<pre><code><span class="tl c"><i>$</i> sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf("%d %s\n", pid, comm); }'</span>
-<span class="tl o">Attaching 1 probe...</span>
-<span class="tl o">48211 sh</span>
-<span class="tl o">48212 <span class="hl">curl</span></span>
-<span class="tl o">48230 python3</span>
-<span class="tl o">48231 <span class="hl">pg_isready</span></span>
-<span class="tl o">^C</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>Every new process on the node, live: the fastest answer to &quot;what is this container actually running?&quot;</figcaption>
+<!-- terminal:bpftrace-exec -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="720" poster="/media/terminals/bpftrace-exec.jpg" aria-label="Terminal recording: Recorded on my lab VM: every new process on the node, live, from one tracepoint. The curl, nc and sleep processes are the demo frontend&#x27;s loop."><source src="/media/terminals/bpftrace-exec.webm" type="video/webm"><source src="/media/terminals/bpftrace-exec.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ colima ssh -- sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf(
+"%-8d %s\n", pid, comm); }'
+Attaching 1 probe...
+49255    curl
+49256    curl
+49261    nc
+49262    sleep
+49263    nc
+49264    sleep
+49265    curl
+49266    curl
+49271    nc
+49273    sleep
+49272    nc
+49274    sleep
+49275    curl
+49276    curl
+49281    nc
+49282    nc
+49283    sleep
+49284    sleep
+49285    curl
+49286    curl
+49291    nc
+49292    nc
+49293    sleep
+49294    sleep
+49296    curl
+49295    curl</code></pre></details>
+<figcaption>Recorded on my lab VM: every new process on the node, live, from one tracepoint. The curl, nc and sleep processes are the demo frontend's loop.</figcaption>
 </figure>
+<!-- /terminal:bpftrace-exec -->
 
 ```bash
 # Which processes are opening which files?

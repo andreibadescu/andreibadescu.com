@@ -19,7 +19,7 @@ Node 24 (`.node-version`) and pnpm 10 (`packageManager`, via Corepack).
 | `pnpm test:e2e` | Browser tests (Playwright, installed Google Chrome) against `dist/` under wrangler: CSP and headers, links, 404, reveals and counters, reduced motion, no-JavaScript fallback, copy button, phone layout and menu, print. Run `pnpm build` first. |
 | `pnpm perf` | Lighthouse, mobile and desktop, median of 3, against `dist/` under wrangler. Run `pnpm build` first. |
 
-Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: mobile 100 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100, for `/`, `/devlog` and an article.
+Last measured (`pnpm perf`, Nov 2026), performance / accessibility / best practices / SEO: desktop 100 / 100 / 100 / 100 for `/`, `/devlog` and an article with an explainer, a recording and a screenshot (`/devlog/cilium-in-practice`); mobile 99 / 100 / 100 / 100 for all three (the largest image lands at about 2 s on throttled 4G).
 
 ## Design
 
@@ -41,6 +41,26 @@ The index (`/devlog`), tag pages, RSS feed (`/devlog/rss.xml`), each article's l
 **SEO**: each article emits a `BlogPosting` + `BreadcrumbList` graph, the index a `Blog` with every post, tag pages a `CollectionPage`; the sitemap gets `lastmod` from each post's `updated` or `date` (see `astro.config.mjs`). Add `updated: YYYY-MM-DD` to a post's frontmatter when you revise it meaningfully.
 
 The articles are written in Andrei's voice. Some include illustrative anecdotes that are his to edit; the technical content was checked against public sources in November 2026.
+
+## Media pipeline
+
+Everything visual in the devlog is generated or recorded from sources in `media/`, so it can be rebuilt.
+
+| What | Source | Command |
+| --- | --- | --- |
+| Lab cluster | `media/lab/` (kind with Cilium, Hubble UI, Gateway API, Argo Rollouts, Argo CD, kube-prometheus-stack, demo apps) | `pnpm media:lab` / `pnpm media:lab:down` |
+| Explainers | `media/explainers/<name>.html`: headers (`target`, `after`, `label`, optional `replace`), the SVG scene, then one `ms\|caption` line per step | `pnpm media:explainers` |
+| Terminal recordings | `media/terminals/<name>.tape` (VHS), run against the lab | `pnpm media:terminals` |
+| UI screenshots | `media/screenshots/capture.mjs` (Playwright, through port-forwards) | `pnpm media:screenshots` |
+| Card and link-preview photos | `media/photos/themes.json`, chosen in `src/data/photo-choices.json` | `pnpm media:photos`, then `pnpm media:photos:select` |
+| Banners | `src/data/banners.ts` (Kubernetes icons + simple-icons glyphs) | built with the site |
+
+Tools: `brew install colima docker kind vhs cilium-cli hubble argocd argoproj/tap/kubectl-argo-rollouts` and `brew install --cask font-jetbrains-mono`; recordings use Menlo. The lab VM runs with `colima start --cpu 8 --memory 14`.
+
+- **Explainers** step through a scene: elements carry `data-from`/`data-to` step numbers and packets use SVG `<animateMotion>`. They auto-play while on screen, pause off screen and never auto-play under reduced motion. Without JavaScript they show the final state and every caption. Preview steps with `node media/explainers/shots.mjs <slug> <out> <step...>`.
+- **Recordings** are real commands in the lab. Each produces WebM + MP4 + a poster in `public/media/terminals/`, and the final screen becomes the transcript under the video. Videos play only while visible and never on their own under reduced motion. Hidden setup steps live in each tape's `Hide` section.
+- **Photos** come from Wikimedia Commons, limited to CC BY, CC0 and public domain (link previews are derivatives, so no share-alike). Credits are generated into `src/data/photo-credits.json` and listed on `/devlog/credits`.
+- **Icons**: the Kubernetes icon set (Apache-2.0 or CC BY 4.0) is in `public/devlog/icons/k8s/`; brand glyphs come from `simple-icons` (CC0).
 
 ## Changing the content
 

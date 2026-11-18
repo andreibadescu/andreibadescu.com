@@ -168,20 +168,48 @@ The Gateway API plugin supports header-based routes. With `managedRoutes` declar
 
 The kubectl plugin is the day-to-day interface:
 
-<figure class="term" data-reveal aria-label="Terminal: kubectl argo rollouts get rollout">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kubectl argo rollouts get rollout</b></div>
-<pre><code><span class="tl c"><i>$</i> kubectl argo rollouts get rollout shop -n shop</span>
-<span class="tl o">Name:            shop</span>
-<span class="tl o">Status:          <span class="warn">Paused</span></span>
-<span class="tl o">Message:         CanaryPauseStep</span>
-<span class="tl o">Strategy:        Canary</span>
-<span class="tl o">  Step:          1/6</span>
-<span class="tl o">  SetWeight:     <span class="hl">5</span></span>
-<span class="tl o">  ActualWeight:  <span class="hl">5</span></span>
-<span class="tl o">Images:          registry.example.com/shop:1.8.0 (<span class="ok">stable</span>)</span>
-<span class="tl o">                 registry.example.com/shop:1.9.0 (<span class="warn">canary</span>)</span>
-<span class="tl o">Replicas:        Desired: 6  Current: 7  Updated: 1  Ready: 7  Available: 7</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<!-- terminal:rollout-canary -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="1000" poster="/media/terminals/rollout-canary.jpg" aria-label="Terminal recording: Recorded in my lab: a new image starts the canary. Argo Rollouts pauses at step 1 with 20% weight: one canary pod next to the stable ReplicaSet."><source src="/media/terminals/rollout-canary.webm" type="video/webm"><source src="/media/terminals/rollout-canary.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl argo rollouts set image shop shop=argoproj/rollouts-demo:yellow -n ro
+llouts-demo
+rollout "shop" image updated
+$ kubectl argo rollouts get rollout shop -n rollouts-demo | head -32
+Name:            shop
+Namespace:       rollouts-demo
+Status:          ॥ Paused
+Message:         CanaryPauseStep
+Strategy:        Canary
+  Step:          1/6
+  SetWeight:     20
+  ActualWeight:  20
+Images:          argoproj/rollouts-demo:blue (stable)
+                 argoproj/rollouts-demo:yellow (canary)
+Replicas:
+  Desired:       5
+  Current:       5
+  Updated:       1
+  Ready:         5
+  Available:     5
+&#10;NAME                              KIND        STATUS     AGE  INFO
+⟳ shop                            Rollout     ॥ Paused   85m
+├──# revision:4
+│  └──⧉ shop-664c684d96           ReplicaSet  ✔ Healthy  74m  canary
+│     └──□ shop-664c684d96-v5vjq  Pod         ✔ Running  13s  ready:1/1
+└──# revision:3
+   └──⧉ shop-645d6f7596           ReplicaSet  ✔ Healthy  85m  stable
+      ├──□ shop-645d6f7596-bt4vk  Pod         ✔ Running  85m  ready:1/1</code></pre></details>
+<figcaption>Recorded in my lab: a new image starts the canary. Argo Rollouts pauses at step 1 with 20% weight: one canary pod next to the stable ReplicaSet.</figcaption>
 </figure>
+<!-- /terminal:rollout-canary -->
+
+<!-- screenshot:argo-rollouts-dashboard -->
+
+![Argo Rollouts dashboard showing a canary paused at its first step](./images/argo-rollouts-dashboard.png)
+
+<p class="img-caption">The Argo Rollouts dashboard in my lab, with the same canary paused at step 1: the stable and canary revisions, the steps, and buttons to promote or abort.</p>
+
+<!-- /screenshot:argo-rollouts-dashboard -->
 
 ```bash
 kubectl argo rollouts get rollout shop -n shop --watch

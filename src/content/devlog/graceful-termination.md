@@ -13,11 +13,78 @@ It's almost never the new version. It's the **old pods shutting down badly**.
 
 When a pod is deleted (rolling update, scale-down, node drain), the API server marks it as terminating. Then **two things happen in parallel**, and that's the whole problem:
 
-<figure class="flow" data-reveal aria-label="Two parallel paths start when a pod is deleted: the network removes the endpoint while the kubelet runs preStop, sends SIGTERM and finally SIGKILL">
-<div class="flow-row"><div class="flow-node is-accent">Pod deleted<small>deletionTimestamp set</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>A</em></div><div class="flow-node">EndpointSlice<small>endpoint terminating</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">kube-proxy · gateways<small>rules updated</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">Cloud LB<small>next health check</small></div></div>
-<div class="flow-row"><div class="flow-node is-accent">Pod deleted<small>same moment</small></div><div class="flow-edge" aria-hidden="true"><i></i><em>B</em></div><div class="flow-node">preStop<small>sleep 10s</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node">SIGTERM<small>stop accepting, drain</small></div><div class="flow-edge" aria-hidden="true"><i></i></div><div class="flow-node is-dashed">SIGKILL<small>after grace period</small></div></div>
-<figcaption>Path A takes seconds; path B starts immediately. The preStop sleep gives path A time to finish.</figcaption>
+<!-- explainer:graceful-termination -->
+<figure class="explainer" data-explainer aria-label="Explainer: why pods drop requests during a rolling update, and how a preStop sleep fixes it">
+<div class="ex-stage">
+<svg viewBox="0 0 800 420" role="img" aria-label="Clients send requests through a Service to an old pod and a new pod, while two timelines show endpoint removal and the kubelet's shutdown sequence">
+<defs><path id="gt-a" d="M96,178 L286,178 L540,98"/><path id="gt-b" d="M96,178 L286,178 L540,268"/></defs>
+<g stroke="#c3cde0" stroke-width="2.5" fill="none" stroke-linecap="round">
+<line x1="96" y1="178" x2="230" y2="178"/>
+<line x1="286" y1="178" x2="540" y2="268"/>
+<line x1="286" y1="178" x2="540" y2="98" data-to="3"/>
+<line x1="286" y1="178" x2="540" y2="98" stroke-dasharray="6 7" data-from="5" data-to="5"/>
+</g>
+<image href="/devlog/icons/k8s/user.svg" x="40" y="150" width="56" height="56"/>
+<image href="/devlog/icons/k8s/svc.svg" x="230" y="150" width="56" height="56"/>
+<image href="/devlog/icons/k8s/pod.svg" x="540" y="70" width="56" height="56"/>
+<image href="/devlog/icons/k8s/pod.svg" x="540" y="240" width="56" height="56"/>
+<g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle">
+<text x="68" y="226">Clients</text><text x="258" y="226">Service</text><text x="568" y="146">pod v1</text><text x="568" y="316">pod v2</text>
+</g>
+<g font-size="12" font-family="IBM Plex Mono, monospace">
+<text x="610" y="96" fill="#1a7f37" data-to="1">Ready</text>
+<text x="610" y="96" fill="#9a6700" data-from="2" data-to="2">Terminating</text>
+<text x="610" y="96" fill="#cf222e" data-from="3" data-to="4">SIGTERM → exited</text>
+<text x="610" y="96" fill="#9a6700" data-from="5" data-to="5">preStop: sleep 10s</text>
+<text x="610" y="96" fill="#1a7f37" data-from="6">exited 0, drained</text>
+<text x="610" y="270" fill="#1a7f37">Ready</text>
+</g>
+<g fill="#2854d8">
+<circle r="5"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#gt-b"/></animateMotion></circle>
+<circle r="5"><animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite"><mpath href="#gt-b"/></animateMotion></circle>
+</g>
+<g fill="#2854d8" data-to="2">
+<circle r="5"><animateMotion dur="1.8s" begin="-0.45s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle>
+<circle r="5"><animateMotion dur="1.8s" begin="-1.35s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle>
+</g>
+<g data-from="3" data-to="3">
+<g fill="#cf222e"><circle r="5"><animateMotion dur="1.8s" begin="-0.45s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle><circle r="5"><animateMotion dur="1.8s" begin="-1.35s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle></g>
+<text x="508" y="86" font-size="26" font-weight="700" fill="#cf222e">✕</text>
+<text x="318" y="128" font-size="12" fill="#cf222e" font-family="IBM Plex Mono, monospace">502 connection refused</text>
+</g>
+<g fill="#1a7f37" data-from="5" data-to="5"><circle r="5"><animateMotion dur="1.8s" begin="-0.45s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle><circle r="5"><animateMotion dur="1.8s" begin="-1.35s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle></g>
+<g data-from="4" data-to="4"><rect x="330" y="30" width="190" height="30" rx="8" fill="#ffebe9" stroke="#cf222e"/><text x="425" y="50" text-anchor="middle" font-size="12" font-weight="600" fill="#82071e">37 requests already failed</text></g>
+<g data-from="6"><rect x="330" y="30" width="190" height="30" rx="8" fill="#dafbe1" stroke="#1a7f37"/><text x="425" y="50" text-anchor="middle" font-size="12" font-weight="600" fill="#116329">0 failed requests</text></g>
+<g font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">
+<line x1="40" y1="332" x2="760" y2="332" stroke="#e2e6ed"/>
+<text x="180" y="326">0s delete</text><text x="430" y="326">10s</text><text x="700" y="326">30s grace</text>
+</g>
+<g data-from="2">
+<text x="40" y="358" font-size="12" font-weight="600" fill="#171d2b">A · network</text>
+<text x="40" y="392" font-size="12" font-weight="600" fill="#171d2b">B · kubelet</text>
+<rect class="ex-grow" x="180" y="346" width="90" height="16" rx="5" fill="#bcd0fb"/>
+<text x="280" y="358" font-size="11" fill="#626c7d">endpoints removed everywhere after a few seconds</text>
+</g>
+<g data-from="2" data-to="4"><rect x="180" y="380" width="8" height="16" rx="2" fill="#cf222e"/><text x="196" y="392" font-size="11" fill="#cf222e">SIGTERM at 0s, before the network caught up</text></g>
+<g data-from="5"><rect class="ex-grow" x="180" y="380" width="250" height="16" rx="5" fill="#ffe8b3"/><rect x="430" y="380" width="8" height="16" rx="2" fill="#1a7f37"/><text x="446" y="392" font-size="11" fill="#116329">preStop 10s, then SIGTERM: no traffic left</text></g>
+</svg>
+</div>
+<div class="ex-bar" data-print-hide>
+<button type="button" class="ex-btn" data-ex="prev" aria-label="Previous step">‹</button>
+<button type="button" class="ex-btn ex-play" data-ex="play" aria-label="Play" aria-pressed="false"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button>
+<button type="button" class="ex-btn" data-ex="next" aria-label="Next step">›</button>
+<div class="ex-progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<ol class="ex-steps">
+<li value="1" data-duration="4000"><b>Normal traffic.</b> The Service spreads requests across both pods.</li>
+<li value="2" data-duration="5000"><b>The pod is deleted, and two things start at once.</b> (A) the network starts removing the pod's endpoint from every node and proxy; (B) the kubelet starts shutting the pod down.</li>
+<li value="3" data-duration="5500"><b>Without a preStop hook, B wins the race.</b> The kubelet sends SIGTERM immediately, the app exits, and requests that are still routed to it fail.</li>
+<li value="4" data-duration="5000"><b>The network catches up, too late.</b> Seconds later the endpoint is gone everywhere, but clients have already seen errors.</li>
+<li value="5" data-duration="6000"><b>With <code>preStop: sleep 10s</code>, the pod keeps serving</b> while the endpoint disappears from the network. SIGTERM only arrives once no new traffic is coming.</li>
+<li value="6" data-duration="5000"><b>Clean exit.</b> The app finishes in-flight requests and exits 0. Zero failed requests during the rollout.</li>
+</ol>
 </figure>
+<!-- /explainer:graceful-termination -->
 
 **Path A, the network:**
 
@@ -113,18 +180,6 @@ Long-running workers (video processing, big batch messages) may need minutes. Be
 ## How I test it
 
 The metric to watch is the error side of your SLI; see [SRE without the buzzwords](/devlog/sre-slos-error-budgets-and-incidents) for why every dropped request counts against the error budget.
-
-<figure class="term" data-reveal aria-label="Terminal: hey during a rollout">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>hey during a rollout</b></div>
-<pre><code><span class="tl c"><i>$</i> hey -z 120s -c 50 http://api.shop.svc/api/orders   # meanwhile: kubectl rollout restart deploy/api</span>
-<span class="tl o">Status code distribution:</span>
-<span class="tl o">  [200] 182340 responses</span>
-<span class="tl o">  <span class="err">[502] 37 responses</span></span>
-<span class="tl o">Error distribution:</span>
-<span class="tl o">  <span class="err">[12] Get "http://api.shop.svc/api/orders": read: connection reset by peer</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>Before the fix: 49 failed requests in one rollout. After preStop and proper SIGTERM handling: zero.</figcaption>
-</figure>
-
 
 Run a load generator (`hey`, `k6`, `vegeta`) against the Service, roll the Deployment a few times, and count non-2xx responses. The target is zero. Then do the same while draining a node. It takes ten minutes and finds these problems before customers do.
 

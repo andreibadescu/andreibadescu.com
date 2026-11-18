@@ -79,17 +79,25 @@ curl -4 http://localhost:9090/      # force IPv4
 curl -6 http://localhost:9090/      # force IPv6
 ```
 
-<figure class="term" data-reveal aria-label="Terminal: curl -4 vs curl -6">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>curl -4 vs curl -6</b></div>
-<pre><code><span class="tl c"><i>$</i> curl -6 -sS http://localhost:9090/healthz</span>
-<span class="tl o">curl: (7) Failed to connect to localhost port 9090 after 0 ms: <span class="err">Couldn't connect to server</span></span>
-<span class="tl c"><i>$</i> curl -4 -sS http://localhost:9090/healthz</span>
-<span class="tl o"><span class="ok">ok</span></span>
-<span class="tl c"><i>$</i> ss -ltn 'sport = :9090'</span>
-<span class="tl o">State  Recv-Q Send-Q  Local Address:Port  Peer Address:Port</span>
-<span class="tl o">LISTEN 0      4096    <span class="hl">127.0.0.1:9090</span>      0.0.0.0:*</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>IPv6 first, nothing listening on ::1, connection refused.</figcaption>
+<!-- terminal:localhost-v6 -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="720" poster="/media/terminals/localhost-v6.jpg" aria-label="Terminal recording: Recorded in my lab: localhost resolves to ::1 first. A server bound to 127.0.0.1 refuses curl -6 and answers curl -4 with 200."><source src="/media/terminals/localhost-v6.webm" type="video/webm"><source src="/media/terminals/localhost-v6.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- getent ahosts localhost
+::1             STREAM localhost
+::1             DGRAM  localhost
+127.0.0.1       STREAM localhost
+127.0.0.1       DGRAM  localhost
+$ kubectl -n shop exec toolbox -- curl -6 -sS -m 3 http://localhost:9090/ -o /d
+ev/null
+curl: (7) Failed to connect to localhost:9090 after 0 ms: Could not connect to
+server
+command terminated with exit code 7
+$ kubectl -n shop exec toolbox -- curl -4 -sS -m 3 http://localhost:9090/ -o /d
+ev/null -w '%{http_code}\n'
+200</code></pre></details>
+<figcaption>Recorded in my lab: localhost resolves to ::1 first. A server bound to 127.0.0.1 refuses curl -6 and answers curl -4 with 200.</figcaption>
 </figure>
+<!-- /terminal:localhost-v6 -->
 
 If `-4` works and `-6` fails, you've found it. More on reading `ss` output in [ss vs lsof](/devlog/ss-vs-lsof).
 

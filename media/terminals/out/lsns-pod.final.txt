@@ -1,0 +1,10 @@
+$ docker exec devlog-worker sh -c 'lsns -p $(ps -eo pid,args | awk "/nginx: master/ {print \$1; exit}")'
+        NS TYPE   NPROCS   PID USER COMMAND
+4026531837 user       66     1 root /sbin/init
+4026532689 time       66     1 root /sbin/init
+4026532845 net        11  1779 1001 /pause
+4026533165 uts        11  1779 1001 /pause
+4026533166 ipc        11  1779 1001 /pause
+4026533303 mnt         9  2425 1001 nginx: master process nginx -g daemon off;
+4026533304 pid         9  2425 1001 nginx: master process nginx -g daemon off;
+4026533305 cgroup      9  2425 1001 nginx: master process nginx -g daemon off;

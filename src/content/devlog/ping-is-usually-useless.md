@@ -55,15 +55,19 @@ That's not a network problem. That's your security context working. And distrole
 
 Test what you actually need: **a TCP connection to the right port**, ideally followed by a real request.
 
-<figure class="term" data-reveal aria-label="Terminal: ping vs nc">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>ping vs nc</b></div>
-<pre><code><span class="tl c"><i>$</i> ping -c 2 10.0.142.17</span>
-<span class="tl o">PING 10.0.142.17 (10.0.142.17) 56(84) bytes of data.</span>
-<span class="tl o">2 packets transmitted, 0 received, <span class="err">100% packet loss</span>, time 1031ms</span>
-<span class="tl c"><i>$</i> nc -vz -w 3 10.0.142.17 80</span>
-<span class="tl o">Connection to 10.0.142.17 80 port [tcp/http] <span class="ok">succeeded!</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>A perfectly healthy Service ClusterIP: ping says dead, nc says fine.</figcaption>
+<!-- terminal:ping-vs-nc -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="630" poster="/media/terminals/ping-vs-nc.jpg" aria-label="Terminal recording: Recorded in my lab: ping to a Service&#x27;s ClusterIP loses every packet, while nc to the real port connects at once. A ClusterIP answers on its ports, not to ICMP."><source src="/media/terminals/ping-vs-nc.webm" type="video/webm"><source src="/media/terminals/ping-vs-nc.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- ping -c 3 -W 1 redis
+PING redis.shop.svc.cluster.local (10.96.214.168) 56(84) bytes of data.
+&#10;--- redis.shop.svc.cluster.local ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2050ms
+&#10;command terminated with exit code 1
+$ kubectl -n shop exec toolbox -- nc -vz -w 3 redis 6379
+Connection to redis (10.96.214.168) 6379 port [tcp/redis] succeeded!</code></pre></details>
+<figcaption>Recorded in my lab: ping to a Service's ClusterIP loses every packet, while nc to the real port connects at once. A ClusterIP answers on its ports, not to ICMP.</figcaption>
 </figure>
+<!-- /terminal:ping-vs-nc -->
 
 ```bash
 # netcat: open the port, tell me what happened, give up after 3 seconds

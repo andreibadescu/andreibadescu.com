@@ -1,0 +1,7 @@
+$ kubectl get nodes -o custom-columns=NAME:.metadata.name,OS:.status.nodeInfo.o
+sImage,KERNEL:.status.nodeInfo.kernelVersion
+NAME                   OS                             KERNEL
+devlog-control-plane   Debian GNU/Linux 13 (trixie)   6.8.0-117-generic
+devlog-worker          Debian GNU/Linux 13 (trixie)   6.8.0-117-generic
+devlog-worker2         Debian GNU/Linux 13 (trixie)   6.8.0-117-generic
+devlog-worker3         Debian GNU/Linux 13 (trixie)   6.8.0-117-generic

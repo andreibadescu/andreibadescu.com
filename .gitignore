@@ -30,3 +30,10 @@ pnpm-debug.log*
 # tests
 test-results/
 playwright-report/
+
+# Media pipeline: raw VHS frame dumps and the throwaway Terraform state used by a recording.
+media/terminals/out/*.txt
+!media/terminals/out/*.final.txt
+media/terminals/tf/.terraform*
+media/terminals/tf/terraform.tfstate*
+media/explainers/out/

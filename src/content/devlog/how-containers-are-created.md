@@ -13,6 +13,46 @@ Once you've built one by hand, a lot of Kubernetes behaviour suddenly makes sens
 
 **Namespaces** control what a process can **see**. Each namespace type isolates one thing:
 
+<!-- explainer:how-containers -->
+<figure class="explainer" data-explainer aria-label="Explainer: an ordinary process becomes a container by adding PID, network and mount namespaces, a new root filesystem, cgroup limits, and dropped capabilities">
+<div class="ex-stage">
+<svg viewBox="0 0 800 360" role="img" aria-label="A process surrounded by successive isolation layers, with a panel describing what the process can see at each step">
+<rect x="40" y="30" width="420" height="300" rx="16" fill="#ffffff" stroke="#e2e6ed"/>
+<text x="56" y="54" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">host kernel</text>
+<rect x="64" y="66" width="372" height="248" rx="14" fill="#f6f8fa" stroke="#7c3aed" stroke-width="1.5" data-from="6"/><text x="80" y="86" font-size="10.5" fill="#7c3aed" font-family="IBM Plex Mono, monospace" data-from="6">capabilities dropped · seccomp</text>
+<rect x="84" y="96" width="332" height="206" rx="12" fill="#fff8e6" stroke="#9a6700" stroke-width="1.5" data-from="5"/><text x="100" y="116" font-size="10.5" fill="#9a6700" font-family="IBM Plex Mono, monospace" data-from="5">cgroup · memory.max 256Mi · cpu.max 0.5</text>
+<rect x="104" y="126" width="292" height="164" rx="10" fill="#eef4ff" stroke="#2854d8" stroke-width="1.5" data-from="4"/><text x="120" y="146" font-size="10.5" fill="#2854d8" font-family="IBM Plex Mono, monospace" data-from="4">mnt ns + pivot_root · image layers</text>
+<rect x="124" y="156" width="252" height="122" rx="10" fill="#effaf2" stroke="#1a7f37" stroke-width="1.5" data-from="3"/><text x="140" y="176" font-size="10.5" fill="#1a7f37" font-family="IBM Plex Mono, monospace" data-from="3">net ns · lo + eth0 (veth)</text>
+<rect x="144" y="186" width="212" height="80" rx="10" fill="#ffffff" stroke="#cf222e" stroke-width="1.5" data-from="2"/><text x="160" y="206" font-size="10.5" fill="#cf222e" font-family="IBM Plex Mono, monospace" data-from="2">pid ns</text>
+<rect x="190" y="216" width="120" height="38" rx="8" fill="#171d2b"/><text x="250" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="IBM Plex Mono, monospace">/app/server</text>
+<g font-size="12" fill="#36404f">
+<text x="490" y="60" font-size="13" font-weight="700" fill="#171d2b">What the process sees</text>
+<g data-to="1"><text x="490" y="92">• every process on the host</text><text x="490" y="116">• the host's network interfaces</text><text x="490" y="140">• the host's whole filesystem</text><text x="490" y="164">• all of root's powers, no limits</text></g>
+<g data-from="2" data-to="2"><text x="490" y="92">• it is PID 1</text><text x="490" y="116">• ps shows only itself</text><text x="490" y="140">• still the host network and files</text></g>
+<g data-from="3" data-to="3"><text x="490" y="92">• only lo, until the CNI</text><text x="490" y="116">  plugs in eth0: 10.244.1.17</text><text x="490" y="140">• its own routes and iptables</text></g>
+<g data-from="4" data-to="4"><text x="490" y="92">• / is the image's filesystem</text><text x="490" y="116">• overlayfs: read-only layers</text><text x="490" y="140">  + one writable layer</text><text x="490" y="164">• the old root is unmounted</text></g>
+<g data-from="5" data-to="5"><text x="490" y="92">• memory capped at 256Mi:</text><text x="490" y="116">  above it, the OOM killer</text><text x="490" y="140">• half a CPU, then throttled</text></g>
+<g data-from="6"><text x="490" y="92">• root, but without most powers</text><text x="490" y="116">• dangerous syscalls filtered</text><text x="490" y="152" font-weight="700" fill="#171d2b">That's a container:</text><text x="490" y="176">a normal process, same kernel,</text><text x="490" y="200">with a restricted view.</text></g>
+</g>
+</svg>
+</div>
+<div class="ex-bar" data-print-hide>
+<button type="button" class="ex-btn" data-ex="prev" aria-label="Previous step">‹</button>
+<button type="button" class="ex-btn ex-play" data-ex="play" aria-label="Play" aria-pressed="false"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button>
+<button type="button" class="ex-btn" data-ex="next" aria-label="Next step">›</button>
+<div class="ex-progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<ol class="ex-steps">
+<li value="1" data-duration="4000"><b>An ordinary process</b> sees everything on the host: every process, every interface, the whole filesystem.</li>
+<li value="2" data-duration="4500"><b>A new PID namespace.</b> The process is PID 1 and can only see itself and its children.</li>
+<li value="3" data-duration="4500"><b>A new network namespace.</b> At first it only has a loopback interface; the CNI plugin adds eth0 through a veth pair and gives it the pod's IP.</li>
+<li value="4" data-duration="5000"><b>A new mount namespace and pivot_root.</b> The image's layers, stacked with overlayfs, become the root filesystem.</li>
+<li value="5" data-duration="4500"><b>cgroups set the limits.</b> This is what your Kubernetes requests and limits turn into, and where OOM kills come from.</li>
+<li value="6" data-duration="5500"><b>Capabilities dropped, syscalls filtered.</b> What's left is a container: still a normal process on the same kernel, with a restricted view.</li>
+</ol>
+</figure>
+<!-- /explainer:how-containers -->
+
 | Namespace | Isolates |
 | --- | --- |
 | `mnt` | the mount table, so the process sees its own filesystem tree |
@@ -89,18 +129,22 @@ When the kubelet starts a pod, the chain looks like this:
 <figcaption>runc exits after start-up; the shim stays as the parent so containerd can restart.</figcaption>
 </figure>
 
-<figure class="term" data-reveal aria-label="Terminal: lsns for one container">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>lsns for one container</b></div>
-<pre><code><span class="tl c"><i>$</i> sudo lsns -p $(pidof payments)</span>
-<span class="tl o">        NS TYPE    NPROCS   PID USER   COMMAND</span>
-<span class="tl o">4026533112 mnt          1 41822 10001  /app/payments</span>
-<span class="tl o">4026533116 pid          1 41822 10001  /app/payments</span>
-<span class="tl o">4026533171 cgroup       1 41822 10001  /app/payments</span>
-<span class="tl o">4026533113 uts          2 41790 65535  <span class="hl">/pause</span></span>
-<span class="tl o">4026533114 ipc          2 41790 65535  <span class="hl">/pause</span></span>
-<span class="tl o">4026533001 net          2 41790 65535  <span class="hl">/pause</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>The app has its own mount, PID and cgroup namespaces; network, IPC and UTS belong to the pause container.</figcaption>
+<!-- terminal:lsns-pod -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" poster="/media/terminals/lsns-pod.jpg" aria-label="Terminal recording: Recorded on a lab node: the nginx container has its own mnt, pid and cgroup namespaces, while net, uts and ipc belong to the pod&#x27;s pause process."><source src="/media/terminals/lsns-pod.webm" type="video/webm"><source src="/media/terminals/lsns-pod.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ docker exec devlog-worker sh -c 'lsns -p $(ps -eo pid,args | awk "/nginx: master/ {print \$1; exit}")'
+        NS TYPE   NPROCS   PID USER COMMAND
+4026531837 user       66     1 root /sbin/init
+4026532689 time       66     1 root /sbin/init
+4026532845 net        11  1779 1001 /pause
+4026533165 uts        11  1779 1001 /pause
+4026533166 ipc        11  1779 1001 /pause
+4026533303 mnt         9  2425 1001 nginx: master process nginx -g daemon off;
+4026533304 pid         9  2425 1001 nginx: master process nginx -g daemon off;
+4026533305 cgroup      9  2425 1001 nginx: master process nginx -g daemon off;</code></pre></details>
+<figcaption>Recorded on a lab node: the nginx container has its own mnt, pid and cgroup namespaces, while net, uts and ipc belong to the pod's pause process.</figcaption>
 </figure>
+<!-- /terminal:lsns-pod -->
 
 ```text
 kubelet  --CRI (gRPC)-->  containerd  -->  containerd-shim-runc-v2  -->  runc

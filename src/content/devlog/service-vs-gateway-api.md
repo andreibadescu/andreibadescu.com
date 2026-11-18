@@ -112,12 +112,15 @@ Every client calling `payments` inside the cluster now gets the 90/10 split, wit
 - **Cross-namespace backends** need a `ReferenceGrant` in the Service's namespace.
 - **Session affinity**: a Service's `sessionAffinity: ClientIP` works per client IP at L4; behind a Gateway, the client IP the Service sees is the Gateway's. Use your implementation's session persistence instead.
 
-<figure class="term" data-reveal aria-label="Terminal: EndpointSlices behind a Service">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>EndpointSlices behind a Service</b></div>
-<pre><code><span class="tl c"><i>$</i> kubectl get endpointslices -n shop -l kubernetes.io/service-name=api</span>
-<span class="tl o">NAME        ADDRESSTYPE   PORTS   ENDPOINTS                              AGE</span>
-<span class="tl o">api-x7k2p   IPv4          8080    10.244.1.17,10.244.3.12 + 1 more...    41d</span><span class="term-cursor" aria-hidden="true"></span></code></pre>
+<!-- terminal:endpointslices -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="450" poster="/media/terminals/endpointslices.jpg" aria-label="Terminal recording: Recorded in my lab: the EndpointSlice behind the api Service, listing the pod IPs it sends traffic to."><source src="/media/terminals/endpointslices.webm" type="video/webm"><source src="/media/terminals/endpointslices.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop get endpointslices -l kubernetes.io/service-name=api
+NAME        ADDRESSTYPE   PORTS   ENDPOINTS                                AGE
+api-wjkvg   IPv4          80      10.244.3.189,10.244.1.246,10.244.2.113   50m</code></pre></details>
+<figcaption>Recorded in my lab: the EndpointSlice behind the api Service, listing the pod IPs it sends traffic to.</figcaption>
 </figure>
+<!-- /terminal:endpointslices -->
 
 ## The short version
 

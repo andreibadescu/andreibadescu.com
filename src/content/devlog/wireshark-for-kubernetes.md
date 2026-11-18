@@ -13,17 +13,37 @@ The problem on Kubernetes is that the pod you care about usually has no shell, n
 
 Every container in a pod shares one network namespace. An **ephemeral container** added with `kubectl debug` joins that namespace, so it sees exactly the same interfaces and traffic as the app, even if the app image is distroless.
 
-<figure class="term" data-reveal aria-label="Terminal: kubectl debug · tcpdump">
-<div class="term-bar" aria-hidden="true"><span></span><span></span><span></span><b>kubectl debug · tcpdump</b></div>
-<pre><code><span class="tl c"><i>$</i> kubectl debug -it pod/api-7c9f8 --image=nicolaka/netshoot --target=api -- tcpdump -i eth0 -nn port 8080</span>
-<span class="tl o">listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes</span>
-<span class="tl o">09:14:03.512 IP 10.244.1.17.51834 &gt; 10.244.3.12.8080: Flags <span class="hl">[S</span>], seq 1802201136, win 64240</span>
-<span class="tl o">09:14:03.513 IP 10.244.3.12.8080 &gt; 10.244.1.17.51834: Flags <span class="hl">[S.</span>], ack 1802201137, win 65160</span>
-<span class="tl o">09:14:03.513 IP 10.244.1.17.51834 &gt; 10.244.3.12.8080: Flags [.], ack 1, win 502</span>
-<span class="tl o">09:14:03.514 IP 10.244.1.17.51834 &gt; 10.244.3.12.8080: Flags [P.], length 142: HTTP: GET /api/orders HTTP/1.1</span>
-<span class="tl o">09:14:03.531 IP 10.244.3.12.8080 &gt; 10.244.1.17.51834: Flags [P.], length 512: HTTP: HTTP/1.1 <span class="ok">200 OK</span></span><span class="term-cursor" aria-hidden="true"></span></code></pre>
-<figcaption>A full TCP handshake and one request, captured from inside a distroless pod.</figcaption>
+<!-- terminal:tcpdump-pod -->
+<figure class="video">
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/tcpdump-pod.jpg" aria-label="Terminal recording: Recorded in my lab: an ephemeral netshoot container shares the api pod&#x27;s network namespace, so tcpdump sees the frontend&#x27;s request arrive: SYN, SYN-ACK, ACK, then the HTTP request."><source src="/media/terminals/tcpdump-pod.webm" type="video/webm"><source src="/media/terminals/tcpdump-pod.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- tcpd
+ump -i eth0 -nn -c 6 tcp port 80
+y be because the container runtime doesn't support this feature.
+ncluding credentials and sensitive information passed through the command promp
+t.
+15:48:10.470031 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [S], seq 23042334
+27, win 64860, options [mss 1410,sackOK,TS val 4184520842 ecr 0,nop,wscale 7],
+length 0
+15:48:10.470051 IP 10.244.2.113.80 &gt; 10.244.1.75.43090: Flags [S.], seq 2687177
+641, ack 2304233428, win 64308, options [mss 1410,sackOK,TS val 2740753734 ecr
+4184520842,nop,wscale 7], length 0
+15:48:10.470173 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [.], ack 1, win 5
+07, options [nop,nop,TS val 4184520843 ecr 2740753734], length 0
+15:48:10.470240 IP 10.244.3.107.35136 &gt; 10.244.2.113.80: Flags [S], seq 3519400
+039, win 64860, options [mss 1410,sackOK,TS val 3715687679 ecr 0,nop,wscale 7],
+ length 0
+15:48:10.470249 IP 10.244.2.113.80 &gt; 10.244.3.107.35136: Flags [S.], seq 198090
+3232, ack 3519400040, win 64308, options [mss 1410,sackOK,TS val 1939100308 ecr
+ 3715687679,nop,wscale 7], length 0
+15:48:10.470300 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [P.], seq 1:68, a
+ck 1, win 507, options [nop,nop,TS val 4184520843 ecr 2740753734], length 67: H
+TTP: GET / HTTP/1.1
+6 packets captured
+24 packets received by filter
+0 packets dropped by kernel</code></pre></details>
+<figcaption>Recorded in my lab: an ephemeral netshoot container shares the api pod's network namespace, so tcpdump sees the frontend's request arrive: SYN, SYN-ACK, ACK, then the HTTP request.</figcaption>
 </figure>
+<!-- /terminal:tcpdump-pod -->
 
 ```bash
 kubectl debug -it pod/api-7c9f8 \

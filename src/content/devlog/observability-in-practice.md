@@ -249,6 +249,14 @@ In Alertmanager, **group** related alerts (one notification per incident, not fi
 
 The worst dashboard has 60 panels and no story. I build three levels:
 
+<!-- screenshot:grafana-namespace-pods -->
+
+![Grafana dashboard with CPU and memory usage per pod in the shop namespace](./images/grafana-namespace-pods.png)
+
+<p class="img-caption">kube-prometheus-stack's Compute Resources / Namespace (Pods) dashboard for my lab's shop namespace. The top row says No data because the demo pods set no requests or limits, which is a finding in itself.</p>
+
+<!-- /screenshot:grafana-namespace-pods -->
+
 1. **Service overview**: RED, SLO status and error budget, saturation, recent deploys as annotations. One per service, same layout everywhere, so anyone on call can read any service's dashboard.
 2. **Dependency and drill-down**: per-route latency, database and cache calls, queue lag, downstream error rates.
 3. **Platform**: nodes, cluster capacity, control plane, ingress or gateway, DNS.

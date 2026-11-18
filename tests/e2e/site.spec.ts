@@ -239,7 +239,7 @@ test.describe('devlog graphics', () => {
   });
 
   test('explainers auto-play on screen and can be stepped through', async ({ page }) => {
-    await page.goto('/devlog/graceful-termination');
+    await page.goto('/devlog/distributing-load-by-killing-connections');
     const ex = page.locator('[data-explainer]').first();
     await ex.scrollIntoViewIfNeeded();
     await expect(ex).toHaveClass(/is-playing/);
@@ -256,20 +256,24 @@ test.describe('devlog graphics', () => {
   });
 
   test('recorded terminal sessions play while visible and have a transcript', async ({ page }) => {
-    await page.goto('/devlog/cilium-in-practice');
+    await page.goto('/devlog/ping-is-usually-useless');
     const fig = page.locator('figure.video').first();
     await fig.scrollIntoViewIfNeeded();
     await expect.poll(() => fig.locator('video').evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 8000 }).toBe(true);
-    await expect(fig.locator('details.transcript pre')).toContainText('hubble observe');
+    await expect(fig.locator('details.transcript pre')).toContainText('ping');
   });
 });
 
 test('under reduced motion, diagrams are complete and the toolkit is a plain list', async ({ page }) => {
   await page.goto('/devlog/opentelemetry-from-zero-to-production');
   await expect(page.locator('figure.flow .flow-node').first()).toHaveCSS('opacity', '1');
-  await page.goto('/devlog/graceful-termination');
+  await page.goto('/devlog/distributing-load-by-killing-connections');
   await expect(page.locator('[data-explainer]').first()).not.toHaveClass(/is-playing/);
-  await page.goto('/devlog/cilium-in-practice');
+  await page.goto('/devlog/poddisruptionbudget');
+  await page.locator('figure[data-scene]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(800);
+  await expect(page.locator('figure[data-scene]')).not.toHaveClass(/is-playing/);
+  await page.goto('/devlog/ping-is-usually-useless');
   await page.locator('figure.video').first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(1500);
   expect(await page.locator('figure.video video').first().evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
@@ -322,4 +326,30 @@ test('every article ends with a quiz that checks and scores answers', async ({ p
   await expect(quiz.locator('.quiz-score')).toHaveText(/You got 3 of 3/);
   await quiz.locator('[data-quiz-reset]').click();
   await expect(qs.first()).not.toHaveAttribute('data-state', /./);
+});
+
+test('scenes play, scrub and jump to any chapter; terminal steppers type real sessions', async ({ page }) => {
+  await page.goto('/devlog/poddisruptionbudget');
+  const scene = page.locator('figure[data-scene]');
+  await scene.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  // reduced motion (the default in these tests): no autoplay, but play works
+  await expect(scene).not.toHaveClass(/is-playing/);
+  await scene.locator('[data-act="play"]').click();
+  await expect(scene).toHaveClass(/is-playing/);
+  await scene.locator('[data-act="play"]').click();
+  await scene.locator('[data-goto="2"]').click();
+  await expect(scene.locator('.scene-chapters li').nth(2)).toHaveClass(/is-current/);
+  await expect.poll(async () => Number(await scene.locator('.scene-range').inputValue())).toBeGreaterThan(10);
+  await scene.locator('.scene-range').evaluate((el: HTMLInputElement) => { el.value = '27'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await expect(scene.locator('.scene-chapters li').nth(5)).toHaveClass(/is-current/);
+  await scene.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(scene.locator('.scene-chapters li').nth(4)).toHaveClass(/is-current/);
+
+  const term = page.locator('figure[data-term]');
+  await term.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(term.locator('.tl-cmd').first()).toHaveClass(/is-on/);
+  await term.locator('[data-goto="1"]').click();
+  await expect(term.locator('.tl-out').last()).toHaveClass(/is-on/, { timeout: 5000 });
+  await expect(term.locator('.tl-cmd').nth(1)).toContainText('kubectl drain');
 });

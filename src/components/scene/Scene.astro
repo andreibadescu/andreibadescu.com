@@ -4,10 +4,11 @@
  * the controls; src/scripts/scenes.ts then plays it: fluid playback, a scrubber to any moment, a button per
  * chapter, keyboard and swipe. Without JavaScript the poster frame and the full list of chapters stay visible.
  */
-import { chapterAt, poolSize, posterTime, radius, stateAt } from '@/scenes/engine';
+import { poolSize, posterTime, radius, stateAt } from '@/scenes/engine';
 import { scenes } from '@/scenes';
+import TimelineControls from './TimelineControls.astro';
 import { GLYPHS, tokenFrame, tokenMotion } from '@/scenes/token3d';
-import { cube, DEFAULT_THEME, fmtTime, labelSpot, PUCK, metricsOf, objectsFor, objectsOf, packetPoint, paletteOf, planeTransform, platform, polyPoints, project, projectionOf, shape3d, solid, type Theme, wirePoints } from '@/scenes/render';
+import { cube, DEFAULT_THEME, labelSpot, PUCK, metricsOf, objectsFor, objectsOf, packetPoint, paletteOf, planeTransform, platform, polyPoints, project, projectionOf, shape3d, solid, type Theme, wirePoints } from '@/scenes/render';
 
 interface Props {
   id: string;
@@ -21,7 +22,6 @@ const scene = scenes[id];
 if (!scene) throw new Error(`Unknown scene "${id}"`);
 const t0 = posterTime(scene);
 const st = stateAt(scene, t0);
-const current = chapterAt(scene, t0);
 const uid = `${id}-${theme}${still ? '-still' : ''}`;
 const iso = projectionOf(theme) === 'iso';
 const kind = objectsOf(theme);
@@ -247,33 +247,7 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
   {
     !still && (
       <>
-        <div class="scene-bar" data-print-hide>
-          <button type="button" class="scene-btn scene-play" data-act="play" aria-label="Play" aria-pressed="false">
-            <span class="i-play" aria-hidden="true">▶</span>
-            <span class="i-pause" aria-hidden="true">❚❚</span>
-          </button>
-          <div class="scene-track">
-            <div class="scene-segments" aria-hidden="true">
-              {scene.chapters.map((c, i) => {
-                const end = scene.chapters[i + 1]?.at ?? scene.duration;
-                return <span class:list={['scene-seg', i < current && 'is-done']} data-seg={i} data-weight={(end - c.at).toFixed(2)} />;
-              })}
-            </div>
-            <input type="range" class="scene-range" min="0" max={scene.duration} step="0.01" value={t0} aria-label={`Timeline of: ${scene.title}`} />
-          </div>
-          <span class="scene-time" aria-hidden="true">{fmtTime(t0)} / {fmtTime(scene.duration)}</span>
-        </div>
-        <ol class="scene-chapters">
-          {scene.chapters.map((c, i) => (
-            <li class:list={[i === current && 'is-current']} data-chapter={i}>
-              <button type="button" data-goto={i}>
-                <span class="scene-num">{i + 1}</span>
-                <span class="scene-ch-title">{c.title}</span>
-              </button>
-              <p class="scene-ch-caption">{c.caption}</p>
-            </li>
-          ))}
-        </ol>
+        <TimelineControls duration={scene.duration} t0={t0} label={scene.title} chapters={scene.chapters} />
       </>
     )
   }

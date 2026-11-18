@@ -64,11 +64,22 @@ const only = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome' });
 const site = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
-for (const f of (await readdir(posts)).filter((f) => f.endsWith('.md'))) {
-  const slug = f.replace(/\.md$/, '');
+for (const f of (await readdir(posts)).filter((f) => /\.mdx?$/.test(f))) {
+  const slug = f.replace(/\.mdx?$/, '');
   if (only.length && !only.includes(slug)) continue;
   const text = await readFile(`${posts}/${f}`, 'utf8');
   const tags = (text.match(/^tags: \[(.*)\]$/m)?.[1] ?? '').replace(/'/g, '').split(', ').slice(0, 3).join(' · ');
+  // Posts with a main scene: the cover is that scene, drawn by the site itself (never terminal text).
+  const sceneId = text.match(/^scene: ([\w-]+)$/m)?.[1];
+  if (sceneId) {
+    // the scene's poster frame, as rendered on the article (paused before it starts playing)
+    await site.goto(`http://localhost:8792/devlog/${slug}`, { waitUntil: 'networkidle' });
+    const shotBuf = await site.locator('figure[data-scene] .scene-stage').first().screenshot();
+    const inner = await sharp(shotBuf).resize(1600, 900, { fit: 'contain', background: '#eaf0f9' }).toBuffer();
+    await sharp(inner).flatten({ background: '#eaf0f9' }).jpeg({ quality: 86, mozjpeg: true }).toFile(`src/assets/devlog/covers/${slug}.jpg`);
+    console.log(slug.padEnd(48), 'scene');
+    continue;
+  }
   const shot = text.match(/<!-- screenshot:([\w-]+) -->/)?.[1];
   const ex = text.match(/<!-- explainer:([\w-]+) -->/)?.[1];
   const rec = text.match(/<!-- terminal:([\w-]+) -->/)?.[1];

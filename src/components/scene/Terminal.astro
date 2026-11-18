@@ -1,0 +1,46 @@
+---
+/**
+ * A terminal stepper (src/terminals/<id>.term.ts): a real lab session replayed as HTML. Each command types out,
+ * then its output appears line by line, coloured like kubecolor; scrub anywhere or jump to any command.
+ * Without JavaScript the whole session is shown.
+ */
+import Prism from 'prismjs';
+import '@/lib/prism-console.mjs';
+import { terminals } from '@/terminals';
+import { timeline } from '@/terminals/engine';
+import TimelineControls from './TimelineControls.astro';
+
+interface Props {
+  id: string;
+}
+const term = terminals[Astro.props.id];
+if (!term) throw new Error(`Unknown terminal "${Astro.props.id}"`);
+const tl = timeline(term);
+const hl = (s: string) => Prism.highlight(s, Prism.languages.console!, 'console');
+const data = { duration: tl.duration, steps: tl.steps, chapters: tl.chapters.map((c) => ({ at: c.at })) };
+---
+
+<figure class="scene term" data-term={term.id} data-json={JSON.stringify(data)} tabindex="0" aria-label={`Terminal session: ${term.caption ?? term.title}`}>
+  <div class="term-window">
+    <div class="term-chrome" aria-hidden="true"><i></i><i></i><i></i><span>{term.title}</span></div>
+    <div class="term-body language-console" data-term-body>
+      {
+        term.steps.map((s, i) => (
+          <>
+            <div class="tl tl-cmd" data-step={i} set:html={hl(`$ ${s.cmd}`)} />
+            {s.out.map((line, j) => (
+              <div class="tl tl-out" data-step={i} data-line={j} set:html={hl(line) || ' '} />
+            ))}
+          </>
+        ))
+      }
+      <div class="tl tl-idle" aria-hidden="true"><span class="token prompt">$</span> <span class="caret"></span></div>
+    </div>
+  </div>
+  <TimelineControls duration={tl.duration} t0={tl.duration} label={term.caption ?? term.title} chapters={tl.chapters} />
+  {term.caption && <figcaption class="term-caption">{term.caption}</figcaption>}
+</figure>
+
+<script>
+  import '@/scripts/terminals';
+</script>

@@ -1,8 +1,19 @@
-$ kubectl config use-context kind-devlog >/dev/null && kubectl -n shop create pdb redis --selector=app=redis --min-available=1 --dry-run=client -o yaml | kubectl apply -f - >/dev/null && NODE=$(kubectl -n shop get pod -l app=redis -o jsonpath='{.items[0].spec.nodeName}') && clear
-kuberror: error parsing STDIN: error converting YAML to JSON: yaml: control characters are not allowed
 $ kubectl -n shop get pdb
 NAME    MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
-redis   1               N/A               0                     154m
+redis   1               N/A               0                     5h55m
 $ kubectl drain $NODE --ignore-daemonsets --delete-emptydir-data --pod-selector=app=redis --timeout=15s
-error: USAGE: drain NODE [flags]
-See 'kubectl drain -h' for help and examples
+node/devlog-worker2 cordoned
+evicting pod shop/redis-5d85cc97f8-787lv
+error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod shop/redis-5d85cc97f8-787lv
+error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod shop/redis-5d85cc97f8-787lv
+error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod shop/redis-5d85cc97f8-787lv
+There are pending pods in node "devlog-worker2" when an error occurred: error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s
+pod/redis-5d85cc97f8-787lv
+error: unable to drain node "devlog-worker2" due to error: error when evicting
+pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s, continuing command...
+There are pending nodes to be drained:
+ devlog-worker2
+error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s

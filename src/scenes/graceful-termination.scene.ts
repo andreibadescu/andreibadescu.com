@@ -1,0 +1,56 @@
+import { defineScene } from './engine';
+
+// Why rolling updates drop requests, and how a preStop sleep fixes it. Times are in seconds.
+export default defineScene({
+  id: 'graceful-termination',
+  title: 'Graceful termination: the race between endpoint removal and SIGTERM, and the preStop fix',
+  width: 900,
+  height: 480,
+  duration: 29,
+  poster: 17.5,
+  nodes: [
+    { id: 'svc', icon: 'svc', label: 'Service', sub: 'api', x: 90, y: 215 },
+    { id: 'zoneA', shape: 'zone', label: 'node-1', x: 345, y: 200, w: 290, h: 310 },
+    { id: 'zoneB', shape: 'zone', label: 'node-2', x: 705, y: 200, w: 290, h: 310 },
+    { id: 'v1', icon: 'pod', label: 'api v1', sub: 'Ready', x: 300, y: 90 },
+    { id: 'v2', icon: 'pod', label: 'api v2', sub: 'Ready', x: 760, y: 90 },
+    { id: 'eps', shape: 'chip', label: 'EndpointSlice api', sub: 'v1, v2', x: 525, y: 425, w: 300, h: 54, tone: 'accent' },
+    { id: 'kubelet', shape: 'chip', label: 'kubelet: SIGTERM to v1', x: 130, y: 330, w: 230, h: 40, opacity: 0, tone: 'warn' },
+  ],
+  links: [
+    { id: 's1', from: 'svc', to: 'v1', via: 'x' },
+    { id: 's2', from: 'svc', to: 'v2', via: 'x' },
+    { id: 'k1', from: 'kubelet', to: 'v1', dashed: true, tone: 'warn', opacity: 0 },
+  ],
+  chapters: [
+    { at: 0, title: 'Two versions serving', caption: 'A rolling update is under way: the Service sends requests to the old pod (v1) and the new one (v2).' },
+    { at: 5, title: 'v1 is deleted', caption: 'Two things start in parallel: the kubelet sends SIGTERM to v1, and the endpoints controller starts removing v1 from the EndpointSlice.' },
+    { at: 10, title: 'The race', caption: 'v1 exits as soon as it gets SIGTERM, but every proxy has not heard about the endpoint change yet. Requests still go to v1 and fail: connection refused, 502s.' },
+    { at: 15, title: 'Fix: preStop sleep', caption: 'With a preStop hook that sleeps 10 seconds, v1 keeps serving while the endpoint removal reaches every proxy. SIGTERM only comes after the hook.' },
+    { at: 21, title: 'Drained, then exit', caption: 'v1 is gone from the EndpointSlice, traffic only reaches v2, then SIGTERM arrives and v1 finishes in-flight requests and exits 0. No errors.' },
+  ],
+  steps: [
+    { at: 5, node: 'v1', set: { tone: 'warn', sub: 'Terminating' } },
+    { at: 5.2, node: 'kubelet', set: { opacity: 1 } },
+    { at: 5.4, link: 'k1', set: { opacity: 1 } },
+    { at: 5.6, node: 'eps', set: { tone: 'warn', sub: 'removing v1…' } },
+    { at: 10.3, node: 'v1', set: { tone: 'bad', sub: 'exited, refusing' } },
+    { at: 10.3, link: 's1', set: { tone: 'bad' } },
+    { at: 15, node: 'v1', set: { tone: 'warn', sub: 'preStop: sleep 10s' } },
+    { at: 15, link: 's1', set: { tone: 'default' } },
+    { at: 15, node: 'kubelet', set: { label: 'kubelet: preStop, then SIGTERM' } },
+    { at: 21, node: 'eps', set: { tone: 'good', sub: 'v2 only' } },
+    { at: 21.5, link: 's1', set: { opacity: 0 }, dur: 0.8 },
+    { at: 23, node: 'v1', set: { tone: 'good', sub: 'drained, exit 0' } },
+    { at: 24.5, node: 'v1', set: { opacity: 0.35 }, dur: 1.2 },
+    { at: 24.5, link: 'k1', set: { opacity: 0 } },
+  ],
+  flows: [
+    { link: 's1', from: 0, to: 10.3, every: 0.9 },
+    { link: 's1', from: 10.3, to: 15, every: 0.7, tone: 'bad' },
+    { link: 's1', from: 15, to: 21.5, every: 0.9 },
+    { link: 's2', from: 0.4, to: 29, every: 0.9 },
+    { link: 'k1', from: 5.5, to: 6.6, every: 0.5, travel: 0.9, tone: 'warn' },
+    { link: 'k1', from: 25, to: 26, every: 0.5, travel: 0.9, tone: 'warn' },
+  ],
+});

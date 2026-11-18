@@ -1,0 +1,41 @@
+---
+/** Play/pause, a chaptered scrubber and a button per chapter with its caption. Shared by scenes and terminal steppers. */
+import { fmtTime } from '@/scenes/render';
+
+interface Props {
+  duration: number;
+  t0: number;
+  label: string;
+  chapters: { at: number; title: string; caption: string }[];
+}
+const { duration, t0, label, chapters } = Astro.props;
+let current = 0;
+chapters.forEach((c, i) => t0 >= c.at - 1e-6 && (current = i));
+---
+
+<div class="scene-bar" data-print-hide>
+  <button type="button" class="scene-btn scene-play" data-act="play" aria-label="Play" aria-pressed="false">
+    <span class="i-play" aria-hidden="true">▶</span>
+    <span class="i-pause" aria-hidden="true">❚❚</span>
+  </button>
+  <div class="scene-track">
+    <div class="scene-segments" aria-hidden="true">
+      {chapters.map((c, i) => <span class:list={['scene-seg', i < current && 'is-done']} data-seg={i} data-weight={((chapters[i + 1]?.at ?? duration) - c.at).toFixed(2)} />)}
+    </div>
+    <input type="range" class="scene-range" min="0" max={duration} step="0.01" value={t0} aria-label={`Timeline of: ${label}`} />
+  </div>
+  <span class="scene-time" aria-hidden="true">{fmtTime(t0)} / {fmtTime(duration)}</span>
+</div>
+<ol class="scene-chapters">
+  {
+    chapters.map((c, i) => (
+      <li class:list={[i === current && 'is-current']} data-chapter={i}>
+        <button type="button" data-goto={i}>
+          <span class="scene-num">{i + 1}</span>
+          <span class="scene-ch-title">{c.title}</span>
+        </button>
+        {c.caption && <p class="scene-ch-caption">{c.caption}</p>}
+      </li>
+    ))
+  }
+</ol>

@@ -1,3 +1,4 @@
 #!/bin/sh
 # Recordings run kubectl through kubecolor (https://kubecolor.github.io/), so output is coloured like a real terminal.
-KUBECTL_COMMAND=/opt/homebrew/bin/kubectl exec kubecolor --force-colors "$@"
+# No --force-colors: kubecolor colours only when writing to a terminal, so pipes and $(...) get plain text.
+KUBECTL_COMMAND=/opt/homebrew/bin/kubectl exec kubecolor "$@"

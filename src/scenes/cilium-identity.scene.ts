@@ -14,7 +14,7 @@ export default defineScene({
     { id: 'api', icon: 'pod', label: 'api', sub: 'app=api', x: 300, y: 105 },
     { id: 'pg', icon: 'pod', label: 'postgres', sub: 'app=postgres', x: 760, y: 130, place: 'below' },
     { id: 'fe', icon: 'pod', label: 'frontend', sub: 'app=frontend', x: 420, y: 300, opacity: 0, scale: 0.6, place: 'below' },
-    { id: 'policy', shape: 'chip', label: 'CiliumNetworkPolicy', sub: 'api → postgres : TCP/5432', x: 525, y: 425, w: 330, h: 54, opacity: 0, tone: 'accent' },
+    { id: 'policy', shape: 'chip', label: 'CiliumNetworkPolicy', sub: 'api → postgres : TCP/5432', x: 525, y: 436, w: 330, h: 54, opacity: 0, tone: 'accent' },
     { id: 'map', shape: 'chip', label: 'eBPF policy map', sub: '(4012 → 7731, 5432) allow', x: 140, y: 330, w: 250, h: 54, opacity: 0 },
   ],
   links: [

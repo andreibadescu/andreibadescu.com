@@ -105,7 +105,7 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
       // footprint. Arrows from badges are flat UI on top of the scene, so they must avoid whole objects.
       const fromBadge = [l.from, l.to].some((id) => scene.nodes.find((q) => q.id === id)?.shape === 'chip');
       // big 3D pieces: a link must clear their whole body, not just the footprint, or it looks like it pierces them
-      const bigPieces = scene.nodes.some((q) => ['piece', 'tower'].includes(objectsFor(theme, q)));
+      const bigPieces = scene.nodes.some((q) => ['piece', 'tower', 'mpod', 'msvc'].includes(objectsFor(theme, q)));
       if (solid(theme) && !fromBadge && !bigPieces) {
         for (const bs of bases)
           if (bs.id !== l.from && bs.id !== l.to)
@@ -147,6 +147,8 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
   }
   // everything inside the canvas
   for (const b of [...labels, ...solids]) if (b.l < 4 || b.t < 4 || b.r > scene.width - 4 || b.b > scene.height - 4) issues.push(`outside the canvas: ${b.what}`);
+  // objects (their whole body, not just the label) must not be cut off by the frame
+  for (const ic of icons) if (ic.x - ic.r < 2 || ic.y - ic.r < 2 || ic.x + ic.r > scene.width - 2 || ic.y + ic.r > scene.height - 2) issues.push(`outside the canvas: ${ic.id}`);
   return [...new Set(issues)];
 }
 

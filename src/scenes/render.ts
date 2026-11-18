@@ -13,7 +13,7 @@ export const DEFAULT_THEME: Theme = 'day-mix';
 /** A theme is a projection (flat or isometric) plus a palette (light, sketch or blueprint). */
 export const projectionOf = (t: Theme) => (t === 'iso' || t === 'isoblue' || VARIANTS.includes(t) || BADGES.includes(t) ? 'iso' : 'flat');
 export const paletteOf = (t: Theme) => (BADGES.includes(t) ? 'day' : VARIANTS.includes(t) ? t.slice(4) : t === 'sketch' ? 'sketch' : t === 'blueprint' || t === 'isoblue' ? 'blueprint' : 'light');
-export type Objects = 'card' | 'cube' | 'badge' | 'puck' | 'float' | 'stand' | 'coin' | 'turn' | 'mix' | 'piece' | 'tower';
+export type Objects = 'card' | 'cube' | 'badge' | 'puck' | 'float' | 'stand' | 'coin' | 'turn' | 'mix' | 'piece' | 'tower' | 'mpod' | 'msvc';
 /** How pods and services are drawn: round cards, cubes, or the Kubernetes symbol itself as a 3D object. */
 export const objectsOf = (t: Theme): Objects => (BADGES.includes(t) ? (t.slice(4) as Objects) : VARIANTS.includes(t) ? 'cube' : 'card');
 export const solid = (t: Theme) => objectsOf(t) !== 'card';
@@ -22,8 +22,8 @@ export const solid = (t: Theme) => objectsOf(t) !== 'card';
 export const objectsFor = (t: Theme, n: { icon?: string; pose?: 'stand' | 'lie' }): Objects => {
   const o = objectsOf(t);
   if (o !== 'mix') return o;
-  // pods are short pieces with a cube on top; everything else is a tall column with its symbol on the cap
-  return n.pose === 'lie' || (!n.pose && n.icon === 'pod') ? 'piece' : 'tower';
+  // the symbol itself in 3D: a Service is its icon built in 3D, everything else (pods first) is a cube
+  return n.icon === 'svc' ? 'msvc' : 'mpod';
 };
 
 /** Sizes that depend on the theme: cube variations are larger and use larger text. */
@@ -70,7 +70,7 @@ export const isoMatrix = (s: Scene) => {
   const a = 0.866 * k;
   const b = 0.5 * k;
   // Sized and placed so tall objects at the back fit, and badges along the bottom (flat, in screen space) stay clear.
-  return { a, b, c: -a, d: b, e: cx - a * cx + a * cy, f: cy - b * cx - b * cy - 35 };
+  return { a, b, c: -a, d: b, e: cx - a * cx + a * cy, f: cy - b * cx - b * cy - 25 };
 };
 
 export const project = (theme: Theme, s: Scene, x: number, y: number): [number, number] => {
@@ -136,6 +136,13 @@ export const shape3d = (t: Theme, S: number, o: Objects = objectsOf(t)) => {
   if (o === 'cube') {
     const c = cube(S);
     return { I: c.icon, body: { cx: 0, cy: -c.H / 2, r: Math.max(c.rw, (c.H + 2 * c.rh) / 2) }, right: { x: c.lx, y: c.ly }, below: { x: 0, y: c.rh + m.label + 8 }, base: { rx: c.rw, ry: c.rh, rhombus: true } };
+  }
+  if (o === 'mpod') {
+    const e = S * 0.6;
+    return { I: S, body: { cx: 0, cy: -e * 0.62, r: e * 0.98 }, right: { x: e * 0.95 + 12, y: -e * 0.72 }, below: { x: 0, y: e * 0.62 + m.label + 6 }, base: { rx: e * 0.95, ry: e * 0.55, rhombus: false } };
+  }
+  if (o === 'msvc') {
+    return { I: S, body: { cx: 0, cy: -S * 0.5, r: S * 0.68 }, right: { x: S * 0.66 + 14, y: -S * 0.66 }, below: { x: 0, y: S * 0.38 + m.label + 6 }, base: { rx: S * 0.66, ry: S * 0.37, rhombus: false } };
   }
   if (o === 'piece' || o === 'tower') {
     // chunky 3D columns (src/scenes/token3d.ts pieceFrame); the floor footprint is the heptagon seen in isometric

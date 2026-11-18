@@ -213,3 +213,56 @@ export function pieceMotion(scene: Scene, nodeId: string, t: number) {
   }
   return { theta, hop };
 }
+
+// ───────────────────────── Models: the Kubernetes symbols themselves, built in 3D ─────────────────────────
+// No pedestals, no heptagons. A pod is a cube (the cube of the pod icon); a Service is its icon in 3D: three
+// small cubes on the floor, wired up to a raised cube. Anything else is a cube.
+
+export type ModelKind = 'mpod' | 'msvc';
+
+const moveFaces = (faces: Face[], dx: number, dz: number): Face[] => faces.map((f) => ({ normal: f.normal, verts: f.verts.map((v) => [v[0] + dx, v[1], v[2] + dz] as V3) }));
+const rotY = (x: number, z: number, yaw: number): [number, number] => [x * Math.cos(yaw) - z * Math.sin(yaw), x * Math.sin(yaw) + z * Math.cos(yaw)];
+
+/** Every polygon and path of a model at yaw `theta`, lifted by `hop`, in the colour of `tone`. Stable order and count. */
+export function modelFrame(kind: ModelKind, S: number, theta: number, tone: Tone, hop: number) {
+  const base = TONE[tone] ?? TONE.default;
+  const items: Item[] = [];
+  const cube = (e: number, x: number, z: number, y0: number) => {
+    const [dx, dz] = rotY(x, z, theta);
+    moveFaces(cubeFaces(e, y0, theta), dx, dz).forEach((f, i, all) =>
+      items.push({ tag: 'polygon', cls: 'm-face', points: pts(f.verts), fill: i === all.length - 1 ? mix(base, '#ffffff', 0.28) : shade(base, 0.58 + 0.55 * lambert(f.normal)), visible: dot(f.normal, VIEW) > 0.001 }),
+    );
+  };
+  if (kind === 'msvc') {
+    const e2 = S * 0.3;
+    const d = S * 0.46;
+    const h = S * 0.66;
+    const eTop = S * 0.36;
+    const bar = h - S * 0.17;
+    // the three backends on the floor
+    for (const x of [-d, 0, d]) cube(e2, x, 0, hop);
+    // the wiring: up from each backend to a bar, and from the bar up to the Service
+    const P = (x: number, y: number) => {
+      const [rx, rz] = rotY(x, 0, theta);
+      return fmt(toScreen([rx, y + hop, rz]));
+    };
+    const dPath = [`M${P(-d, e2)} L${P(-d, bar)} L${P(d, bar)} L${P(d, e2)}`, `M${P(0, e2)} L${P(0, h)}`].join(' ');
+    items.push({ tag: 'path', cls: 'm-wire', d: dPath, fill: 'none', stroke: shade(base, 0.62), visible: true });
+    // the Service itself, raised above them
+    cube(eTop, 0, 0, hop + h);
+    return { items, shadow: { rx: S * 0.85 * (1 - hop / 90), ry: S * 0.42 * (1 - hop / 90), opacity: 1 - hop / 60 } };
+  }
+  const e = S * 0.6;
+  cube(e, 0, 0, hop);
+  return { items, shadow: { rx: e * 1.05 * (1 - hop / 90), ry: e * 0.6 * (1 - hop / 90), opacity: 1 - hop / 60 } };
+}
+
+/** Pods turn slowly; Services sway. Both hop when their state changes and drop in when they appear. */
+export function modelMotion(scene: Scene, nodeId: string, t: number, kind: ModelKind) {
+  const m = pieceMotion(scene, nodeId, t);
+  if (kind === 'msvc') {
+    const phase = [...nodeId].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7;
+    return { theta: 0.22 * Math.sin(0.6 * t + phase) + (m.theta - (0.35 * t + phase)) * 0.3, hop: m.hop };
+  }
+  return m;
+}

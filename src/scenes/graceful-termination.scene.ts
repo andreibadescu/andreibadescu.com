@@ -9,12 +9,12 @@ export default defineScene({
   duration: 29,
   poster: 17.5,
   nodes: [
-    { id: 'svc', icon: 'svc', label: 'Service', sub: 'api', x: 90, y: 175, place: 'left' },
+    { id: 'svc', icon: 'svc', label: 'Service', sub: 'api', x: 110, y: 185, place: 'left' },
     { id: 'zoneA', shape: 'zone', label: 'node-1', x: 345, y: 200, w: 290, h: 330 },
     { id: 'zoneB', shape: 'zone', label: 'node-2', x: 705, y: 200, w: 290, h: 330 },
     { id: 'v1', icon: 'pod', label: 'api v1', sub: 'Ready', x: 300, y: 105 },
     { id: 'v2', icon: 'pod', label: 'api v2', sub: 'Ready', x: 760, y: 105 },
-    { id: 'eps', shape: 'chip', label: 'EndpointSlice api', sub: 'v1, v2', x: 525, y: 425, w: 300, h: 54, tone: 'accent' },
+    { id: 'eps', shape: 'chip', label: 'EndpointSlice api', sub: 'v1, v2', x: 525, y: 436, w: 300, h: 54, tone: 'accent' },
     { id: 'kubelet', shape: 'chip', label: 'kubelet: SIGTERM to v1', x: 130, y: 330, w: 230, h: 40, opacity: 0, tone: 'warn' },
   ],
   links: [

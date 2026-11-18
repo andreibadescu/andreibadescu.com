@@ -3,7 +3,7 @@
 import { chapterAt, type Scene, settleAt, stateAt } from '@/scenes/engine';
 import { attachPlayer } from './player';
 import { metricsOf, packetPoint, polyPoints, project, type Theme, wirePoints } from '@/scenes/render';
-import { type PieceKind, pieceFrame, pieceMotion, type TokenKind, tokenFrame, tokenMotion } from '@/scenes/token3d';
+import { type ModelKind, modelFrame, modelMotion, type PieceKind, pieceFrame, pieceMotion, type TokenKind, tokenFrame, tokenMotion } from '@/scenes/token3d';
 
 
 document.querySelectorAll<HTMLElement>('[data-scene]').forEach((fig) => {
@@ -47,10 +47,12 @@ document.querySelectorAll<HTMLElement>('[data-scene]').forEach((fig) => {
       setText(el.querySelector('[data-label]'), v.label);
       setText(el.querySelector('[data-sub]'), v.sub);
       // 3D pieces: recompute every face, its lighting and the symbol on top for this moment
-      const piece = el.dataset.piece as PieceKind | undefined;
+      const piece = el.dataset.piece as (PieceKind | ModelKind) | undefined;
       if (piece) {
-        const mo = pieceMotion(scene, id, t);
-        const fr = pieceFrame(piece, n.icon, (n.size ?? 56) * metricsOf(theme).scale, mo.theta, v.tone, mo.hop);
+        const size = (n.size ?? 56) * metricsOf(theme).scale;
+        const model = piece === 'mpod' || piece === 'msvc';
+        const mo = model ? modelMotion(scene, id, t, piece as ModelKind) : pieceMotion(scene, id, t);
+        const fr = model ? modelFrame(piece as ModelKind, size, mo.theta, v.tone, mo.hop) : pieceFrame(piece, n.icon, size, mo.theta, v.tone, mo.hop);
         const els = el.querySelectorAll('.pc > *');
         fr.items.forEach((it, i) => {
           const e = els[i];
@@ -58,6 +60,7 @@ document.querySelectorAll<HTMLElement>('[data-scene]').forEach((fig) => {
           if (!it.visible) return void e.setAttribute('display', 'none');
           e.removeAttribute('display');
           if (it.points) e.setAttribute('points', it.points);
+          if (it.d && !it.transform) e.setAttribute('d', it.d);
           if (it.transform) e.setAttribute('transform', it.transform);
           if (it.tag === 'polygon') e.setAttribute('fill', it.fill);
           else if (it.stroke) e.setAttribute('stroke', it.stroke);

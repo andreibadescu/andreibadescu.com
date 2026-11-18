@@ -6,7 +6,7 @@
  */
 import { chapterAt, poolSize, posterTime, radius, stateAt } from '@/scenes/engine';
 import { scenes } from '@/scenes';
-import { fmtTime, packetPoint, planeTransform, project, type Theme, wirePoints } from '@/scenes/render';
+import { DEFAULT_THEME, fmtTime, packetPoint, paletteOf, planeTransform, polyPoints, project, projectionOf, type Theme, wirePoints } from '@/scenes/render';
 
 interface Props {
   id: string;
@@ -15,7 +15,8 @@ interface Props {
   still?: boolean;
   class?: string;
 }
-const { id, theme = 'flat', still = false, class: cls } = Astro.props;
+const { id, theme = DEFAULT_THEME, still = false, class: cls } = Astro.props;
+const iso = projectionOf(theme) === 'iso';
 const scene = scenes[id];
 if (!scene) throw new Error(`Unknown scene "${id}"`);
 const t0 = posterTime(scene);
@@ -28,7 +29,7 @@ const P = (x: number, y: number) => project(theme, scene, x, y);
 const wires = Object.fromEntries(scene.links.map((l) => [l.id, wirePoints(theme, scene, st, l)]));
 ---
 
-<figure class:list={['scene', cls]} data-scene={still ? undefined : id} data-theme={theme} data-json={still ? undefined : JSON.stringify(scene)} aria-label={scene.title} tabindex={still ? undefined : 0}>
+<figure class:list={['scene', cls]} data-scene={still ? undefined : id} data-theme={theme} data-projection={projectionOf(theme)} data-palette={paletteOf(theme)} data-json={still ? undefined : JSON.stringify(scene)} aria-label={scene.title} tabindex={still ? undefined : 0}>
   <div class="scene-stage">
     <svg viewBox={`0 0 ${scene.width} ${scene.height}`} role="img" aria-label={scene.title}>
       <defs>
@@ -46,18 +47,18 @@ const wires = Object.fromEntries(scene.links.map((l) => [l.id, wirePoints(theme,
               return (
                 <g class:list={['scene-zone', tone(s.tone)]} data-node={n.id} opacity={s.opacity.toFixed(3)}>
                   <rect x={s.x - n.w! / 2} y={s.y - n.h! / 2} width={n.w} height={n.h} rx="16" />
-                  {theme !== 'iso' && <text x={s.x - n.w! / 2 + 16} y={s.y - n.h! / 2 + 26} class="scene-zone-label" data-label>{s.label}</text>}
+                  {!iso && <text x={s.x - n.w! / 2 + 16} y={s.y - n.h! / 2 + 26} class="scene-zone-label" data-label>{s.label}</text>}
                 </g>
               );
             })
         }
       </g>
-      {theme === 'iso' && (
+      {iso && (
         <g class="scene-zone-labels">
           {scene.nodes.filter((n) => n.shape === 'zone').map((n) => {
             const s = st.nodes[n.id]!;
-            const [x, y] = P(s.x - n.w! / 2, s.y - n.h! / 2);
-            return <text class:list={['scene-zone-label', tone(s.tone)]} data-zone-label={n.id} x={x} y={y - 10} text-anchor="middle" opacity={s.opacity.toFixed(3)}>{s.label}</text>;
+            const [x, y] = P(s.x + n.w! / 2, s.y - n.h! / 2);
+            return <text class:list={['scene-zone-label', tone(s.tone)]} data-zone-label={n.id} x={x + 8} y={y + 4} opacity={s.opacity.toFixed(3)}>{s.label}</text>;
           })}
         </g>
       )}
@@ -65,7 +66,7 @@ const wires = Object.fromEntries(scene.links.map((l) => [l.id, wirePoints(theme,
         {
           scene.links.map((l) => {
             const s = st.links[l.id]!;
-            return <line class:list={['scene-link', tone(s.tone), s.dashed && 'is-dashed']} data-link={l.id} x1={wires[l.id]![0][0].toFixed(1)} y1={wires[l.id]![0][1].toFixed(1)} x2={wires[l.id]![1][0].toFixed(1)} y2={wires[l.id]![1][1].toFixed(1)} opacity={s.opacity.toFixed(3)} />;
+            return <polyline class:list={['scene-link', tone(s.tone), s.dashed && 'is-dashed']} data-link={l.id} points={polyPoints(wires[l.id]!)} opacity={s.opacity.toFixed(3)} />;
           })
         }
         {scene.flows.map((f, fi) => Array.from({ length: poolSize(f) }, (_, slot) => {
@@ -90,11 +91,20 @@ const wires = Object.fromEntries(scene.links.map((l) => [l.id, wirePoints(theme,
                 </g>
               ) : (
                 <g class:list={['scene-node', tone(s.tone)]} data-node={n.id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.scale.toFixed(3)})`} opacity={s.opacity.toFixed(3)}>
-                  <path class="scene-block" d={`M0 ${size / 2 - 2} l${size * 0.62} ${size * 0.36} l-${size * 0.62} ${size * 0.36} l-${size * 0.62} -${size * 0.36}z M-${size * 0.62} ${size / 2 + size * 0.34} v14 l${size * 0.62} ${size * 0.36} v-14z M${size * 0.62} ${size / 2 + size * 0.34} v14 l-${size * 0.62} ${size * 0.36} v-14z`} />
+                  <path class="scene-block" d={`M0 ${-size * 0.2} L${size * 0.86} ${size * 0.29} L0 ${size * 0.77} L${-size * 0.86} ${size * 0.29}Z M${-size * 0.86} ${size * 0.29} L0 ${size * 0.77} V${size * 0.77 + 12} L${-size * 0.86} ${size * 0.29 + 12}Z M${size * 0.86} ${size * 0.29} L0 ${size * 0.77} V${size * 0.77 + 12} L${size * 0.86} ${size * 0.29 + 12}Z`} />
                   <circle class="scene-card" r={radius(byId[n.id]!) - 2} />
                   <image href={`/devlog/icons/k8s/${n.icon}.svg`} x={-size / 2} y={-size / 2} width={size} height={size} />
-                  <text y={size / 2 + 30} text-anchor="middle" class="scene-label" data-label>{s.label}</text>
-                  <text y={size / 2 + 50} text-anchor="middle" class="scene-sub" data-sub>{s.sub}</text>
+                  {iso ? (
+                    <>
+                      <text x={size / 2 + 26} y="-4" class="scene-label" data-label>{s.label}</text>
+                      <text x={size / 2 + 26} y="14" class="scene-sub" data-sub>{s.sub}</text>
+                    </>
+                  ) : (
+                    <>
+                      <text y={size / 2 + 30} text-anchor="middle" class="scene-label" data-label>{s.label}</text>
+                      <text y={size / 2 + 50} text-anchor="middle" class="scene-sub" data-sub>{s.sub}</text>
+                    </>
+                  )}
                 </g>
               );
             })

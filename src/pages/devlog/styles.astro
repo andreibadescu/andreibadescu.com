@@ -8,10 +8,11 @@ import Base from '@/layouts/Base.astro';
 import type { Theme } from '@/scenes/render';
 
 const styles: { theme: Theme; name: string; note: string }[] = [
-  { theme: 'flat', name: '1. Clean flat', note: 'The site’s own look: official Kubernetes icons on white cards, soft shadows, calm colours.' },
-  { theme: 'iso', name: '2. Isometric 3D', note: 'The same scene projected onto an isometric floor: nodes become tiles, pods stand on blocks.' },
-  { theme: 'sketch', name: '3. Hand-drawn sketch', note: 'Wobbly ink lines, sticky-note badges and handwriting, like a whiteboard explanation.' },
-  { theme: 'blueprint', name: '4. Dark blueprint', note: 'A dark technical canvas with a grid and glowing lines, like a monitoring screen.' },
+  { theme: 'isoblue', name: 'Isometric blueprint (your combination)', note: 'The isometric 3D depth of 2 with the colours and glow of 4, on a clean dark background without the grid. This is now the default style.' },
+  { theme: 'flat', name: '1. Clean flat (reference)', note: 'The site’s own look: official Kubernetes icons on white cards, soft shadows, calm colours.' },
+  { theme: 'iso', name: '2. Isometric 3D (reference)', note: 'The same scene projected onto an isometric floor: nodes become tiles, pods stand on blocks.' },
+  { theme: 'sketch', name: '3. Hand-drawn sketch (reference)', note: 'Wobbly ink lines, sticky-note badges and handwriting, like a whiteboard explanation.' },
+  { theme: 'blueprint', name: '4. Dark blueprint (reference)', note: 'A dark technical canvas with a grid and glowing lines, like a monitoring screen.' },
 ];
 ---
 
@@ -19,7 +20,7 @@ const styles: { theme: Theme; name: string; note: string }[] = [
   <Nav devlog />
   <main id="main" class="mx-auto max-w-4xl px-6 pt-32 pb-24 sm:pt-40">
     <p class="eyebrow">Style comparison</p>
-    <h1 class="rise-lcp display mt-4 text-4xl">Pick a style for the scenes</h1>
+    <h1 class="rise-lcp display mt-4 text-4xl">The scene style</h1>
     <p class="mt-4 text-dim">The same scene in four styles. Each one plays, scrubs and jumps to any chapter the same way: try dragging the timeline, clicking a chapter, the arrow keys or swiping on a phone.</p>
     {
       styles.map((s) => (

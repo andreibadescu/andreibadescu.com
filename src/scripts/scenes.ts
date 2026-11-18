@@ -1,7 +1,7 @@
 // Plays <Scene> figures: one clock, a frame loop that asks the engine for the exact state at time t, and
 // controls to play, scrub anywhere, jump to any chapter (gliding there), use the keyboard or swipe.
 import { chapterAt, type Scene, settleAt, stateAt } from '@/scenes/engine';
-import { fmtTime, packetPoint, project, type Theme, wirePoints } from '@/scenes/render';
+import { fmtTime, packetPoint, polyPoints, project, type Theme, wirePoints } from '@/scenes/render';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const glide = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
@@ -14,7 +14,7 @@ document.querySelectorAll<HTMLElement>('[data-scene]').forEach((fig) => {
   const byId = Object.fromEntries(scene.nodes.map((n) => [n.id, n]));
   const nodes = [...fig.querySelectorAll<SVGGElement>('[data-node]')];
   const zoneLabels = [...fig.querySelectorAll<SVGTextElement>('[data-zone-label]')];
-  const links = [...fig.querySelectorAll<SVGLineElement>('[data-link]')];
+  const links = [...fig.querySelectorAll<SVGPolylineElement>('[data-link]')];
   const packets = new Map([...fig.querySelectorAll<SVGCircleElement>('[data-packet]')].map((c) => [c.dataset.packet!, c]));
   const range = fig.querySelector<HTMLInputElement>('.scene-range')!;
   const time = fig.querySelector<HTMLElement>('.scene-time');
@@ -66,15 +66,11 @@ document.querySelectorAll<HTMLElement>('[data-scene]').forEach((fig) => {
       setTone(el, v.tone);
       setText(el, v.label);
     }
-    const wires: Record<string, [[number, number], [number, number]]> = {};
+    const wires: Record<string, ReturnType<typeof wirePoints>> = {};
     for (const l of scene.links) wires[l.id] = wirePoints(theme, scene, s, l);
     for (const el of links) {
       const v = s.links[el.dataset.link!]!;
-      const w = wires[el.dataset.link!]!;
-      el.setAttribute('x1', w[0][0].toFixed(1));
-      el.setAttribute('y1', w[0][1].toFixed(1));
-      el.setAttribute('x2', w[1][0].toFixed(1));
-      el.setAttribute('y2', w[1][1].toFixed(1));
+      el.setAttribute('points', polyPoints(wires[el.dataset.link!]!));
       el.setAttribute('opacity', v.opacity.toFixed(3));
       setTone(el, v.tone);
     }

@@ -1,0 +1,98 @@
+/**
+ * Layout checker for scenes: at a given time and theme, finds links that run through another node, icons that
+ * overlap, and labels that collide with each other, with icons, pedestals or links. Pure geometry (text widths
+ * are estimated), so it runs in unit tests for every scene, theme and chapter.
+ */
+import { posterTime, type Scene, settleAt, stateAt } from './engine';
+import { project, projectionOf, type Theme, wirePoints } from './render';
+
+type Box = { l: number; t: number; r: number; b: number; what: string };
+const SANS = 0.58;
+const MONO = 0.6;
+const textBox = (x: number, baseline: number, text: string, size: number, k: number, anchor: 'start' | 'middle' | 'end', what: string): Box => {
+  const w = text.length * size * k;
+  const l = anchor === 'start' ? x : anchor === 'middle' ? x - w / 2 : x - w;
+  return { l, r: l + w, t: baseline - size * 0.8, b: baseline + size * 0.2, what };
+};
+const overlap = (a: Box, b: Box, pad = 1) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > pad && Math.min(a.b, b.b) - Math.max(a.t, b.t) > pad;
+const segHitsBox = (x1: number, y1: number, x2: number, y2: number, bx: Box) => {
+  for (let i = 0; i <= 60; i++) {
+    const x = x1 + ((x2 - x1) * i) / 60;
+    const y = y1 + ((y2 - y1) * i) / 60;
+    if (x > bx.l + 1 && x < bx.r - 1 && y > bx.t + 1 && y < bx.b - 1) return true;
+  }
+  return false;
+};
+const segDist = (px: number, py: number, x1: number, y1: number, x2: number, y2: number) => {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const p = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - (x1 + p * dx), py - (y1 + p * dy));
+};
+
+export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
+  const st = stateAt(scene, t);
+  const iso = projectionOf(theme) === 'iso';
+  const seen = (o: number) => o >= 0.3;
+  const issues: string[] = [];
+  const icons: { id: string; x: number; y: number; r: number }[] = [];
+  const labels: Box[] = [];
+  const solids: Box[] = [];
+  for (const n of scene.nodes) {
+    const v = st.nodes[n.id]!;
+    if (!seen(v.opacity)) continue;
+    if (n.shape === 'zone') {
+      if (!v.label) continue;
+      if (iso) {
+        const [x, y] = project(theme, scene, v.x + n.w! / 2, v.y - n.h! / 2);
+        labels.push(textBox(x + 8, y + 4, v.label, 13, MONO, 'start', `${n.id} label`));
+      } else labels.push(textBox(v.x - n.w! / 2 + 16, v.y - n.h! / 2 + 26, v.label, 13, MONO, 'start', `${n.id} label`));
+      continue;
+    }
+    if (n.shape === 'chip') {
+      solids.push({ l: v.x - n.w! / 2, r: v.x + n.w! / 2, t: v.y - n.h! / 2, b: v.y + n.h! / 2, what: `${n.id} badge` });
+      continue;
+    }
+    const size = (n.size ?? 56) * v.scale;
+    const [x, y] = project(theme, scene, v.x, v.y);
+    icons.push({ id: n.id, x, y, r: size / 2 + 10 });
+    if (iso) {
+      // the visible part of the pedestal: below the card and out to its side corners
+      solids.push({ l: x - size * 0.86, r: x + size * 0.86, t: y + size * 0.29, b: y + size * 0.77 + 12, what: `${n.id} pedestal` });
+      if (v.label) labels.push(textBox(x + size / 2 + 26, y - 4, v.label, 15, SANS, 'start', `${n.id} label`));
+      if (v.sub) labels.push(textBox(x + size / 2 + 26, y + 14, v.sub, 12.5, MONO, 'start', `${n.id} sub`));
+    } else {
+      if (v.label) labels.push(textBox(x, y + size / 2 + 30, v.label, 15, SANS, 'middle', `${n.id} label`));
+      if (v.sub) labels.push(textBox(x, y + size / 2 + 50, v.sub, 12.5, MONO, 'middle', `${n.id} sub`));
+    }
+  }
+  const iconBox = (i: (typeof icons)[number]): Box => ({ l: i.x - i.r, r: i.x + i.r, t: i.y - i.r, b: i.y + i.r, what: `${i.id} icon` });
+  // icons overlapping icons
+  for (let i = 0; i < icons.length; i++)
+    for (let j = i + 1; j < icons.length; j++) if (Math.hypot(icons[i]!.x - icons[j]!.x, icons[i]!.y - icons[j]!.y) < icons[i]!.r + icons[j]!.r - 2) issues.push(`icons overlap: ${icons[i]!.id} / ${icons[j]!.id}`);
+  // labels against labels, icons, pedestals and badges
+  for (let i = 0; i < labels.length; i++) {
+    for (let j = i + 1; j < labels.length; j++) if (overlap(labels[i]!, labels[j]!)) issues.push(`labels overlap: ${labels[i]!.what} / ${labels[j]!.what}`);
+    for (const ic of icons) if (!labels[i]!.what.startsWith(`${ic.id} `) && overlap(labels[i]!, iconBox(ic), 3)) issues.push(`label on icon: ${labels[i]!.what} / ${ic.id}`);
+    for (const s of solids) if (!labels[i]!.what.startsWith(s.what.split(' ')[0]! + ' ') && overlap(labels[i]!, s, 2)) issues.push(`label on ${s.what}: ${labels[i]!.what}`);
+  }
+  // links through other nodes, or through labels and badges
+  for (const l of scene.links) {
+    const lv = st.links[l.id]!;
+    if (!seen(lv.opacity)) continue;
+    const w = wirePoints(theme, scene, st, l);
+    for (let k = 1; k < w.length; k++) {
+      const [x1, y1] = w[k - 1]!;
+      const [x2, y2] = w[k]!;
+      for (const ic of icons) if (ic.id !== l.from && ic.id !== l.to && segDist(ic.x, ic.y, x1, y1, x2, y2) < ic.r - 4) issues.push(`link ${l.id} runs through ${ic.id}`);
+      for (const b of labels) if (segHitsBox(x1, y1, x2, y2, b)) issues.push(`link ${l.id} crosses ${b.what}`);
+      for (const s of solids) if (!s.what.startsWith(`${l.from} `) && !s.what.startsWith(`${l.to} `) && segHitsBox(x1, y1, x2, y2, s)) issues.push(`link ${l.id} crosses ${s.what}`);
+    }
+  }
+  // everything inside the canvas
+  for (const b of [...labels, ...solids]) if (b.l < 4 || b.t < 4 || b.r > scene.width - 4 || b.b > scene.height - 4) issues.push(`outside the canvas: ${b.what}`);
+  return [...new Set(issues)];
+}
+
+/** The moments worth checking: each chapter's settled picture and the poster. */
+export const checkTimes = (scene: Scene) => [...new Set([...scene.chapters.map((_, i) => settleAt(scene, i)), posterTime(scene)])];

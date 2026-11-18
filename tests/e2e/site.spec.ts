@@ -286,7 +286,9 @@ test('the sitemap carries last-modified dates for devlog posts', async ({ reques
 test('articles have a cover, a centred reading column and an "On this page" rail that tracks the section', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/devlog/graceful-termination');
-  await expect(page.locator('.cover > svg')).toBeVisible();
+  await expect(page.locator('.hero-photo img')).toBeVisible();
+  await expect(page.locator('header a[rel="author"]')).toHaveText('Andrei Badescu');
+  await expect(page.locator('aside [data-read-left]')).toBeVisible();
   const box = (await page.locator('article').boundingBox())!;
   expect(Math.abs(box.x + box.width / 2 - 720)).toBeLessThan(8);
   for (let i = 0; i < 20; i++) {
@@ -302,4 +304,19 @@ test('devlog cards show their photo, and every photo is credited', async ({ page
   expect(await cards.locator('img').count()).toBe(await cards.count());
   await page.goto('/devlog/credits');
   expect(await page.locator('main li a[href*="commons.wikimedia.org"]').count()).toBeGreaterThan(20);
+});
+
+test('every article ends with a quiz that checks and scores answers', async ({ page }) => {
+  await page.goto('/devlog/graceful-termination');
+  const quiz = page.locator('[data-quiz]');
+  const qs = quiz.locator('.quiz-q');
+  expect(await qs.count()).toBe(3);
+  for (let i = 0; i < 3; i++) {
+    const answer = Number(await qs.nth(i).getAttribute('data-answer'));
+    await qs.nth(i).locator('.quiz-opt').nth(answer).click();
+    await expect(qs.nth(i)).toHaveAttribute('data-state', 'right');
+  }
+  await expect(quiz.locator('.quiz-score')).toHaveText(/You got 3 of 3/);
+  await quiz.locator('[data-quiz-reset]').click();
+  await expect(qs.first()).not.toHaveAttribute('data-state', /./);
 });

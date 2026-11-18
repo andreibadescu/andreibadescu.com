@@ -3,6 +3,10 @@ title: 'Graceful termination in Kubernetes: why your rolling updates drop reques
 description: 'The race between endpoint removal and SIGTERM, preStop sleep, handling signals as PID 1, draining connections and consumers, and the grace period maths.'
 date: 2026-10-13
 tags: ['Kubernetes', 'Reliability', 'Delivery']
+quiz:
+  - {"q": "Why do requests fail during rollouts without a preStop hook?", "options": ["DNS caching", "Readiness probes", "Pods start slowly", "SIGTERM arrives before every proxy has removed the pod's endpoint"], "answer": 3, "why": "Endpoint removal and SIGTERM start at the same time; the network is slower."}
+  - {"q": "What does a short preStop sleep buy you?", "options": ["Faster shutdown", "More replicas", "Time for the endpoint to disappear before the app stops", "Longer grace period"], "answer": 2, "why": "The pod keeps serving while traffic drains away, then gets SIGTERM."}
+  - {"q": "What happens when terminationGracePeriodSeconds runs out?", "options": ["The node drains", "Nothing", "The pod restarts", "The kubelet sends SIGKILL"], "answer": 3, "why": "After the grace period, the process is killed."}
 ---
 
 Every team eventually notices the same thing: during a rolling update, a handful of requests fail. A few 502s from the ingress, a couple of "connection reset" errors in a client. Nothing dramatic, so it gets ignored, until a customer's integration retries badly and it becomes a ticket.
@@ -50,7 +54,7 @@ When a pod is deleted (rolling update, scale-down, node drain), the API server m
 <g data-from="3" data-to="3">
 <g fill="#cf222e"><circle r="5"><animateMotion dur="1.8s" begin="-0.45s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle><circle r="5"><animateMotion dur="1.8s" begin="-1.35s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle></g>
 <text x="508" y="86" font-size="26" font-weight="700" fill="#cf222e">✕</text>
-<text x="318" y="128" font-size="12" fill="#cf222e" font-family="IBM Plex Mono, monospace">502 connection refused</text>
+<text x="330" y="84" font-size="12" fill="#cf222e" font-family="IBM Plex Mono, monospace">502 connection refused</text>
 </g>
 <g fill="#1a7f37" data-from="5" data-to="5"><circle r="5"><animateMotion dur="1.8s" begin="-0.45s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle><circle r="5"><animateMotion dur="1.8s" begin="-1.35s" repeatCount="indefinite"><mpath href="#gt-a"/></animateMotion></circle></g>
 <g data-from="4" data-to="4"><rect x="330" y="30" width="190" height="30" rx="8" fill="#ffebe9" stroke="#cf222e"/><text x="425" y="50" text-anchor="middle" font-size="12" font-weight="600" fill="#82071e">37 requests already failed</text></g>

@@ -3,6 +3,10 @@ title: 'nc vs telnet: why I stopped reaching for telnet'
 description: 'Both open a TCP connection and let you type. But telnet is a protocol client with opinions about your bytes, and nc is a raw pipe. When each one fits, and the netcat flavours that will confuse you.'
 date: 2026-07-30
 tags: ['Networking', 'Linux', 'Debugging']
+quiz:
+  - {"q": "What is telnet, really?", "options": ["An SSH replacement", "A port scanner", "A client for the Telnet protocol, with option negotiation", "A raw TCP pipe"], "answer": 2, "why": "telnet speaks the Telnet protocol; it may send bytes you didn't type."}
+  - {"q": "What does nc -vz host port check?", "options": ["HTTP status", "Whether a TCP connection can be opened, without sending data", "ICMP reachability", "DNS only"], "answer": 1, "why": "-z connects and closes; -v reports the result."}
+  - {"q": "A connection 'timed out' rather than 'refused' usually means...", "options": ["Wrong protocol", "Nothing answered at all: filtered, dropped or unroutable", "TLS error", "Nothing is listening"], "answer": 1, "why": "Refused means a host replied with RST; a timeout means silence."}
 ---
 
 "Can you telnet to the database on 5432?" is still how a lot of people say "is the port open?". It works, mostly. But telnet and netcat are not interchangeable, and the differences show up at the worst moment: in a minimal container, in a script, or with a binary protocol.

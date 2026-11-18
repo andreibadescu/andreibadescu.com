@@ -3,6 +3,10 @@ title: 'Cilium in practice: identities, network policies and debugging with Hubb
 description: 'How Cilium actually decides what traffic is allowed, installing it on AKS or your own cluster, writing L7 and FQDN policies, and the commands I use when a packet goes missing.'
 date: 2026-09-10
 tags: ['Cilium', 'Kubernetes', 'Networking', 'Security']
+quiz:
+  - {"q": "How does Cilium identify pods for policy?", "options": ["By node name", "By container ID", "By identities derived from labels", "By IP address"], "answer": 2, "why": "Identities survive IP churn: a restart changes the IP, not the identity."}
+  - {"q": "A pod restarts with a new IP. What changes in the policy map?", "options": ["The node restarts", "Nothing; only the IP-to-identity cache entry changes", "Every rule is rewritten", "The policy is deleted"], "answer": 1, "why": "Policy is keyed by identity, so only ipcache updates."}
+  - {"q": "Which tool shows why a packet was dropped?", "options": ["hubble observe --verdict DROPPED", "kubectl logs", "ping", "nslookup"], "answer": 0, "why": "Hubble shows source and destination identities, port and the drop reason."}
 ---
 
 I've written about [why Cilium replaces so many components](/devlog/cilium-killed-service-meshes-and-ingress-controllers). That post was the "why". This one is the "how": the mental model, the install, the policies I write most, and the debugging workflow I use when someone says "the network is broken".

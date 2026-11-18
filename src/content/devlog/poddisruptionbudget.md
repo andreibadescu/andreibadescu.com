@@ -3,6 +3,10 @@ title: 'PodDisruptionBudget: the small object that decides whether your node upg
 description: 'What PDBs protect against and what they ignore, minAvailable vs maxUnavailable, the single-replica trap that blocks drains forever, and unhealthyPodEvictionPolicy.'
 date: 2026-11-02
 tags: ['Kubernetes', 'Reliability']
+quiz:
+  - {"q": "What does a PDB protect against?", "options": ["OOM kills", "Crashes", "Voluntary disruptions through the Eviction API (drains, upgrades)", "Node failures"], "answer": 2, "why": "Crashes and deletes don't go through eviction, so PDBs don't apply."}
+  - {"q": "One replica with minAvailable: 1. What happens on drain?", "options": ["It moves instantly", "The PDB is ignored", "Allowed disruptions is 0, so the drain retries forever", "The pod is deleted"], "answer": 2, "why": "That's the single-replica trap: upgrades stall."}
+  - {"q": "What does the drain do when an eviction is refused?", "options": ["Cordons another node", "Gives up immediately", "Retries until it succeeds or times out", "Deletes the pod"], "answer": 2, "why": "The Eviction API returns 429 and kubectl drain retries."}
 ---
 
 Node pool upgrades are where PodDisruptionBudgets earn their keep, or where they ruin your evening. I've seen both: a three-replica API that stayed perfectly available through a full cluster upgrade, and an upgrade stuck for an hour because one forgotten PDB said "zero disruptions allowed".
@@ -19,8 +23,8 @@ A PodDisruptionBudget limits how many pods matching a selector can be **voluntar
 <rect x="50" y="40" width="300" height="220" rx="14" fill="#f1f3f7" stroke="#9aa6bb" stroke-dasharray="6 6" data-from="2" data-to="5"/>
 <image href="/devlog/icons/k8s/node.svg" x="64" y="52" width="34" height="34"/><image href="/devlog/icons/k8s/node.svg" x="464" y="52" width="34" height="34"/>
 <g font-size="13" font-weight="600" fill="#171d2b"><text x="106" y="74">node-a</text><text x="506" y="74">node-b</text></g>
-<text x="230" y="74" font-size="11" fill="#9a6700" font-family="IBM Plex Mono, monospace" data-from="2" data-to="4">cordoned · draining</text>
-<text x="230" y="74" font-size="11" fill="#1a7f37" font-family="IBM Plex Mono, monospace" data-from="5" data-to="5">empty · upgrading</text>
+<text x="106" y="96" font-size="11" fill="#9a6700" font-family="IBM Plex Mono, monospace" data-from="2" data-to="4">cordoned · draining</text>
+<text x="106" y="96" font-size="11" fill="#1a7f37" font-family="IBM Plex Mono, monospace" data-from="5" data-to="5">empty · upgrading</text>
 <g font-size="11" text-anchor="middle" fill="#171d2b" font-family="IBM Plex Mono, monospace">
 <g data-to="2"><image href="/devlog/icons/k8s/pod.svg" x="90" y="120" width="56" height="56"/><text x="118" y="194">api-1</text></g>
 <g data-from="2" data-to="2"><text x="118" y="212" fill="#9a6700">terminating</text></g>

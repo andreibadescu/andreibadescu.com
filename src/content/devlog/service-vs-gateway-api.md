@@ -3,6 +3,10 @@ title: 'Service vs Gateway API: not competitors, layers'
 description: 'Services give a stable address and L4 load balancing to a set of pods; Gateway API routes requests to Services. When to use LoadBalancer Services, when a Gateway, and how GAMMA brings routing to east-west traffic.'
 date: 2026-11-17
 tags: ['Kubernetes', 'Networking', 'Gateway API']
+quiz:
+  - {"q": "What does a Service provide?", "options": ["Authentication", "TLS", "L7 routing", "A stable virtual IP and DNS name in front of a set of pods"], "answer": 3, "why": "Services are L4 load balancing to endpoints."}
+  - {"q": "What is GAMMA?", "options": ["A CNI", "Gateway API applied to east-west (service-to-service) traffic", "A scheduler", "A monitoring tool"], "answer": 1, "why": "Routes attach to Services to split or route internal traffic."}
+  - {"q": "Where do a Service's backend pod IPs live?", "options": ["In EndpointSlices", "In the Service spec", "In ConfigMaps", "In the Ingress"], "answer": 0, "why": "The EndpointSlice controller keeps them in sync with ready pods."}
 ---
 
 After my post on [Ingress vs Gateway API](/devlog/ingress-vs-gateway-api), the most common follow-up question was: "So do I still need Services? And when do I use a `LoadBalancer` Service instead of a Gateway?"

@@ -3,6 +3,10 @@ title: 'Azure Entra ID explained for noobies'
 description: 'Tenants, users and groups, two completely different RBAC systems, app registrations vs service principals, managed identities and workload identity on AKS. The Entra ID tour I give every new engineer.'
 date: 2026-10-03
 tags: ['Azure', 'Security', 'Cloud']
+quiz:
+  - {"q": "What's the best credential for workloads on AKS?", "options": ["Workload identity with a federated managed identity", "A client secret in a Secret", "A shared key", "A user's password"], "answer": 0, "why": "Federation lets the pod's ServiceAccount token be exchanged without any stored secret."}
+  - {"q": "Azure RBAC vs Entra roles: which grants access to Azure resources?", "options": ["Azure RBAC role assignments", "Neither", "Entra roles", "Both equally"], "answer": 0, "why": "Entra roles govern the directory; Azure RBAC governs subscriptions and resources."}
+  - {"q": "App registration vs enterprise application:", "options": ["Two unrelated objects", "Same thing", "Both are users", "The app's definition vs its instance (service principal) in a tenant"], "answer": 3, "why": "A registration defines the app; the enterprise app is its service principal."}
 ---
 
 Every engineer who joins an Azure team hits the same wall in their first week: "I'm Owner on the subscription, why can't I create an app registration?" or "The pipeline has a service principal, but which one, and where is its secret?"

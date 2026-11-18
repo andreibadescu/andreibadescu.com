@@ -3,6 +3,10 @@ title: 'OpenTelemetry from zero to production: SDKs, the Collector and Kubernete
 description: 'What I wish I had known before rolling out OpenTelemetry: instrumentation, the Operator, agent and gateway Collectors, tail sampling, OTTL, semantic conventions and the mistakes that cost me a weekend.'
 date: 2026-07-17
 tags: ['OpenTelemetry', 'Observability', 'Kubernetes']
+quiz:
+  - {"q": "What is OpenTelemetry not?", "options": ["A collector", "A storage backend", "A set of SDKs", "A protocol"], "answer": 1, "why": "It produces and moves telemetry; you still need a backend."}
+  - {"q": "Which Collector processor should come first?", "options": ["memory_limiter", "k8sattributes", "tail_sampling", "batch"], "answer": 0, "why": "It refuses data before the Collector runs out of memory."}
+  - {"q": "Why does tail sampling need the loadbalancing exporter?", "options": ["To compress", "To retry", "All spans of a trace must reach the same gateway replica", "To encrypt"], "answer": 2, "why": "It routes by trace ID so each replica sees complete traces."}
 ---
 
 OpenTelemetry has quietly become the default way to produce telemetry. Most vendors accept it, most languages have a mature SDK, and the Collector has turned into the Swiss Army knife of observability pipelines. I've rolled it out on clusters where it replaced three different agents, and I went on to take the OpenTelemetry Certified Associate exam because I wanted to understand the parts I was using by trial and error.

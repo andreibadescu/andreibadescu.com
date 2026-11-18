@@ -3,6 +3,10 @@ title: 'Terraform: the rules I follow after years of plans and applies'
 description: 'State, locking and secrets, small blast radius, plan files in CI, pinned providers, import and moved blocks, drift detection, and where I stop using Terraform.'
 date: 2026-10-08
 tags: ['Terraform', 'Cloud', 'Azure']
+quiz:
+  - {"q": "Why apply exactly the plan reviewed in CI?", "options": ["So what runs is what was reviewed, not a fresh plan", "To save state", "It's faster", "Terraform requires it"], "answer": 0, "why": "terraform apply tfplan avoids surprises between review and apply."}
+  - {"q": "A plan shows -/+ on a database. What does it mean?", "options": ["Destroy and recreate: a replacement", "An update in place", "A refresh", "A no-op"], "answer": 0, "why": "-/+ means replacement, often forced by one attribute."}
+  - {"q": "How should you refactor resource addresses?", "options": ["terraform state mv by hand", "moved blocks in code", "Delete and recreate", "Edit the state file"], "answer": 1, "why": "moved blocks are reviewed and reproducible."}
 ---
 
 I've written Terraform across Azure and AWS for years, and recently made it official with the HashiCorp Terraform Associate. The exam checks the basics. The lessons below are the things I learned from running Terraform for real infrastructure, usually the hard way.

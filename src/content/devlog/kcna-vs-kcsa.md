@@ -3,6 +3,10 @@ title: 'KCNA vs KCSA: the two Kubernetes associate exams, compared'
 description: 'Both are 90-minute multiple-choice exams, and they test very different things. What each one covers, who should take it, and why I found them harder than expected after the hands-on exams.'
 date: 2026-09-18
 tags: ['Certifications', 'Kubernetes', 'Security']
+quiz:
+  - {"q": "What format are KCNA and KCSA?", "options": ["Interviews", "Hands-on labs", "Essays", "Multiple-choice exams"], "answer": 3, "why": "Both associate exams are multiple choice."}
+  - {"q": "Which focuses on security?", "options": ["CKAD", "KCNA", "KCSA", "CKA"], "answer": 2, "why": "KCSA covers cluster, workload and supply-chain security concepts."}
+  - {"q": "Why can they be harder than expected?", "options": ["They're timed at 10 minutes", "They need a cluster", "Broad scope: many projects and concepts, worded precisely", "They need coding"], "answer": 2, "why": "Breadth and precise wording catch people who only know their daily tools."}
 ---
 
 The **KCNA** and **KCSA** are the two associate-level Kubernetes certifications. They're the "easy" ones in the Kubestronaut set, and I took both on the same day in August as part of a five-exam marathon. I expected them to be a formality after the CKA and CKS. They weren't, quite.

@@ -4,6 +4,10 @@ description: 'A working Rollout: weighted traffic through an HTTPRoute, Promethe
 date: 2026-07-05
 tags: ['Delivery', 'Argo', 'Kubernetes', 'Gateway API']
 series: { name: 'Canary deployments', part: 2 }
+quiz:
+  - {"q": "What does a Rollout's pause step without a duration do?", "options": ["Aborts", "Waits 30 seconds", "Skips the step", "Waits until someone (or something) promotes it"], "answer": 3, "why": "An indefinite pause holds the canary until a manual or automated promotion."}
+  - {"q": "What does an AnalysisRun failing do to the rollout?", "options": ["Aborts it and shifts traffic back to stable", "Deletes the stable ReplicaSet", "Nothing", "Promotes faster"], "answer": 0, "why": "Failed analysis aborts: weights go back to stable automatically."}
+  - {"q": "Which command shows the canary's current step and weights?", "options": ["kubectl describe svc", "kubectl argo rollouts get rollout <name>", "kubectl get pods", "kubectl top pods"], "answer": 1, "why": "The plugin shows status, step, set and actual weight, and the ReplicaSet tree."}
 ---
 
 In [part 1](/devlog/canary-deployments-part-1) I listed what a canary needs: real traffic splitting, metrics that compare canary with stable, changes that run side by side, and an automatic way back. Here's how I build it with **Argo Rollouts**.

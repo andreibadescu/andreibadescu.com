@@ -112,7 +112,18 @@ document.querySelectorAll<HTMLElement>('[data-explainer]').forEach((fig) => {
       el.classList.toggle('is-on', n >= from && n <= to);
     }
     steps.forEach((li, k) => li.classList.toggle('is-current', k === step));
-    dots.forEach((d, k) => d.classList.toggle('is-done', k <= step));
+    dots.forEach((d, k) => {
+      d.classList.toggle('is-done', k < step);
+      d.classList.toggle('is-active', k === step);
+    });
+    fig.style.setProperty('--ex-dur', `${Number(steps[step]?.dataset.duration ?? 4500)}ms`);
+    // restart the fill animation of the active segment
+    const active = dots[step];
+    if (active) {
+      active.classList.remove('is-active');
+      void active.offsetWidth;
+      active.classList.add('is-active');
+    }
   };
   const schedule = () => {
     clearTimeout(timer);
@@ -165,5 +176,72 @@ document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((vid
   ).observe(video);
 });
 
-// Banner packets are SMIL animations: CSS can't stop them, so pause them under reduced motion.
-if (reduceMotion) document.querySelectorAll<SVGSVGElement>('.cover > svg').forEach((svg) => svg.pauseAnimations());
+
+// Quizzes: check each answer as it's picked, explain it, and score the set.
+document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((quiz) => {
+  const items = [...quiz.querySelectorAll<HTMLLIElement>('.quiz-q')];
+  const score = quiz.querySelector<HTMLElement>('.quiz-score');
+  quiz.classList.add('is-ready');
+  const update = () => {
+    const done = items.filter((li) => li.dataset.state);
+    if (done.length < items.length) return;
+    const right = done.filter((li) => li.dataset.state === 'right').length;
+    const verdict = right === items.length ? 'Perfect.' : right >= items.length / 2 ? 'Nice.' : 'Worth another read.';
+    if (score) score.textContent = `You got ${right} of ${items.length}. ${verdict}`;
+    quiz.dataset.done = right === items.length ? 'perfect' : 'yes';
+  };
+  for (const li of items) {
+    li.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      if (li.dataset.state) return;
+      const answer = Number(li.dataset.answer);
+      const ok = Number(input.value) === answer;
+      li.dataset.state = ok ? 'right' : 'wrong';
+      input.closest('label')?.classList.add('is-chosen');
+      li.querySelector(`.quiz-opt[data-index="${answer}"]`)?.classList.add('is-correct');
+      li.querySelectorAll('input').forEach((i) => (i.disabled = true));
+      const why = li.querySelector('details');
+      if (why) why.open = true;
+      update();
+    });
+  }
+  quiz.querySelector('[data-quiz-reset]')?.addEventListener('click', () => {
+    for (const li of items) {
+      delete li.dataset.state;
+      li.querySelectorAll('input').forEach((i) => ((i.disabled = false), (i.checked = false)));
+      li.querySelectorAll('.quiz-opt').forEach((l) => l.classList.remove('is-chosen', 'is-correct'));
+      const why = li.querySelector('details');
+      if (why) why.open = false;
+    }
+    delete quiz.dataset.done;
+    if (score) score.textContent = '';
+    items[0]?.querySelector('input')?.focus();
+  });
+});
+
+// Reading progress: the line under the top edge and the reading meter in the article's left column.
+// CSS scroll timelines drive the line where supported; this covers everything else and the meter.
+{
+  const bar = document.querySelector<HTMLElement>('.progress');
+  const meter = document.querySelector<HTMLElement>('.read-meter');
+  const left = document.querySelector<HTMLElement>('[data-read-left]');
+  const article = document.querySelector<HTMLElement>('.prose');
+  const native = CSS.supports('animation-timeline: scroll()');
+  let ticking = false;
+  const paint = () => {
+    ticking = false;
+    const doc = document.documentElement;
+    const page = Math.min(1, doc.scrollTop / Math.max(1, doc.scrollHeight - innerHeight));
+    if (bar && !native) bar.style.transform = `scaleX(${page})`;
+    if (article && (meter || left)) {
+      const r = article.getBoundingClientRect();
+      const read = Math.min(1, Math.max(0, (innerHeight * 0.4 - r.top) / r.height));
+      if (meter) meter.style.transform = `scaleX(${read})`;
+      if (left) left.textContent = String(Math.max(0, Math.ceil(Number(left.dataset.minutes) * (1 - read))));
+    }
+  };
+  if (bar || meter) {
+    addEventListener('scroll', () => ticking || ((ticking = true), requestAnimationFrame(paint)), { passive: true });
+    paint();
+  }
+}

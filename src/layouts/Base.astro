@@ -106,7 +106,7 @@ const schema = Astro.props.schema ?? profileSchema(profile, new URL(avatar.src, 
   <body class="min-h-dvh bg-paper text-ink antialiased">
     <!--email_off-->
     <a class="skip-link" href="#main" data-print-hide>Skip to content</a>
-    <div class="progress fixed inset-x-0 top-0 z-[60] h-0.5 bg-accent" data-print-hide aria-hidden="true"></div>
+    <div class="progress fixed inset-x-0 top-0 z-[60] h-[3px] bg-accent" data-print-hide aria-hidden="true"></div>
     <slot />
     <!--/email_off-->
     <script>

@@ -3,6 +3,10 @@ title: 'CKAD vs CKA: which one first, and how I prepared for both'
 description: 'I passed the CKAD in May and the CKA in August, then the CKS six days later. What each exam covers, how they feel on the day, and the habits that saved me minutes.'
 date: 2026-09-13
 tags: ['Certifications', 'Kubernetes']
+quiz:
+  - {"q": "Which exam focuses on running the cluster itself?", "options": ["CKA", "CKAD", "CKS", "KCNA"], "answer": 0, "why": "CKA covers installation, upgrades, etcd backup and troubleshooting nodes."}
+  - {"q": "What saves the most time in both exams?", "options": ["Writing YAML from memory", "Using a GUI", "Generating manifests with kubectl create --dry-run=client -o yaml", "Reading docs for every task"], "answer": 2, "why": "Imperative generation gives a correct skeleton in seconds."}
+  - {"q": "What format are both exams?", "options": ["Multiple choice", "Oral", "Hands-on tasks in real clusters", "Essay"], "answer": 2, "why": "Both are performance-based, solved in a terminal."}
 ---
 
 I passed the **CKAD** in May 2026 and the **CKA** in August, followed six days later by the **CKS** with 93/100. The most common question I get on LinkedIn is "which one should I do first?". Here's my honest answer, plus what I'd tell myself before the first exam.

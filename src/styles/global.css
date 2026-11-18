@@ -237,15 +237,12 @@
 
 /* Cover art and terminal screenshots in devlog posts. */
 @layer components {
-  .cover { overflow: hidden; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); }
-  .cover svg { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 420; }
-  .cover-node { transform-box: fill-box; transform-origin: center; animation: cover-in 700ms var(--ease-out-expo) both; }
   /* Recorded terminal sessions: a real video, with the final screen as a transcript underneath. */
   .video { margin-block: 2.25em; overflow: hidden; border: 1px solid #1f2328; border-radius: 12px; background: #0d1117; box-shadow: 0 18px 40px -26px rgb(15 23 42 / 0.55); }
   .video video { display: block; width: 100%; height: auto; background: #0d1117; }
   /* On phones, keep terminal text readable: the recording keeps a minimum width and scrolls sideways. */
   .video-scroll { overflow-x: auto; }
-  @media (max-width: 639px) { .video-scroll video { width: 780px; max-width: none; } .ex-stage { overflow-x: auto; } .ex-stage svg { width: 680px; max-width: none; } }
+  @media (max-width: 639px) { .video .video-scroll video { width: 780px; max-width: none; } .explainer .ex-stage { overflow-x: auto; } .explainer .ex-stage svg { width: 680px; max-width: none; } }
   .video > figcaption { border-top: 1px solid #30363d; padding: 0.7rem 1rem; font-size: 0.85rem; line-height: 1.55; color: #c9d1d9; }
   .video .transcript { border-top: 1px solid #30363d; }
   .video .transcript > summary { cursor: pointer; padding: 0.55rem 1rem; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: #8b949e; }
@@ -283,14 +280,62 @@
   .js .explainer.is-ready .ex-steps li:not(.is-current) { display: none; }
   html:not(.js) .ex-bar { display: none; }
   html:not(.js) .explainer [data-to] { display: none; }
-  .js .explainer.is-ready [data-from], .js .explainer.is-ready [data-to] { opacity: 0; transition: opacity 500ms var(--ease-out-expo); }
-  .js .explainer.is-ready .is-on { opacity: 1; }
+  .js .explainer.is-ready [data-from], .js .explainer.is-ready [data-to] { opacity: 0; transform: translateY(10px) scale(0.97); transform-box: fill-box; transform-origin: center; transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .js .explainer.is-ready .is-on { opacity: 1; transform: none; }
+  .js .explainer.is-ready .ex-steps li.is-current { animation: ex-caption 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .ex-progress span { position: relative; overflow: hidden; }
+  .ex-progress span.is-active::after { content: ''; position: absolute; inset: 0; background: var(--color-accent); transform-origin: left; animation: ex-fill var(--ex-dur, 4500ms) linear both; animation-play-state: paused; }
+  .explainer.is-playing .ex-progress span.is-active::after { animation-play-state: running; }
+  .explainer:not(.is-playing) .ex-progress span.is-active { background: var(--color-accent); }
   .ex-grow { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 2.4s cubic-bezier(0.4, 0, 0.2, 1); }
   .is-on > .ex-grow, .ex-grow.is-on { transform: scaleX(1); }
   html:not(.js) .ex-grow { transform: none; }
 }
 
-@keyframes cover-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+@keyframes ex-caption { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ex-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes kenburns { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
+@keyframes quiz-pop { 40% { transform: scale(1.02); } }
+@keyframes quiz-shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* Cross-page transitions (CSS only, so no script and nothing for the CSP to allow). */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out 200ms ease-in both; }
+::view-transition-new(root) { animation: vt-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+header:has(> nav) { view-transition-name: site-header; }
+.progress { view-transition-name: reading-progress; }
+
+/* Photo hero: a slow, barely-there zoom so the page feels alive. */
+.hero-photo img { animation: kenburns 26s ease-in-out infinite alternate; will-change: transform; }
+
+/* Quiz */
+.quiz-q { border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-paper); padding: 1.25rem; transition: border-color 300ms, box-shadow 300ms; }
+.quiz-q[data-state='right'] { border-color: #1a7f37; box-shadow: 0 0 0 3px #dafbe1; animation: quiz-pop 500ms ease; }
+.quiz-q[data-state='wrong'] { border-color: #cf222e; box-shadow: 0 0 0 3px #ffebe9; animation: quiz-shake 400ms ease; }
+.quiz-legend { display: flex; gap: 0.75rem; font-weight: 600; line-height: 1.45; color: var(--color-ink); }
+.quiz-num { display: inline-grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--color-accent-soft); font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-accent); }
+.quiz-opt { display: flex; align-items: flex-start; gap: 0.7rem; cursor: pointer; border: 1px solid var(--color-line); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.95rem; line-height: 1.5; color: var(--color-dim); transition: border-color 200ms, background-color 200ms, transform 200ms; }
+.quiz-opt:hover { border-color: var(--color-accent); transform: translateX(3px); }
+.quiz-opt input { margin-top: 0.3rem; accent-color: var(--color-accent); }
+.quiz-opt.is-correct { border-color: #1a7f37; background: #dafbe1; color: #0f3d1f; }
+.quiz-opt.is-chosen:not(.is-correct) { border-color: #cf222e; background: #ffebe9; color: #6b0f1a; }
+.quiz-q[data-state] .quiz-opt { cursor: default; transform: none; }
+.quiz-why { margin-top: 0.85rem; font-size: 0.92rem; line-height: 1.6; color: var(--color-dim); }
+.quiz-why > summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.72rem; color: var(--color-muted); }
+.quiz.is-ready .quiz-why > summary { display: none; }
+.quiz-why[open] > p { margin-top: 0.4rem; animation: ex-caption 400ms ease both; }
+.quiz-result { display: none; margin-top: 1.25rem; align-items: center; justify-content: space-between; gap: 1rem; border-radius: 14px; background: var(--color-surface); padding: 1rem 1.25rem; }
+.quiz[data-done] .quiz-result { display: flex; animation: ex-caption 500ms ease both; }
+.quiz-score { font-weight: 600; color: var(--color-ink); }
+.quiz[data-done='perfect'] .quiz-score { color: #116329; }
+
+/* Copy-link button states */
+[data-copy] .cl-done, [data-copy][data-state='copied'] .cl-idle { display: none; }
+[data-copy][data-state='copied'] .cl-done { display: inline; color: var(--color-accent); }
+.read-meter { transform: scaleX(0); transition: transform 150ms linear; }
+
 @keyframes marquee { to { transform: translateX(calc(-100% - 0.5rem)); } }
 @keyframes flow-x {
   0% { transform: translateX(0); opacity: 0; }
@@ -336,12 +381,14 @@
 .d-5 { transition-delay: 250ms; animation-delay: 250ms; }
 .d-6 { transition-delay: 300ms; animation-delay: 300ms; }
 .tl-dot { background: var(--color-accent); border-color: var(--color-paper); box-shadow: 0 0 0 1px var(--color-line-strong); }
-.progress { transform-origin: 0 50%; transform: scaleX(0); }
+.progress { transform-origin: 0 50%; transform: scaleX(0); box-shadow: 0 0 10px rgb(40 84 216 / 45%); }
 @supports (animation-timeline: scroll()) {
   .progress { animation: grow linear both; animation-timeline: scroll(root); }
 }
 @keyframes grow { to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .js .explainer.is-ready [data-from], .js .explainer.is-ready [data-to] { transform: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js [data-reveal] { opacity: 1; transform: none; }
   .js .flow[data-reveal] .flow-node, .js .chart[data-reveal] .chart-series { opacity: 1; transform: none; }

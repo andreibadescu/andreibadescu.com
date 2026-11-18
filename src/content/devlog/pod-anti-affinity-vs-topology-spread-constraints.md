@@ -3,6 +3,10 @@ title: 'Pod anti-affinity vs topology spread constraints'
 description: 'Both spread pods across nodes and zones, and they fail in very different ways. Why hard anti-affinity leaves pods Pending, how maxSkew works, and the defaults I put on every Deployment.'
 date: 2026-08-24
 tags: ['Kubernetes', 'Scheduling', 'Reliability']
+quiz:
+  - {"q": "Required anti-affinity on zone, 4 replicas, 3 zones. What happens?", "options": ["The deployment fails", "Two share a zone", "All schedule", "The fourth replica stays Pending"], "answer": 3, "why": "Required rules are hard: with no zone left, the scheduler can't place it."}
+  - {"q": "What do topology spread constraints express instead?", "options": ["Keep the counts balanced within a maximum skew", "Node affinity", "Never together", "Always together"], "answer": 0, "why": "maxSkew limits how uneven the spread may get, without forbidding sharing."}
+  - {"q": "Do these rules rebalance pods that are already running?", "options": ["Yes, continuously", "Only on weekends", "No, they only apply at scheduling time", "Only with a PDB"], "answer": 2, "why": "Rebalancing needs a descheduler or a rollout."}
 ---
 
 You have three replicas and three availability zones. You want one replica per zone, so a zone outage doesn't take the service down. Kubernetes gives you two ways to say that: **pod anti-affinity** and **topology spread constraints**. They look similar in YAML and behave very differently when things go wrong.

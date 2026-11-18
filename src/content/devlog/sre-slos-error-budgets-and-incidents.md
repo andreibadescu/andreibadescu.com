@@ -3,6 +3,10 @@ title: 'SRE without the buzzwords: SLOs, error budgets, toil and incidents'
 description: 'Site Reliability Engineering in a normal team: choosing SLIs and SLOs, error budget policies, burn-rate alerts in Prometheus, incident roles, blameless postmortems, toil and humane on-call.'
 date: 2026-08-17
 tags: ['SRE', 'Reliability', 'Observability']
+quiz:
+  - {"q": "A 99.9% SLO over 30 days allows how much failure?", "options": ["4 minutes", "1 day", "7 hours", "About 43 minutes"], "answer": 3, "why": "0.1% of 43,200 minutes is 43.2 minutes."}
+  - {"q": "Why use multi-window burn-rate alerts?", "options": ["They're cheaper", "Fewer dashboards", "Prometheus requires it", "Long windows prove significance, short windows prove it's still happening"], "answer": 3, "why": "They page on real budget burn and resolve quickly after a fix."}
+  - {"q": "During an incident, what comes first?", "options": ["The postmortem", "Root cause", "Mitigation: stop the user impact", "Blame"], "answer": 2, "why": "Roll back or fail over first; understand later."}
 ---
 
 "We're doing SRE" can mean anything from "we renamed the ops team" to a mature practice with error budgets that actually stop releases. I've seen both. The ideas behind Site Reliability Engineering are simple and useful in any team, with or without the title, as long as you take the practices and skip the theatre.
@@ -114,7 +118,7 @@ The naive SLO alert, "page if the error ratio over the last 5 minutes exceeds 0.
 <g data-from="2" data-to="2"><rect class="ex-grow" x="40" y="128" width="600" height="18" rx="6" fill="#cf222e"/><rect class="ex-grow" x="40" y="202" width="110" height="18" rx="6" fill="#d4a72c"/></g>
 <g data-from="3" data-to="3"><rect x="40" y="128" width="600" height="18" rx="6" fill="#cf222e"/><rect class="ex-grow" x="40" y="202" width="520" height="18" rx="6" fill="#cf222e"/></g>
 <g data-from="4" data-to="4"><rect x="40" y="128" width="15" height="18" rx="6" fill="#1a7f37"/><rect x="40" y="202" width="480" height="18" rx="6" fill="#d4a72c"/></g>
-<g data-from="5"><rect x="40" y="128" width="180" height="18" rx="6" fill="#d4a72c"/><rect x="40" y="202" width="180" height="18" rx="6" fill="#d4a72c"/><text x="232" y="215" font-size="11" fill="#9a6700" font-family="IBM Plex Mono, monospace">6× on the 30m and 6h windows → slow-burn page</text></g>
+<g data-from="5"><rect x="40" y="128" width="180" height="18" rx="6" fill="#d4a72c"/><rect x="40" y="202" width="180" height="18" rx="6" fill="#d4a72c"/><text x="40" y="262" font-size="11" fill="#9a6700" font-family="IBM Plex Mono, monospace">6× on the 30m and 6h windows → slow-burn page</text></g>
 <g font-size="13" font-weight="700">
 <g data-to="1"><rect x="660" y="122" width="110" height="34" rx="9" fill="#dafbe1" stroke="#1a7f37"/><text x="715" y="144" text-anchor="middle" fill="#116329">no alert</text></g>
 <g data-from="2" data-to="2"><rect x="660" y="122" width="110" height="34" rx="9" fill="#fff8c5" stroke="#9a6700"/><text x="715" y="144" text-anchor="middle" fill="#7d4e00">waiting</text></g>

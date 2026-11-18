@@ -10,9 +10,10 @@ import LinkedIn from '@/components/icons/LinkedIn.astro';
 import Nav from '@/components/Nav.astro';
 import { profile } from '@/data/profile';
 import Base from '@/layouts/Base.astro';
-import Cover from '@/components/Cover.astro';
+import Quiz from '@/components/Quiz.astro';
 import PostList from '@/components/PostList.astro';
 import { formatDate, getPosts, modified, type Post, postUrl, readingMinutes, relatedPosts, tagUrl } from '@/lib/devlog';
+import { photoFor } from '@/lib/photos';
 import { authorSchema, blogRef, breadcrumbSchema } from '@/lib/schema';
 import { topicIcon } from '@/lib/topics';
 
@@ -29,10 +30,13 @@ const minutes = readingMinutes(post.body);
 const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
 const related = relatedPosts(post, all);
 const Icon = topicIcon(tags);
+const hero = photoFor(post.id);
+const short = (t: string, n = 48) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 const toc = headings.filter((h) => h.depth === 2);
 const seriesPosts = series ? all.filter((p) => p.data.series?.name === series.name).sort((a, b) => a.data.series!.part - b.data.series!.part) : [];
 const url = new URL(postUrl(post), profile.url).href;
 const image = `${postUrl(post)}.png`;
+const shareOnLinkedIn = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Devlog', path: '/devlog' },
@@ -69,7 +73,7 @@ const schema = {
   <Nav devlog />
   <main id="main" class="mx-auto max-w-[90rem] px-6 pt-32 pb-24 sm:pt-40">
     <div class="grid gap-14 lg:grid-cols-[minmax(0,44rem)_13rem] lg:justify-center lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,44rem)_minmax(0,1fr)]">
-      <article class="min-w-0 xl:col-start-2">
+      <article class="min-w-0 xl:col-start-2 xl:row-start-1">
         <header id="top">
           <nav aria-label="Breadcrumb" class="breadcrumbs rise" data-print-hide>
             <ol>
@@ -87,6 +91,13 @@ const schema = {
           </div>
           <h1 class="rise d-2 display mt-5 text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.06] text-balance">{title}</h1>
           <p class="rise d-3 mt-5 text-lg leading-relaxed text-pretty text-dim">{description}</p>
+          <div class="rise d-4 mt-7 flex items-center gap-3">
+            <Image src={photo} alt="" width={44} height={44} widths={[44, 88]} sizes="44px" class="size-11 rounded-full object-cover shadow-sm ring-2 ring-paper" />
+            <div class="text-sm leading-snug">
+              <p>By <a href="/#about" rel="author" class="font-semibold text-ink hover:text-accent">{profile.name}</a></p>
+              <p class="text-muted">{profile.role} · {profile.award.name}</p>
+            </div>
+          </div>
           <ul class="rise d-4 mt-6 flex flex-wrap gap-2" aria-label="Tags">
             {
               tags.map((t) => (
@@ -96,7 +107,18 @@ const schema = {
               ))
             }
           </ul>
-          <div class="rise d-5 mt-10"><Cover slug={post.id} /></div>
+          {
+            hero && (
+              <figure class="rise d-5 mt-10" data-print-hide>
+                <div class="hero-photo overflow-hidden rounded-2xl border border-line bg-surface">
+                  <Image src={hero.image} alt="" widths={[704, 1056, 1408]} sizes="(min-width: 768px) 44rem, 100vw" loading="eager" fetchpriority="high" class="aspect-[2/1] w-full object-cover" />
+                </div>
+                <figcaption class="mt-2 font-mono text-[10px] text-muted">
+                  Photo: <a href={hero.credit.source} class="hover:text-accent">{short(hero.credit.title)}</a> by {short(hero.credit.creator, 40)} · {hero.credit.license}
+                </figcaption>
+              </figure>
+            )
+          }
           {
             series && (
               <nav aria-label={`Series: ${series.name}`} class="mt-8 rounded-lg border border-line bg-surface p-5">
@@ -120,6 +142,8 @@ const schema = {
         <div class="prose mt-12">
           <Content />
         </div>
+
+        {post.data.quiz && post.data.quiz.length > 0 && <Quiz questions={post.data.quiz} />}
 
         <footer class="mt-16 border-t border-line pt-10">
           <div class="flex items-center gap-4">
@@ -166,9 +190,36 @@ const schema = {
         </footer>
       </article>
 
+      <aside class="hidden w-full max-w-[15rem] justify-self-end xl:col-start-1 xl:row-start-1 xl:block" data-print-hide>
+        <div class="sticky top-28 space-y-7">
+          <div class="card p-5">
+            <Image src={photo} alt="" width={72} height={72} widths={[72, 144]} sizes="72px" class="size-[4.5rem] rounded-full object-cover" />
+            <p class="mt-4 font-semibold leading-tight">{profile.name}</p>
+            <p class="mt-1 text-sm leading-snug text-dim">{profile.role}</p>
+            <p class="mt-2 font-mono text-[10px] tracking-wider text-accent uppercase">{profile.award.name}</p>
+            <div class="mt-4 flex gap-2">
+              <a href={profile.links.linkedin} rel="me" aria-label="LinkedIn" class="btn btn-secondary h-9 w-9 px-0"><LinkedIn class="size-4" /></a>
+              <a href={profile.links.github} rel="me" aria-label="GitHub" class="btn btn-secondary h-9 w-9 px-0"><GitHub class="size-4" /></a>
+            </div>
+          </div>
+          <div>
+            <p class="font-mono text-[10px] tracking-wider text-muted uppercase">Reading</p>
+            <div class="mt-3 h-1 overflow-hidden rounded-full bg-line"><span class="read-meter block h-full origin-left bg-accent"></span></div>
+            <p class="mt-2 text-xs text-muted"><span data-read-left data-minutes={minutes}>{minutes}</span> min left</p>
+          </div>
+          <div>
+            <p class="font-mono text-[10px] tracking-wider text-muted uppercase">Share</p>
+            <div class="mt-3 flex flex-col items-start gap-2 text-sm">
+              <a href={shareOnLinkedIn} class="link text-dim hover:text-accent">Share on LinkedIn</a>
+              <button type="button" data-copy={url} class="link text-dim hover:text-accent"><span class="cl-idle">Copy link</span><span class="cl-done">Link copied</span></button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
       {
         toc.length > 2 && (
-          <aside class="hidden lg:block xl:col-start-3 xl:max-w-[16rem]" data-print-hide>
+          <aside class="hidden lg:block xl:col-start-3 xl:row-start-1 xl:max-w-[16rem]" data-print-hide>
             <nav aria-label="On this page" class="sticky top-28">
               <p class="font-mono text-[10px] tracking-wider text-muted uppercase">On this page</p>
               <ol class="mt-4 space-y-2.5 border-l border-line text-sm">

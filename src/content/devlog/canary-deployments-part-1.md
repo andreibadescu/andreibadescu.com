@@ -4,6 +4,10 @@ description: 'Before any tooling: traffic splitting, the metrics that decide, ba
 date: 2026-06-30
 tags: ['Delivery', 'Kubernetes', 'Reliability']
 series: { name: 'Canary deployments', part: 1 }
+quiz:
+  - {"q": "What makes a canary different from a rolling update?", "options": ["It uses blue-green Services", "It's faster", "A small, controlled share of real traffic plus metrics that can stop it", "It needs two clusters"], "answer": 2, "why": "A canary is a measured experiment with an automatic way back, not just a gradual rollout."}
+  - {"q": "Why split traffic at L7 instead of by pod count?", "options": ["It's cheaper", "Pods can't be counted", "kube-proxy doesn't support it", "Per-request weights give exact percentages regardless of replica count"], "answer": 3, "why": "With 10 pods, one canary pod is 10%; an L7 router can send exactly 1% or 5%."}
+  - {"q": "What must the analysis compare?", "options": ["Canary vs stable, over the same period", "Canary vs its own past", "CPU usage only", "Logs volume"], "answer": 0, "why": "Comparing with stable at the same time removes noise from traffic patterns."}
 ---
 
 A rolling update answers one question: "do the new pods start and pass their readiness probe?" That's a low bar. A pod can be ready and still return the wrong prices, leak memory over an hour, or break one client in ten.
@@ -34,12 +38,12 @@ The first requirement is controlling the share of requests that reach the canary
 <image href="/devlog/icons/k8s/rs.svg" x="520" y="234" width="56" height="56"/>
 <g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle"><text x="68" y="226">Users</text><text x="248" y="226">Gateway</text><text x="548" y="146">stable · v1.8</text><text x="548" y="310">canary · v1.9</text></g>
 <g font-size="15" font-weight="700" font-family="IBM Plex Mono, monospace">
-<text x="380" y="118" fill="#2854d8" data-to="1">100%</text><text x="380" y="252" fill="#9aa6bb" data-to="1">0%</text>
-<text x="380" y="118" fill="#2854d8" data-from="2" data-to="2">95%</text><text x="380" y="252" fill="#9a6700" data-from="2" data-to="2">5%</text>
-<text x="380" y="118" fill="#2854d8" data-from="3" data-to="3">75%</text><text x="380" y="252" fill="#9a6700" data-from="3" data-to="3">25%</text>
-<text x="380" y="118" fill="#2854d8" data-from="4" data-to="4">50%</text><text x="380" y="252" fill="#9a6700" data-from="4" data-to="4">50%</text>
-<text x="380" y="118" fill="#9aa6bb" data-from="5" data-to="5">0%</text><text x="380" y="252" fill="#1a7f37" data-from="5" data-to="5">100%</text>
-<text x="380" y="118" fill="#2854d8" data-from="6">100%</text><text x="380" y="252" fill="#cf222e" data-from="6">0% · aborted</text>
+<text x="380" y="118" fill="#2854d8" data-to="1">100%</text><text x="316" y="262" fill="#9aa6bb" data-to="1">0%</text>
+<text x="380" y="118" fill="#2854d8" data-from="2" data-to="2">95%</text><text x="316" y="262" fill="#9a6700" data-from="2" data-to="2">5%</text>
+<text x="380" y="118" fill="#2854d8" data-from="3" data-to="3">75%</text><text x="316" y="262" fill="#9a6700" data-from="3" data-to="3">25%</text>
+<text x="380" y="118" fill="#2854d8" data-from="4" data-to="4">50%</text><text x="316" y="262" fill="#9a6700" data-from="4" data-to="4">50%</text>
+<text x="380" y="118" fill="#9aa6bb" data-from="5" data-to="5">0%</text><text x="316" y="262" fill="#1a7f37" data-from="5" data-to="5">100%</text>
+<text x="380" y="118" fill="#2854d8" data-from="6">100%</text><text x="316" y="262" fill="#cf222e" data-from="6">0% · aborted</text>
 </g>
 <g fill="#2854d8" data-to="4"><circle r="5"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#cr-s"/></animateMotion></circle><circle r="5"><animateMotion dur="2s" begin="-0.66s" repeatCount="indefinite"><mpath href="#cr-s"/></animateMotion></circle><circle r="5"><animateMotion dur="2s" begin="-1.33s" repeatCount="indefinite"><mpath href="#cr-s"/></animateMotion></circle></g>
 <g fill="#2854d8" data-from="6"><circle r="5"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#cr-s"/></animateMotion></circle><circle r="5"><animateMotion dur="2s" begin="-1s" repeatCount="indefinite"><mpath href="#cr-s"/></animateMotion></circle></g>

@@ -3,6 +3,10 @@ title: 'Cilium killed service meshes and ingress controllers (for most clusters)
 description: 'A provocative title with a real point: one eBPF-based CNI now covers kube-proxy, policy, Gateway API, encryption and observability. Where that holds, and where you still want a mesh.'
 date: 2026-09-08
 tags: ['Cilium', 'Kubernetes', 'Networking', 'eBPF']
+quiz:
+  - {"q": "What made sidecar meshes expensive?", "options": ["DNS lookups", "Licences", "A proxy in every pod: memory, CPU, latency and operational load", "Larger images"], "answer": 2, "why": "Per-pod proxies multiply resource use and complicate upgrades."}
+  - {"q": "Where does Cilium enforce most of its networking?", "options": ["In a central proxy", "In the app", "In iptables only", "In eBPF in the kernel, with Envoy for L7 where needed"], "answer": 3, "why": "eBPF handles L3/L4; a per-node Envoy handles L7 policy and Gateway API."}
+  - {"q": "When do you still want a full service mesh?", "options": ["Never", "When you need advanced per-request traffic control and mTLS features beyond Cilium's", "For DNS", "For storage"], "answer": 1, "why": "Rich L7 traffic management can still justify a mesh."}
 ---
 
 A typical cluster from a few years ago had: a CNI for pod networking, kube-proxy for Services, an ingress controller, a service mesh with a sidecar in every pod for mTLS and traffic management, and a separate tool for network flow visibility. Five components, five upgrade cycles, five sets of CRDs, and a lot of YAML.

@@ -3,6 +3,10 @@ title: 'Crossplane v2: building your own cloud APIs on Kubernetes'
 description: 'Providers, managed resources, XRDs, compositions with function pipelines, namespaced XRs, Operations, credentials with workload identity, Crossplane vs Terraform, and the pitfalls that can delete a database.'
 date: 2026-10-25
 tags: ['Platform Engineering', 'Kubernetes', 'Cloud', 'Azure']
+quiz:
+  - {"q": "What changed for XRs in Crossplane v2?", "options": ["They need Terraform", "They're cluster-scoped only", "They were removed", "They're namespaced by default and claims are gone"], "answer": 3, "why": "Namespaced XRs make RBAC and multi-tenancy simpler."}
+  - {"q": "Someone changes a managed resource in the cloud portal. What does Crossplane do?", "options": ["Reverts it on the next reconcile", "Nothing", "Pauses", "Deletes it"], "answer": 0, "why": "Continuous reconciliation corrects drift."}
+  - {"q": "How do you protect a database from deletion when its XR is deleted?", "options": ["You can't", "Leave Delete out of the managed resource's management policies", "Use a ConfigMap", "Scale to zero"], "answer": 1, "why": "Without Delete, the cloud resource is orphaned instead of destroyed."}
 ---
 
 When I prepared for the Certified Cloud Native Platform Engineer exam, the tool that kept coming up was Crossplane. That matched what I see in platform teams: once you have Kubernetes, GitOps and a policy engine, the next question is always "how do app teams get a database without opening a ticket?".

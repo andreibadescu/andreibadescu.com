@@ -3,6 +3,10 @@ title: 'The two-layer load balancer architecture, and why almost every cluster e
 description: 'An L4 cloud load balancer in front of L7 proxies in the cluster: what each layer is for, client IPs, health checks, timeouts and the mistakes I see most.'
 date: 2026-07-15
 tags: ['Networking', 'Kubernetes', 'Cloud']
+quiz:
+  - {"q": "What does the first, L4 layer give you?", "options": ["A stable address and raw TCP/UDP at scale", "TLS termination", "Path routing", "Authentication"], "answer": 0, "why": "The L4 load balancer is fast and dumb: stable IPs, connections, health checks."}
+  - {"q": "Why can the app lose the client IP with externalTrafficPolicy: Cluster?", "options": ["The LB strips it", "IPv6", "Traffic may hop through another node, which SNATs it", "TLS hides it"], "answer": 2, "why": "Forwarding to a pod on another node needs SNAT so replies return the same way."}
+  - {"q": "How should timeouts relate across the layers?", "options": ["Inner layers wait longer", "Outer layers wait longer than inner ones", "Only the app needs one", "All equal"], "answer": 1, "why": "If an outer layer gives up first, it cuts connections the inner layers are still serving."}
 ---
 
 Draw the path of a request into almost any production Kubernetes cluster and you'll find the same shape: a cloud load balancer, then a set of proxy pods, then your application. People sometimes ask why there are two load balancers. Isn't one enough?

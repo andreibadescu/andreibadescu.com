@@ -3,6 +3,10 @@ title: 'Azure Linux and Amazon Linux: the clouds’ own distributions, compared'
 description: 'What Azure Linux 3.0 and Amazon Linux 2023 are, how they differ from Ubuntu, what changes for AKS and EKS node pools, and the end-of-life dates you should already have dealt with.'
 date: 2026-08-20
 tags: ['Linux', 'Azure', 'AWS', 'Kubernetes']
+quiz:
+  - {"q": "What do Azure Linux and Amazon Linux have in common?", "options": ["Both are vendor-maintained distros tuned for their own cloud", "Same codebase", "Both are Windows", "Both are Debian-based"], "answer": 0, "why": "Each cloud ships its own minimal, supported distro for nodes and VMs."}
+  - {"q": "What's the main reason to move AKS node pools to Azure Linux?", "options": ["It's required", "A smaller, Microsoft-supported image with fewer packages to patch", "Cheaper VMs", "More features than Ubuntu"], "answer": 1, "why": "Smaller images mean less attack surface and a single vendor for support."}
+  - {"q": "How do you migrate a node pool's OS safely?", "options": ["Restart the nodes", "Edit the VMSS image directly", "Add a new pool, cordon and drain the old one", "In place with apt"], "answer": 2, "why": "A new pool plus drain respects PDBs and lets you roll back."}
 ---
 
 Both big clouds now ship their own Linux distribution and push it as the default for container hosts. I run Kubernetes on Azure day to day and have used EKS too, so I get asked: are these just rebranded RHEL clones? Should I switch my node pools? Here's how I see them.

@@ -1,0 +1,48 @@
+---
+/**
+ * End-of-article quiz. Works without JavaScript (pick an answer, open "Show answer"); with it, answers are
+ * checked as you pick them, explained, and scored.
+ */
+interface Props {
+  questions: { q: string; options: string[]; answer: number; why: string }[];
+}
+const { questions } = Astro.props;
+---
+
+<section aria-labelledby="quiz-title" class="quiz mt-16" data-quiz data-print-hide>
+  <p class="eyebrow">Check yourself</p>
+  <h2 id="quiz-title" class="display mt-2 text-[1.7rem] leading-tight">Quick quiz</h2>
+  <p class="mt-2 text-[15px] text-dim">{questions.length} questions on this article. Pick an answer to see whether you're right, and why.</p>
+  <ol class="mt-6 space-y-4">
+    {
+      questions.map((q, i) => (
+        <li class="quiz-q" data-answer={q.answer}>
+          <fieldset>
+            <legend class="quiz-legend">
+              <span class="quiz-num">{i + 1}</span>
+              {q.q}
+            </legend>
+            <div class="mt-4 grid gap-2">
+              {q.options.map((o, k) => (
+                <label class="quiz-opt" data-index={k}>
+                  <input type="radio" name={`quiz-${i}`} value={k} />
+                  <span>{o}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <details class="quiz-why">
+            <summary>Show answer</summary>
+            <p>
+              <b>{q.options[q.answer]}.</b> {q.why}
+            </p>
+          </details>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="quiz-result" aria-live="polite">
+    <p class="quiz-score"></p>
+    <button type="button" class="btn btn-secondary" data-quiz-reset>Try again</button>
+  </div>
+</section>

@@ -3,6 +3,10 @@ title: '/etc vs /var/lib: the most important paths on a Kubernetes node'
 description: 'Configuration lives in /etc, state lives in /var/lib, sockets in /run and logs in /var/log. A map of every path I check on kubeadm nodes, and the symptom that sends me to each one.'
 date: 2026-10-28
 tags: ['Kubernetes', 'Linux', 'Certifications']
+quiz:
+  - {"q": "What lives under /etc/kubernetes?", "options": ["Container logs", "etcd data", "Cluster configuration: kubeconfigs, PKI, static pod manifests", "Images"], "answer": 2, "why": "/etc holds configuration; /var/lib holds state."}
+  - {"q": "Where does etcd keep its data on kubeadm control planes?", "options": ["/var/lib/etcd", "/etc/etcd", "/tmp/etcd", "/run/etcd"], "answer": 0, "why": "Back it up with etcdctl snapshot save."}
+  - {"q": "Container logs on a node are found under...", "options": ["/opt/logs", "/var/log/pods and /var/log/containers", "/etc/logs", "/var/lib/kubelet/logs"], "answer": 1, "why": "The runtime writes there; agents like Fluent Bit tail those files."}
 ---
 
 When something breaks on a Kubernetes node, the answer is usually a file. The trick is knowing which directory to look in. There's a simple logic to it, borrowed from the Linux filesystem hierarchy:

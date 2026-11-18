@@ -3,6 +3,10 @@ title: 'PSS, PSA and the old PSP: Pod security in Kubernetes, explained once'
 description: 'PodSecurityPolicy is gone. Pod Security Standards define the rules, Pod Security admission enforces them with namespace labels. How the three levels work and how I roll out restricted without breaking anything.'
 date: 2026-08-29
 tags: ['Security', 'Kubernetes']
+quiz:
+  - {"q": "What replaced PodSecurityPolicy?", "options": ["RBAC", "Pod Security Standards enforced by Pod Security Admission", "OPA only", "NetworkPolicy"], "answer": 1, "why": "PSP was removed in 1.25; PSA applies the standards per namespace."}
+  - {"q": "What are PSA's three modes?", "options": ["strict, loose, off", "on, off, dry-run", "allow, deny, log", "enforce, audit, warn"], "answer": 3, "why": "Enforce rejects, audit records, warn shows warnings to the user."}
+  - {"q": "How do you see what restricted would break before enforcing?", "options": ["A server-side dry run of the namespace label", "Restart pods", "Enforce and wait", "Read every manifest"], "answer": 0, "why": "kubectl label --dry-run=server lists violating pods without changing anything."}
 ---
 
 Three acronyms, one topic, endless confusion. Let's sort it out.

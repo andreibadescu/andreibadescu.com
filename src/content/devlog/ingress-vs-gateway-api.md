@@ -3,6 +3,10 @@ title: 'Ingress vs Gateway API, now that ingress-nginx is retired'
 description: 'Why Ingress hit its limits, what Gateway API does differently with GatewayClass, Gateway and Routes, and how I migrate a cluster off ingress-nginx without a big-bang cutover.'
 date: 2026-09-03
 tags: ['Kubernetes', 'Networking', 'Gateway API']
+quiz:
+  - {"q": "Who owns which part in Gateway API?", "options": ["Only cluster admins", "One team owns everything", "Developers own GatewayClass", "Infra owns GatewayClass, platform owns Gateway, app teams own Routes"], "answer": 3, "why": "The resources map to roles, which Ingress never did."}
+  - {"q": "A route shows ResolvedRefs=False BackendNotFound. What's wrong?", "options": ["The backend Service reference doesn't exist", "The Gateway is down", "DNS", "TLS expired"], "answer": 0, "why": "The route attached but points at a Service name that isn't there."}
+  - {"q": "Why plan a migration off ingress-nginx?", "options": ["The project was retired", "It doesn't support TLS", "It's slow", "It needs Windows"], "answer": 0, "why": "With ingress-nginx retired, new work should target Gateway API implementations."}
 ---
 
 For years the answer to "how do I get HTTP traffic into my cluster?" was: install ingress-nginx, write an Ingress. Roughly half of all clusters did exactly that. Then, on 24 March 2026, **ingress-nginx was retired**: no more releases, no bug fixes, no security patches. Existing installs keep working, which is precisely the danger: nothing breaks until someone finds a vulnerability.

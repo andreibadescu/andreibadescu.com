@@ -3,6 +3,10 @@ title: 'Cluster API: managing Kubernetes clusters with Kubernetes'
 description: 'Management and workload clusters, providers, Machines and MachineDeployments, ClusterClass, the bootstrap-and-move workflow, upgrades by replacement, health checks, add-ons and when Cluster API beats Terraform.'
 date: 2026-10-10
 tags: ['Kubernetes', 'Platform Engineering', 'Cloud']
+quiz:
+  - {"q": "Where do Cluster API controllers run?", "options": ["In every workload cluster", "On your laptop only", "In a management cluster", "In etcd"], "answer": 2, "why": "The management cluster holds the Cluster objects and cloud credentials."}
+  - {"q": "How does Cluster API upgrade Kubernetes?", "options": ["By editing etcd", "By replacing machines: control plane first, then workers", "By restarting kubelets", "In place with apt"], "answer": 1, "why": "Immutable machines: new ones join, old ones drain and go."}
+  - {"q": "Is clusterctl move a backup?", "options": ["Only with Velero", "Only on Azure", "Yes", "No, it's a migration of Cluster API objects between clusters"], "answer": 3, "why": "Back up the management cluster separately."}
 ---
 
 The first cluster is a project. The fifth is a chore. By the twentieth, every cluster is slightly different: a flag someone added during an incident, a node pool created by hand, an upgrade that happened on one cluster and not the others. Terraform helps, but it only acts when someone runs it, and a Kubernetes upgrade is a sequence of careful steps, not a single `apply`.

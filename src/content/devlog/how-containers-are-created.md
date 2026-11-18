@@ -3,6 +3,10 @@ title: 'How containers are created: namespaces, cgroups and chroot, by hand'
 description: 'A container is a normal Linux process with a restricted view. Namespaces, cgroups, chroot and pivot_root, a container built with unshare, and what kubelet, containerd and runc add.'
 date: 2026-10-18
 tags: ['Linux', 'Kubernetes', 'Security']
+quiz:
+  - {"q": "Which kernel feature limits a container's memory?", "options": ["cgroups", "seccomp", "chroot", "Namespaces"], "answer": 0, "why": "cgroups enforce limits; namespaces only change what a process sees."}
+  - {"q": "Which namespaces do containers in one pod share?", "options": ["All of them", "Network, IPC and UTS, held by the pause container", "Mount and PID", "None"], "answer": 1, "why": "That's why containers in a pod talk over localhost."}
+  - {"q": "Why pivot_root instead of chroot?", "options": ["It's older", "It's faster to type", "chroot needs root", "It actually swaps the root and lets the old one be unmounted"], "answer": 3, "why": "chroot is escapable; pivot_root changes the mount namespace's root."}
 ---
 
 "A container is a lightweight VM" is the explanation most people hear first, and it causes a lot of wrong intuitions later. A container is **a normal Linux process** that the kernel shows a restricted view of the system. No hypervisor, no second kernel.

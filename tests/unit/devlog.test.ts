@@ -22,6 +22,10 @@ describe('devlog', () => {
       for (const [, path] of p.text.matchAll(/(?:src|poster|href)="(\/(?:media|devlog\/icons)\/[^"]+)"/g)) expect(existsSync(join(process.cwd(), 'public', path!)), `${p.slug}: ${path}`).toBe(true);
   });
 
+  it('gives every post a quiz', () => {
+    for (const p of posts) expect(p.text.match(/^quiz:\n(  - .*\n){3,}/m), p.slug).not.toBeNull();
+  });
+
   it('uses URL-safe file names', () => {
     for (const p of posts) expect(p.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });

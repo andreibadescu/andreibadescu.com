@@ -53,13 +53,15 @@ Everything visual in the devlog is generated or recorded from sources in `media/
 | Terminal recordings | `media/terminals/<name>.tape` (VHS), run against the lab | `pnpm media:terminals` |
 | UI screenshots | `media/screenshots/capture.mjs` (Playwright, through port-forwards) | `pnpm media:screenshots` |
 | Card and link-preview photos | `media/photos/themes.json`, chosen in `src/data/photo-choices.json` | `pnpm media:photos`, then `pnpm media:photos:select` |
-| Banners | `src/data/banners.ts` (Kubernetes icons + simple-icons glyphs) | built with the site |
+| Quizzes | `media/quizzes/quizzes.py` (3 questions per post; options shuffled deterministically) | `python3 media/quizzes/quizzes.py` |
+| Overlap check | `media/explainers/overlaps.mjs` (labels crossing labels, icons, lines or box edges, per step) | `node media/explainers/overlaps.mjs` |
 
 Tools: `brew install colima docker kind vhs cilium-cli hubble argocd argoproj/tap/kubectl-argo-rollouts` and `brew install --cask font-jetbrains-mono`; recordings use Menlo. The lab VM runs with `colima start --cpu 8 --memory 14`.
 
 - **Explainers** step through a scene: elements carry `data-from`/`data-to` step numbers and packets use SVG `<animateMotion>`. They auto-play while on screen, pause off screen and never auto-play under reduced motion. Without JavaScript they show the final state and every caption. Preview steps with `node media/explainers/shots.mjs <slug> <out> <step...>`.
 - **Recordings** are real commands in the lab. Each produces WebM + MP4 + a poster in `public/media/terminals/`, and the final screen becomes the transcript under the video. Videos play only while visible and never on their own under reduced motion. Hidden setup steps live in each tape's `Hide` section.
 - **Photos** come from Wikimedia Commons, limited to CC BY, CC0 and public domain (link previews are derivatives, so no share-alike). Credits are generated into `src/data/photo-credits.json` and listed on `/devlog/credits`.
+- **Article pages** have a photo hero (the post's photo, slow zoom), a byline with Andrei's photo, a left column (author card, reading meter, share) and the "On this page" column on the right. The 3px line at the top tracks scroll on every page. Pages cross-fade with CSS view transitions.
 - **Icons**: the Kubernetes icon set (Apache-2.0 or CC BY 4.0) is in `public/devlog/icons/k8s/`; brand glyphs come from `simple-icons` (CC0).
 
 ## Changing the content

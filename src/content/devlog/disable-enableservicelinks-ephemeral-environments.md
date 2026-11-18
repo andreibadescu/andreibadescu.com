@@ -3,6 +3,10 @@ title: 'Ephemeral environments: disable enableServiceLinks'
 description: 'Kubernetes injects environment variables for every Service in the namespace into every pod. In busy namespaces that means slow starts, failed starts and overridden config.'
 date: 2026-11-12
 tags: ['Kubernetes', 'Delivery', 'Debugging']
+quiz:
+  - {"q": "What does enableServiceLinks do?", "options": ["Enables DNS", "Enables NetworkPolicy", "Injects environment variables for every Service in the namespace", "Links pods together"], "answer": 2, "why": "Docker-links-style variables like REDIS_PORT=tcp://… for each Service."}
+  - {"q": "Why does it hurt in busy preview namespaces?", "options": ["It uses more CPU on nodes", "It breaks probes", "Hundreds of variables slow startup and can override app config", "It's slow DNS"], "answer": 2, "why": "A Service named redis even sets REDIS_PORT, breaking apps that expect a number."}
+  - {"q": "How do you turn it off?", "options": ["Delete Services", "Restart kubelet", "Use a ConfigMap", "Set enableServiceLinks: false in the pod spec"], "answer": 3, "why": "Apps should use DNS names instead."}
 ---
 
 We gave every pull request its own environment: a namespace with the full set of services, created on demand and deleted after merge. It worked nicely until a few services started crashing at start-up, **only** in preview environments, with errors like:

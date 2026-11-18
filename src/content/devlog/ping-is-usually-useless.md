@@ -3,6 +3,10 @@ title: 'Why ping is usually useless, and what to use instead'
 description: 'ICMP tells you almost nothing about whether a service works. Blocked ICMP, unpingable ClusterIPs, missing NET_RAW and proxies that answer for everyone. Use nc, bash /dev/tcp or curl instead.'
 date: 2026-09-23
 tags: ['Networking', 'Debugging', 'Kubernetes']
+quiz:
+  - {"q": "Why does ping to a Service ClusterIP fail even when the Service works?", "options": ["The pod is down", "ClusterIPs answer on their ports, not to ICMP", "DNS fails", "The Service is broken"], "answer": 1, "why": "A ClusterIP is a virtual address for TCP/UDP ports; ICMP isn't forwarded."}
+  - {"q": "What's a better first test?", "options": ["traceroute", "arp", "ifconfig", "nc -vz to the actual port"], "answer": 3, "why": "Connecting to the real port tests what the application needs."}
+  - {"q": "When is ping still useful?", "options": ["Checking basic reachability and latency between hosts that allow ICMP", "Testing HTTP", "Never", "Testing TLS"], "answer": 0, "why": "Between hosts that answer ICMP, it's a quick reachability and latency check."}
 ---
 
 "I can't reach the database." "Can you ping it?" "No." "Ok, so it's the network."

@@ -3,6 +3,10 @@ title: 'Remote debugging onto containers without breaking production'
 description: 'Ephemeral containers, process namespace sharing, debug copies and attaching real debuggers to Go, .NET, Python, Node and Java apps running in Kubernetes.'
 date: 2026-06-25
 tags: ['Kubernetes', 'Debugging', 'Security']
+quiz:
+  - {"q": "What does --target do in kubectl debug?", "options": ["Copies the pod", "Picks the node", "Sets the image", "Shares the target container's process namespace"], "answer": 3, "why": "With --target the debug container sees the target's processes, and its files via /proc/<pid>/root."}
+  - {"q": "Why can't you just kubectl exec into many production images?", "options": ["It only works on nodes", "exec needs root", "exec is disabled by default", "Distroless images have no shell or tools"], "answer": 3, "why": "Minimal images ship no shell, so you bring the tools in an ephemeral container."}
+  - {"q": "When is a debug copy of the pod (--copy-to) the better choice?", "options": ["When the node is down", "When you need to change the command or image without touching the live pod", "Always", "For network captures"], "answer": 1, "why": "A copy lets you change things freely while the real pod keeps serving."}
 ---
 
 "Can you just exec into it?" is the question I get most often when something is wrong in a pod. Half the time the answer is no: the image is distroless, there's no shell, the filesystem is read-only and the process runs as a non-root user. That's a good thing. It also means you need better tools than `kubectl exec`.

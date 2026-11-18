@@ -61,6 +61,8 @@ If none of those are on your requirements list, you probably don't need a mesh. 
 - **Managed offerings vary.** Some managed Kubernetes services ship a Cilium-based datapath with a subset of features. Know which features you actually get before designing around them.
 - **Gateway API on Cilium needs kube-proxy replacement enabled**, so it's an architecture decision, not a toggle.
 
+For the hands-on side (identities, policies, Hubble and `cilium-dbg`), see [Cilium in practice](/devlog/cilium-in-practice).
+
 ## The short version
 
 - Cilium covers networking, policy, Service load balancing, Gateway API, encryption, GAMMA routing and flow visibility in one eBPF-based component.

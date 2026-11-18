@@ -42,14 +42,14 @@ Rule of thumb: **sockets, use ss. Anything about files, use lsof.**
 
 ## Who is listening?
 
-```bash
-ss -ltnp
+```console
+$ ss -ltnp
 ```
 
 <!-- terminal:ss-listen -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" poster="/media/terminals/ss-listen.jpg" aria-label="Terminal recording: Recorded in my lab: ss -ltn inside the api pod&#x27;s network namespace. nginx listens on port 80 for IPv4 and IPv6."><source src="/media/terminals/ss-listen.webm" type="video/webm"><source src="/media/terminals/ss-listen.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- sh -c 'sleep 2; ss -ltn'
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" data-poster="/media/terminals/ss-listen.jpg" aria-label="Terminal recording: Recorded in my lab: ss -ltn inside the api pod&#x27;s network namespace. nginx listens on port 80 for IPv4 and IPv6."><source src="/media/terminals/ss-listen.webm" type="video/webm"><source src="/media/terminals/ss-listen.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- sh -c 'sleep 2; ss -ltn' 2&gt;/dev/null
 State     Recv-Q    Send-Q       Local Address:Port       Peer Address:Port
 LISTEN    0         511                0.0.0.0:80              0.0.0.0:*
 LISTEN    0         511                   [::]:80                 [::]:*</code></pre></details>
@@ -69,54 +69,54 @@ That first line explains a whole category of bugs: the app's admin port listens 
 
 The lsof equivalent:
 
-```bash
-lsof -nP -iTCP -sTCP:LISTEN
-lsof -nP -i :8080
+```console
+$ lsof -nP -iTCP -sTCP:LISTEN
+$ lsof -nP -i :8080
 ```
 
 `-n` and `-P` skip name and port resolution. Always use them, or lsof will sit there doing DNS lookups.
 
 ## Who is connected?
 
-```bash
-ss -tnp state established
-ss -tnp state established '( dport = :5432 )'      # connections to Postgres
-ss -tn dst 10.0.4.12                              # everything towards one host
-ss -tnoi state established '( sport = :8080 )'    # with timers and TCP internals
+```console
+$ ss -tnp state established
+$ ss -tnp state established '( dport = :5432 )'      # connections to Postgres
+$ ss -tn dst 10.0.4.12                              # everything towards one host
+$ ss -tnoi state established '( sport = :8080 )'    # with timers and TCP internals
 ```
 
 `-o` shows timers (keepalive, retransmission), `-i` shows TCP internals like RTT, congestion window and retransmits. Those two flags are how I spot connections stuck in retransmission or missing keepalive, which I described in [TCP hanging and why keepalive exists](/devlog/tcp-hanging-keepalive-timeouts).
 
 Counting connections by state is a one-liner:
 
-```bash
-ss -Htan | awk '{print $1}' | sort | uniq -c | sort -rn
+```console
+$ ss -Htan | awk '{print $1}' | sort | uniq -c | sort -rn
 ```
 
 Thousands of `TIME-WAIT` usually means short-lived connections without pooling. Lots of `CLOSE-WAIT` means the **local application** isn't closing sockets after the peer did, which is almost always a bug in your code, not the network. `SYN-SENT` piling up means you're trying to reach something that doesn't answer.
 
 And the overall summary:
 
-```bash
-ss -s
+```console
+$ ss -s
 ```
 
 ## What files does this process have open?
 
 This is lsof territory:
 
-```bash
-lsof -p 1                 # everything process 1 has open
-lsof /var/log/app.log     # who has this file open?
-lsof +D /data             # everything open under a directory (slow on big trees)
+```console
+$ lsof -p 1                 # everything process 1 has open
+$ lsof /var/log/app.log     # who has this file open?
+$ lsof +D /data             # everything open under a directory (slow on big trees)
 ```
 
 ### The disk is full, but du says it isn't
 
 The classic: `df` shows the disk 100% full, `du` adds up to much less. A process is holding a **deleted** file open. The directory entry is gone, so `du` can't see it, but the space isn't freed until the last file descriptor closes. Log rotation without telling the app to reopen its log does this all the time.
 
-```bash
-lsof -nP +L1              # open files with a link count of 0, i.e. deleted
+```console
+$ lsof -nP +L1              # open files with a link count of 0, i.e. deleted
 ```
 
 The fix is to restart or signal the process so it reopens its files. In a hurry, you can truncate the file through `/proc`:

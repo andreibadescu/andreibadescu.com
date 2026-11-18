@@ -1,4 +1,4 @@
-# Type-check, unit tests, build and end-to-end tests on every push and pull request.
+# Type-check, unit tests, build, end-to-end tests and a Lighthouse check on every push and pull request.
 # On main, a commit that passes them all is then deployed: Cloudflare Pages builds it from the deploy hook.
 name: CI
 
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,6 +33,10 @@ jobs:
       - run: pnpm build
       # Playwright drives the Google Chrome that ships on GitHub's Ubuntu runners; no browser download.
       - run: pnpm test:e2e
+      # Lighthouse must stay at 100 in every category, mobile and desktop (median of 3 runs). The full sweep of
+      # every page runs locally before publishing: pnpm perf:assert --all.
+      - name: Lighthouse 100 on key pages
+        run: pnpm perf:assert / /devlog /devlog/cilium-in-practice /devlog/graceful-termination
 
   deploy:
     needs: test

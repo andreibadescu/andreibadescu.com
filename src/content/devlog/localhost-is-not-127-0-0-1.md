@@ -45,7 +45,7 @@ Look at `/etc/hosts`. In a Kubernetes pod, the kubelet writes it, and it include
 
 So `localhost` resolves to **both** the IPv4 loopback (`127.0.0.1`) and the IPv6 loopback (`::1`). Most Linux distributions do the same on hosts.
 
-```bash
+```console
 $ getent ahosts localhost
 ::1             STREAM localhost
 ::1             DGRAM
@@ -66,7 +66,7 @@ Now combine that with a server that only listens on IPv4:
 <figcaption>Good clients fall back to IPv4. Many don&#x27;t.</figcaption>
 </figure>
 
-```bash
+```console
 $ ss -ltn
 State  Recv-Q Send-Q  Local Address:Port
 LISTEN 0      4096    127.0.0.1:9090
@@ -97,16 +97,16 @@ People sometimes suspect cluster DNS, because pods have search domains and `ndot
 
 ## How to check
 
-```bash
-getent ahosts localhost             # what does this container resolve localhost to, and in what order?
-ss -ltnp                            # what does the server actually listen on: 127.0.0.1, ::1, 0.0.0.0, [::]?
-curl -4 http://localhost:9090/      # force IPv4
-curl -6 http://localhost:9090/      # force IPv6
+```console
+$ getent ahosts localhost             # what does this container resolve localhost to, and in what order?
+$ ss -ltnp                            # what does the server actually listen on: 127.0.0.1, ::1, 0.0.0.0, [::]?
+$ curl -4 http://localhost:9090/      # force IPv4
+$ curl -6 http://localhost:9090/      # force IPv6
 ```
 
 <!-- terminal:localhost-v6 -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="720" poster="/media/terminals/localhost-v6.jpg" aria-label="Terminal recording: Recorded in my lab: localhost resolves to ::1 first. A server bound to 127.0.0.1 refuses curl -6 and answers curl -4 with 200."><source src="/media/terminals/localhost-v6.webm" type="video/webm"><source src="/media/terminals/localhost-v6.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="720" data-poster="/media/terminals/localhost-v6.jpg" aria-label="Terminal recording: Recorded in my lab: localhost resolves to ::1 first. A server bound to 127.0.0.1 refuses curl -6 and answers curl -4 with 200."><source src="/media/terminals/localhost-v6.webm" type="video/webm"><source src="/media/terminals/localhost-v6.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- getent ahosts localhost
 ::1             STREAM localhost
 ::1             DGRAM  localhost

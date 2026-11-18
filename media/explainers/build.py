@@ -26,7 +26,7 @@ def figure(label, svg, steps):
     items = '\n'.join(f'<li value="{i}" data-duration="{d}">{c}</li>' for i, (d, c) in enumerate(steps, 1))
     return (
         f'<figure class="explainer" data-explainer aria-label="{html.escape(label, quote=True)}">\n'
-        f'<div class="ex-stage">\n{svg.strip()}\n</div>\n'
+        f'<div class="ex-stage">\n{svg.strip().replace("<image href=", "<image data-href=")}\n</div>\n'
         '<div class="ex-bar" data-print-hide>\n'
         '<button type="button" class="ex-btn" data-ex="prev" aria-label="Previous step">‹</button>\n'
         '<button type="button" class="ex-btn ex-play" data-ex="play" aria-label="Play" aria-pressed="false"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button>\n'

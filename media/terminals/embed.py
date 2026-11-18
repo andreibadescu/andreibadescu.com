@@ -68,7 +68,7 @@ def figure(name, caption):
     return (
         f'<!-- terminal:{name} -->\n'
         f'<figure class="video">\n'
-        f'<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="{height}" poster="{src}.jpg" aria-label="Terminal recording: {html.escape(caption, quote=True)}">'
+        f'<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="{height}" data-poster="{src}.jpg" aria-label="Terminal recording: {html.escape(caption, quote=True)}">'
         f'<source src="{src}.webm" type="video/webm"><source src="{src}.mp4" type="video/mp4"></video></div>\n'
         f'<details class="transcript"><summary>Transcript</summary><pre><code>{transcript}</code></pre></details>\n'
         f'<figcaption>{html.escape(caption, quote=False)}</figcaption>\n'

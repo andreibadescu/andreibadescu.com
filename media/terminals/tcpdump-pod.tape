@@ -7,5 +7,5 @@ Set Height 780
 Hide
 Type "kubectl config use-context kind-devlog >/dev/null && POD=$(kubectl -n shop get pod -l app=api -o name | head -1) && clear" Enter
 Show
-Type "kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- tcpdump -i eth0 -nn -c 6 tcp port 80" Sleep 400ms Enter
+Type "kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- tcpdump -i eth0 -nn -c 6 tcp port 80 2>/dev/null" Sleep 400ms Enter
 Sleep 16s

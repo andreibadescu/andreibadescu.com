@@ -10,3 +10,4 @@ Set TypingSpeed 35ms
 Set CursorBlink false
 Env PS1 "\[\e[38;5;77m\]$ \[\e[0m\]"
 Env KUBECONFIG "/Users/abadescu/.kube/config"
+Env PATH "/Users/abadescu/p/devops-andreibadescu-production/media/terminals/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"

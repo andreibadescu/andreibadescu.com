@@ -40,25 +40,27 @@ Every container in a pod shares one network namespace. An **ephemeral container*
 
 <!-- terminal:tcpdump-pod -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/tcpdump-pod.jpg" aria-label="Terminal recording: Recorded in my lab: an ephemeral netshoot container shares the api pod&#x27;s network namespace, so tcpdump sees the frontend&#x27;s request arrive: SYN, SYN-ACK, ACK, then the HTTP request."><source src="/media/terminals/tcpdump-pod.webm" type="video/webm"><source src="/media/terminals/tcpdump-pod.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- tcpdump -i eth0 -nn -c 6 tcp port 80
-15:48:10.470031 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [S], seq 2304233427, win 64860, options [mss 1410,sackOK,TS val 4184520842 ecr 0,nop,wscale 7],
-length 0
-15:48:10.470051 IP 10.244.2.113.80 &gt; 10.244.1.75.43090: Flags [S.], seq 2687177641, ack 2304233428, win 64308, options [mss 1410,sackOK,TS val 2740753734 ecr
-4184520842,nop,wscale 7], length 0
-15:48:10.470173 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [.], ack 1, win 507, options [nop,nop,TS val 4184520843 ecr 2740753734], length 0
-15:48:10.470240 IP 10.244.3.107.35136 &gt; 10.244.2.113.80: Flags [S], seq 3519400039, win 64860, options [mss 1410,sackOK,TS val 3715687679 ecr 0,nop,wscale 7], length 0
-15:48:10.470249 IP 10.244.2.113.80 &gt; 10.244.3.107.35136: Flags [S.], seq 1980903232, ack 3519400040, win 64308, options [mss 1410,sackOK,TS val 1939100308 ecr 3715687679,nop,wscale 7], length 0
-15:48:10.470300 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [P.], seq 1:68, ack 1, win 507, options [nop,nop,TS val 4184520843 ecr 2740753734], length 67: HTTP: GET / HTTP/1.1
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" data-poster="/media/terminals/tcpdump-pod.jpg" aria-label="Terminal recording: Recorded in my lab: an ephemeral netshoot container shares the api pod&#x27;s network namespace, so tcpdump sees the frontend&#x27;s request arrive: SYN, SYN-ACK, ACK, then the HTTP request."><source src="/media/terminals/tcpdump-pod.webm" type="video/webm"><source src="/media/terminals/tcpdump-pod.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- tcpdump -i eth0 -nn -c 6 tcp port 80 2&gt;/dev/null
+17:14:45.841502 IP 10.244.3.107.55198 &gt; 10.244.2.113.80: Flags [S], seq 1528783738, win 64860, options [mss 1410,sackOK,TS val 3720645368 ecr 0,nop,wscale 7], length 0
+17:14:45.841520 IP 10.244.2.113.80 &gt; 10.244.3.107.55198: Flags [S.], seq 459704426, ack 1528783739, win 64308, options [mss 1410,sackOK,TS val 1944057998 ecr
+3720645368,nop,wscale 7], length 0
+17:14:45.841725 IP 10.244.3.107.55198 &gt; 10.244.2.113.80: Flags [.], ack 1, win
+507, options [nop,nop,TS val 3720645369 ecr 1944057998], length 0
+17:14:45.841839 IP 10.244.3.107.55198 &gt; 10.244.2.113.80: Flags [P.], seq 1:68,
+ack 1, win 507, options [nop,nop,TS val 3720645369 ecr 1944057998], length 67:
+HTTP: GET / HTTP/1.1
+17:14:45.841842 IP 10.244.2.113.80 &gt; 10.244.3.107.55198: Flags [.], ack 68, win 502, options [nop,nop,TS val 1944057998 ecr 3720645369], length 0
+17:14:45.842922 IP 10.244.2.113.80 &gt; 10.244.3.107.55198: Flags [P.], seq 1:239, ack 68, win 502, options [nop,nop,TS val 1944057999 ecr 3720645369], length 238: HTTP: HTTP/1.1 200 OK
 6 packets captured
-24 packets received by filter
+12 packets received by filter
 0 packets dropped by kernel</code></pre></details>
 <figcaption>Recorded in my lab: an ephemeral netshoot container shares the api pod's network namespace, so tcpdump sees the frontend's request arrive: SYN, SYN-ACK, ACK, then the HTTP request.</figcaption>
 </figure>
 <!-- /terminal:tcpdump-pod -->
 
-```bash
-kubectl debug -it pod/api-7c9f8 \
+```console
+$ kubectl debug -it pod/api-7c9f8 \
   --image=nicolaka/netshoot \
   --target=api \
   -- tcpdump -i eth0 -nn port 8080
@@ -68,8 +70,8 @@ kubectl debug -it pod/api-7c9f8 \
 
 For anything longer than a few seconds, write a pcap file instead of reading text. I stream it straight to my laptop:
 
-```bash
-kubectl debug -q -i pod/api-7c9f8 \
+```console
+$ kubectl debug -q -i pod/api-7c9f8 \
   --image=nicolaka/netshoot --target=api \
   -- tcpdump -i eth0 -U -w - 'port 8080' > api.pcap
 ```
@@ -86,10 +88,10 @@ There's also the `ksniff` kubectl plugin, which automates the same idea. I prefe
 
 Sometimes the packet never reaches the pod: it's dropped by a NetworkPolicy, rewritten by kube-proxy or lost between nodes. Then I capture on the node.
 
-```bash
-kubectl debug node/aks-system-12345 -it --image=nicolaka/netshoot
+```console
+$ kubectl debug node/aks-system-12345 -it --image=nicolaka/netshoot
 # the node's root filesystem is mounted at /host, and we share its network namespace
-tcpdump -i any -nn host 10.244.3.17 and port 8080 -w /tmp/node.pcap
+$ tcpdump -i any -nn host 10.244.3.17 and port 8080 -w /tmp/node.pcap
 ```
 
 To find the pod's interface on the host side, look up its IP, then match the veth. With most CNIs, `ip route get <pod-ip>` on the node tells you which interface the traffic leaves on. Capturing on that veth and on the node's main interface at the same time shows you whether the packet made it through the node or died inside it.

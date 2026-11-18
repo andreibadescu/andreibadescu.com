@@ -61,7 +61,7 @@ Here's the map for a kubeadm-built node.
 
 <!-- terminal:kubeadm-certs -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="960" poster="/media/terminals/kubeadm-certs.jpg" aria-label="Terminal recording: Recorded in my lab, on the kind control-plane node: the static pod manifests and kubeadm&#x27;s certificate expiry table."><source src="/media/terminals/kubeadm-certs.webm" type="video/webm"><source src="/media/terminals/kubeadm-certs.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="960" data-poster="/media/terminals/kubeadm-certs.jpg" aria-label="Terminal recording: Recorded in my lab, on the kind control-plane node: the static pod manifests and kubeadm&#x27;s certificate expiry table."><source src="/media/terminals/kubeadm-certs.webm" type="video/webm"><source src="/media/terminals/kubeadm-certs.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ docker exec devlog-control-plane ls /etc/kubernetes/manifests
 etcd.yaml
 kube-apiserver.yaml
@@ -94,9 +94,9 @@ scheduler.conf             Nov 18, 2027 14:09 UTC   364d            ca</code></p
 - `manifests/` is where the control plane comes from. I wrote a whole post about [mirror pods and static pods](/devlog/mirror-pods).
 - `pki/` is the first stop for "x509: certificate has expired". Check with:
 
-```bash
-sudo kubeadm certs check-expiration
-sudo openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -enddate
+```console
+$ sudo kubeadm certs check-expiration
+$ sudo openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -enddate
 ```
 
 - `admin.conf` is what you copy to `~/.kube/config` on a fresh control plane node. It's cluster-admin; treat it like a root password.
@@ -124,8 +124,8 @@ Yes, the kubelet's main config file is in `/var/lib`, not `/etc`. That's a kubea
 
 Everything in the cluster, every object, lives here. Don't back it up by copying the directory from a running member. Take a snapshot:
 
-```bash
-sudo ETCDCTL_API=3 etcdctl snapshot save /backup/etcd-$(date +%F).db \
+```console
+$ sudo ETCDCTL_API=3 etcdctl snapshot save /backup/etcd-$(date +%F).db \
   --endpoints=https://127.0.0.1:2379 \
   --cacert=/etc/kubernetes/pki/etcd/ca.crt \
   --cert=/etc/kubernetes/pki/etcd/server.crt \

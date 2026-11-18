@@ -79,7 +79,7 @@ Not soon, probably, and that's fine. Managed Kubernetes node images follow LTS k
 
 <!-- terminal:kernel-versions -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="450" poster="/media/terminals/kernel-versions.jpg" aria-label="Terminal recording: My lab&#x27;s nodes (kind on a Colima VM) run Ubuntu&#x27;s 6.8 kernel. Node images follow long-term-support kernels, which is why 7.0 reaches clusters later than desktops."><source src="/media/terminals/kernel-versions.webm" type="video/webm"><source src="/media/terminals/kernel-versions.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="450" data-poster="/media/terminals/kernel-versions.jpg" aria-label="Terminal recording: My lab&#x27;s nodes (kind on a Colima VM) run Ubuntu&#x27;s 6.8 kernel. Node images follow long-term-support kernels, which is why 7.0 reaches clusters later than desktops."><source src="/media/terminals/kernel-versions.webm" type="video/webm"><source src="/media/terminals/kernel-versions.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl get nodes -o custom-columns=NAME:.metadata.name,OS:.status.nodeInfo.osImage,KERNEL:.status.nodeInfo.kernelVersion
 NAME                   OS                             KERNEL
 devlog-control-plane   Debian GNU/Linux 13 (trixie)   6.8.0-117-generic

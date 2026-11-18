@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import DeferredImage from '@/components/DeferredImage.astro';
 import { formatDate, type Post, postUrl, readingMinutes } from '@/lib/devlog';
 import { coverFor } from '@/lib/covers';
 import { topicIcon } from '@/lib/topics';
@@ -38,7 +38,7 @@ const { posts, eager = false } = Astro.props;
           {
             cover && (
               <div class="order-first self-start overflow-hidden rounded-xl border border-line bg-surface shadow-[0_8px_24px_-18px_rgb(23_29_43/0.45)] sm:order-none">
-                <Image src={cover} alt="" widths={[416, 640]} quality={70} sizes="(min-width: 640px) 13rem, calc(100vw - 3rem)" loading={eager && i === 0 ? 'eager' : 'lazy'} fetchpriority={eager && i === 0 ? 'high' : 'auto'} class="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+                <DeferredImage src={cover} widths={[416, 640]} quality={70} sizes="(min-width: 640px) 13rem, calc(100vw - 3rem)" class="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
               </div>
             )
           }

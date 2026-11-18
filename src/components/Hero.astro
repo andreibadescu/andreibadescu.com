@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import DeferredImage from '@/components/DeferredImage.astro';
 import { ArrowDown, ArrowUpRight, MapPin } from '@lucide/astro';
 import portrait from '@/assets/andrei-portrait.jpg';
 import { profile } from '@/data/profile';
@@ -17,16 +17,7 @@ const logos = [AccessGroup, Luxoft, Bitdefender];
     <div class="grid items-center gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-20">
       <figure class="rise relative mx-auto w-full max-w-[17rem] sm:max-w-xs lg:max-w-none">
         <div class="absolute inset-0 translate-x-3 translate-y-3 rounded-2xl border border-accent/30 bg-accent-soft" aria-hidden="true" data-print-hide></div>
-        <Image
-          src={portrait}
-          alt={profile.photo.alt}
-          widths={[320, 480, 640, 800]}
-          quality={60}
-          sizes="(min-width: 1024px) 352px, (min-width: 640px) 320px, 272px"
-          loading="eager"
-          fetchpriority="high"
-          class="relative aspect-[4/5] w-full rounded-2xl object-cover"
-        />
+        <DeferredImage src={portrait} alt={profile.photo.alt} widths={[320, 480, 640, 800]} quality={60} sizes="(min-width: 1024px) 352px, (min-width: 640px) 320px, 272px" class="relative aspect-[4/5] w-full rounded-2xl object-cover" />
         <figcaption class="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-md border border-line bg-paper/95 px-2.5 py-1.5 font-mono text-[10px] text-dim">
           <MapPin class="size-3.5 text-accent" aria-hidden="true" />Based in {profile.location.city}, {profile.location.country}
         </figcaption>
@@ -34,7 +25,7 @@ const logos = [AccessGroup, Luxoft, Bitdefender];
 
       <div>
         <p class="rise eyebrow">Hello, nice to meet you</p>
-        <h1 id="intro-title" class="rise d-1 hero-intro mt-7">
+        <h1 id="intro-title" class="rise-lcp hero-intro mt-7">
           I’m {profile.name.split(' ')[0]}, a {profile.role} keeping <span class="marker">{profile.devices} devices</span> online, and Romania’s first <a href="#certifications" class="text-accent underline decoration-accent/35 decoration-2 underline-offset-[0.14em] hover:decoration-accent">{profile.award.name}.</a>
         </h1>
         <p class="rise d-2 mt-7 max-w-xl text-lg leading-relaxed text-pretty text-dim">

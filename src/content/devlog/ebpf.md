@@ -72,60 +72,60 @@ The hook decides what a program can see and do:
 
 <!-- terminal:bpftrace-exec -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="720" poster="/media/terminals/bpftrace-exec.jpg" aria-label="Terminal recording: Recorded on my lab VM: every new process on the node, live, from one tracepoint. The curl, nc and sleep processes are the demo frontend&#x27;s loop."><source src="/media/terminals/bpftrace-exec.webm" type="video/webm"><source src="/media/terminals/bpftrace-exec.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="720" data-poster="/media/terminals/bpftrace-exec.jpg" aria-label="Terminal recording: Recorded on my lab VM: every new process on the node, live, from one tracepoint. The curl, nc and sleep processes are the demo frontend&#x27;s loop."><source src="/media/terminals/bpftrace-exec.webm" type="video/webm"><source src="/media/terminals/bpftrace-exec.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ colima ssh -- sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf("%-8d %s\n", pid, comm); }'
 Attaching 1 probe...
-49255    curl
-49256    curl
-49261    nc
-49262    sleep
-49263    nc
-49264    sleep
-49265    curl
-49266    curl
-49271    nc
-49273    sleep
-49272    nc
-49274    sleep
-49275    curl
-49276    curl
-49281    nc
-49282    nc
-49283    sleep
-49284    sleep
-49285    curl
-49286    curl
-49291    nc
-49292    nc
-49293    sleep
-49294    sleep
-49296    curl
-49295    curl</code></pre></details>
+109546   curl
+109549   nc
+109550   sleep
+109551   curl
+109554   nc
+109555   sleep
+109556   curl
+109559   nc
+109560   sleep
+109561   curl
+109564   nc
+109565   sleep
+109566   curl
+109569   nc
+109570   sleep
+109571   curl
+109574   nc
+109575   sleep
+109576   curl
+109579   nc
+109580   sleep
+109581   curl
+109584   nc
+109585   sleep
+109586   curl
+109589   nc</code></pre></details>
 <figcaption>Recorded on my lab VM: every new process on the node, live, from one tracepoint. The curl, nc and sleep processes are the demo frontend's loop.</figcaption>
 </figure>
 <!-- /terminal:bpftrace-exec -->
 
-```bash
+```console
 # Which processes are opening which files?
-bpftrace -e 'tracepoint:syscalls:sys_enter_openat { printf("%s %s\n", comm, str(args->filename)); }'
+$ bpftrace -e 'tracepoint:syscalls:sys_enter_openat { printf("%s %s\n", comm, str(args->filename)); }'
 
 # Every new process, with its parent (great for "what is this container actually running?")
-bpftrace -e 'tracepoint:sched:sched_process_exec { printf("%d %s\n", pid, comm); }'
+$ bpftrace -e 'tracepoint:sched:sched_process_exec { printf("%d %s\n", pid, comm); }'
 
 # TCP retransmissions per process
-bpftrace -e 'kprobe:tcp_retransmit_skb { @[comm] = count(); }'
+$ bpftrace -e 'kprobe:tcp_retransmit_skb { @[comm] = count(); }'
 
 # Distribution of read() sizes for one process
-bpftrace -e 'tracepoint:syscalls:sys_exit_read /comm == "postgres"/ { @bytes = hist(args->ret); }'
+$ bpftrace -e 'tracepoint:syscalls:sys_exit_read /comm == "postgres"/ { @bytes = hist(args->ret); }'
 ```
 
 The **bcc tools** are ready-made versions of the common questions: `execsnoop`, `opensnoop`, `tcpconnect`, `tcplife`, `tcpretrans`, `biolatency`, `runqlat`. `tcplife` alone has answered many "which service keeps opening short connections to the database?" questions for me.
 
 On Kubernetes nodes, I run these from a privileged `kubectl debug node/...` pod, or use **Inspektor Gadget**, which wraps the same tools with Kubernetes awareness (filter by namespace, pod, container).
 
-```bash
-bpftool prog list   # what eBPF programs are loaded right now?
-bpftool map list    # and their maps
+```console
+$ bpftool prog list   # what eBPF programs are loaded right now?
+$ bpftool map list    # and their maps
 ```
 
 Run `bpftool prog list` on a node with Cilium and you'll see dozens of programs. That's your networking.

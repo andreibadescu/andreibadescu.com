@@ -68,12 +68,12 @@ The plan is the review. What gets applied must be what was reviewed:
 
 <!-- terminal:terraform-replace -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="840" poster="/media/terminals/terraform-replace.jpg" aria-label="Terminal recording: Recorded with a tiny real config: an input that forces replacement shows up as -/+ and &#x27;must be replaced&#x27;. On a database, that&#x27;s where you stop."><source src="/media/terminals/terraform-replace.webm" type="video/webm"><source src="/media/terminals/terraform-replace.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="840" data-poster="/media/terminals/terraform-replace.jpg" aria-label="Terminal recording: Recorded with a tiny real config: an input that forces replacement shows up as -/+ and &#x27;must be replaced&#x27;. On a database, that&#x27;s where you stop."><source src="/media/terminals/terraform-replace.webm" type="video/webm"><source src="/media/terminals/terraform-replace.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ terraform plan -var zone=2 -no-color | sed -n '/Terraform will perform/,/^Plan:/p'
 Terraform will perform the following actions:
 &#10;  # terraform_data.database must be replaced
 -/+ resource "terraform_data" "database" {
-      ~ id               = "81e3a62b-eb2e-c4cf-1036-937831828277" -&gt; (known after apply)
+      ~ id               = "24173b94-363e-1704-3c6a-07085fc59824" -&gt; (known after apply)
       ~ input            = {
             name = "psql-orders-prod"
           ~ zone = "1" -&gt; "2"
@@ -91,10 +91,10 @@ Terraform will perform the following actions:
 </figure>
 <!-- /terminal:terraform-replace -->
 
-```bash
-terraform plan -out=tfplan
-terraform show -no-color tfplan > plan.txt   # attach to the pull request
-terraform apply tfplan                       # applies exactly this, nothing new
+```console
+$ terraform plan -out=tfplan
+$ terraform show -no-color tfplan > plan.txt   # attach to the pull request
+$ terraform apply tfplan                       # applies exactly this, nothing new
 ```
 
 If the infrastructure changed between plan and apply, the saved plan fails instead of doing something different. In pipelines I also run `terraform fmt -check` and `terraform validate`, and a policy or security scanner on the plan.
@@ -164,8 +164,8 @@ resource "azurerm_postgresql_flexible_server" "main" {
 
 Someone will change something in the portal "just for now". A scheduled pipeline catches it:
 
-```bash
-terraform plan -detailed-exitcode -lock=false
+```console
+$ terraform plan -detailed-exitcode -lock=false
 # 0 = no changes, 1 = error, 2 = drift or pending changes
 ```
 

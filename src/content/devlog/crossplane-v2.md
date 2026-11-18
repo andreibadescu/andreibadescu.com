@@ -105,9 +105,9 @@ If you learned Crossplane before 2025, a few things are different:
 
 ## Installing Crossplane and a provider
 
-```bash
-helm repo add crossplane-stable https://charts.crossplane.io/stable
-helm install crossplane crossplane-stable/crossplane \
+```console
+$ helm repo add crossplane-stable https://charts.crossplane.io/stable
+$ helm install crossplane crossplane-stable/crossplane \
   --namespace crossplane-system --create-namespace \
   --version <pinned-version>
 ```
@@ -281,8 +281,8 @@ A few notes:
 
 Before applying, render it locally. The Crossplane CLI runs the function pipeline against a sample XR and prints what would be created:
 
-```bash
-crossplane render xr.yaml composition.yaml functions.yaml
+```console
+$ crossplane render xr.yaml composition.yaml functions.yaml
 ```
 
 That's my unit test for compositions: render in CI, compare with expected output, fail the pull request on unexpected changes. (Older CLIs have it as `crossplane beta render`.)
@@ -306,11 +306,11 @@ Argo CD syncs it; Crossplane builds the server; status shows the host when it's 
 
 To follow what's happening:
 
-```bash
-kubectl get postgresdatabase -n team-orders
-crossplane beta trace postgresdatabase orders-db -n team-orders   # the whole tree with readiness and errors
-kubectl get managed                                              # every managed resource and its Synced/Ready state
-kubectl describe flexibleserver <name> -n team-orders            # events from the provider: API errors, quota problems
+```console
+$ kubectl get postgresdatabase -n team-orders
+$ crossplane beta trace postgresdatabase orders-db -n team-orders   # the whole tree with readiness and errors
+$ kubectl get managed                                              # every managed resource and its Synced/Ready state
+$ kubectl describe flexibleserver <name> -n team-orders            # events from the provider: API errors, quota problems
 ```
 
 `Synced=False` means Crossplane couldn't apply the desired state (bad parameters, permissions, quota). `Ready=False` means it's applied but the cloud resource isn't available yet. Most errors are the cloud API's own error message, surfaced in the MR's conditions and events.

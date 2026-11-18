@@ -18,11 +18,11 @@ Replicas:
   Ready:         5
   Available:     5
 
-NAME                              KIND        STATUS     AGE  INFO
-⟳ shop                            Rollout     ॥ Paused   85m
-├──# revision:4
-│  └──⧉ shop-664c684d96           ReplicaSet  ✔ Healthy  74m  canary
-│     └──□ shop-664c684d96-v5vjq  Pod         ✔ Running  13s  ready:1/1
-└──# revision:3
-   └──⧉ shop-645d6f7596           ReplicaSet  ✔ Healthy  85m  stable
-      ├──□ shop-645d6f7596-bt4vk  Pod         ✔ Running  85m  ready:1/1
+NAME                              KIND        STATUS     AGE   INFO
+⟳ shop                            Rollout     ॥ Paused   169m
+├──# revision:6
+│  └──⧉ shop-664c684d96           ReplicaSet  ✔ Healthy  157m  canary
+│     └──□ shop-664c684d96-kjxrk  Pod         ✔ Running  13s   ready:1/1
+└──# revision:5
+   └──⧉ shop-645d6f7596           ReplicaSet  ✔ Healthy  169m  stable
+      ├──□ shop-645d6f7596-bt4vk  Pod         ✔ Running  169m  ready:1/1

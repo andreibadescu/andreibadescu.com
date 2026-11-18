@@ -51,7 +51,7 @@ Netcat reads stdin, writes it to a socket, and writes whatever comes back to std
 
 <!-- terminal:nc-results -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="630" poster="/media/terminals/nc-results.jpg" aria-label="Terminal recording: Recorded in my lab: an open port connects at once. Port 81 isn&#x27;t defined on the Service and 10.20.0.9 doesn&#x27;t exist, so both time out: a timeout means nothing answered, not that something refused."><source src="/media/terminals/nc-results.webm" type="video/webm"><source src="/media/terminals/nc-results.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="630" data-poster="/media/terminals/nc-results.jpg" aria-label="Terminal recording: Recorded in my lab: an open port connects at once. Port 81 isn&#x27;t defined on the Service and 10.20.0.9 doesn&#x27;t exist, so both time out: a timeout means nothing answered, not that something refused."><source src="/media/terminals/nc-results.webm" type="video/webm"><source src="/media/terminals/nc-results.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- nc -vz -w 3 redis 6379
 Connection to redis (10.96.214.168) 6379 port [tcp/redis] succeeded!
 $ kubectl -n shop exec toolbox -- nc -vz -w 3 api 81
@@ -64,22 +64,22 @@ command terminated with exit code 1</code></pre></details>
 </figure>
 <!-- /terminal:nc-results -->
 
-```bash
+```console
 # Is the port open? (-z: just connect, -v: tell me, -w: timeout)
-nc -vz -w 3 postgres.db.svc 5432
+$ nc -vz -w 3 postgres.db.svc 5432
 
 # Talk to a text protocol
-printf 'PING\r\n' | nc -w 2 redis.cache.svc 6379
+$ printf 'PING\r\n' | nc -w 2 redis.cache.svc 6379
 
 # Send binary bytes and see the binary reply
-echo '0102ff00' | xxd -r -p | nc -w 2 10.0.0.5 9000 | xxd
+$ echo '0102ff00' | xxd -r -p | nc -w 2 10.0.0.5 9000 | xxd
 
 # UDP
-echo -n 'test' | nc -u -w 1 syslog.svc 514
+$ echo -n 'test' | nc -u -w 1 syslog.svc 514
 
 # Listen on a port (debugging the other side of a connection)
-nc -l 8080            # OpenBSD netcat
-nc -l -p 8080         # traditional / busybox netcat
+$ nc -l 8080            # OpenBSD netcat
+$ nc -l -p 8080         # traditional / busybox netcat
 ```
 
 That last one is underrated: when someone claims "your service never sends us anything", run `nc -l` on their port in a test environment and watch what arrives.
@@ -101,15 +101,15 @@ The symptom of a flavour mismatch is usually "nc sends my data and then hangs". 
 
 In a distroless or locked-down image, you often have neither. Some alternatives:
 
-```bash
+```console
 # bash can open TCP connections itself
-timeout 3 bash -c '</dev/tcp/postgres.db.svc/5432' && echo open || echo closed
+$ timeout 3 bash -c '</dev/tcp/postgres.db.svc/5432' && echo open || echo closed
 
 # curl can do raw TCP with the telnet scheme
-curl -v telnet://postgres.db.svc:5432
+$ curl -v telnet://postgres.db.svc:5432
 
 # TLS endpoints: see the handshake and certificate
-openssl s_client -connect api.example.com:443 -servername api.example.com
+$ openssl s_client -connect api.example.com:443 -servername api.example.com
 ```
 
 Or, better, attach an ephemeral debug container with a proper toolbox (`kubectl debug -it pod/x --image=nicolaka/netshoot --target=app`), which I covered in [remote debugging onto containers](/devlog/remote-debugging-containers).

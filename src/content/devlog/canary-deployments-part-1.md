@@ -55,10 +55,10 @@ The first requirement is controlling the share of requests that reach the canary
 <svg viewBox="0 0 800 400" role="img" aria-label="Users send requests through a gateway that splits traffic between a stable and a canary version, with an analysis panel comparing their error rates">
 <defs><path id="cr-s" d="M96,178 L276,178 L520,98"/><path id="cr-c" d="M96,178 L276,178 L520,262"/></defs>
 <g stroke="#c3cde0" stroke-width="2.5" fill="none" stroke-linecap="round"><line x1="96" y1="178" x2="220" y2="178"/><line x1="276" y1="178" x2="520" y2="98"/><line x1="276" y1="178" x2="520" y2="262"/></g>
-<image href="/devlog/icons/k8s/user.svg" x="40" y="150" width="56" height="56"/>
-<image href="/devlog/icons/k8s/ing.svg" x="220" y="150" width="56" height="56"/>
-<image href="/devlog/icons/k8s/rs.svg" x="520" y="70" width="56" height="56"/>
-<image href="/devlog/icons/k8s/rs.svg" x="520" y="234" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/user.svg" x="40" y="150" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/ing.svg" x="220" y="150" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/rs.svg" x="520" y="70" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/rs.svg" x="520" y="234" width="56" height="56"/>
 <g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle"><text x="68" y="226">Users</text><text x="248" y="226">Gateway</text><text x="548" y="146">stable · v1.8</text><text x="548" y="310">canary · v1.9</text></g>
 <g font-size="15" font-weight="700" font-family="IBM Plex Mono, monospace">
 <text x="380" y="118" fill="#2854d8" data-to="1">100%</text><text x="316" y="262" fill="#9aa6bb" data-to="1">0%</text>

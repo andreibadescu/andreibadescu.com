@@ -1,9 +1,9 @@
 $ kubectl get nodes
-NAME                   STATUS   ROLES           AGE   VERSION
-devlog-control-plane   Ready    control-plane   58m   v1.37.0
-devlog-worker          Ready    <none>          57m   v1.37.0
-devlog-worker2         Ready    <none>          57m   v1.37.0
-devlog-worker3         Ready    <none>          57m   v1.37.0
+NAME                   STATUS   ROLES           AGE    VERSION
+devlog-control-plane   Ready    control-plane   165m   v1.37.0
+devlog-worker          Ready    <none>          165m   v1.37.0
+devlog-worker2         Ready    <none>          165m   v1.37.0
+devlog-worker3         Ready    <none>          165m   v1.37.0
 $ cilium status | grep -E 'Cilium:|Operator:|Envoy|Hubble Relay|Cluster Pods' /¯¯\__/¯¯\    Cilium:             OK
  \__/¯¯\__/    Operator:           OK
  /¯¯\__/¯¯\    Envoy DaemonSet:    OK

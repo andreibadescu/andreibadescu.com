@@ -40,13 +40,13 @@ On the clusters I build now, most of that is one thing: **Cilium**. I hold both 
 
 <!-- terminal:cilium-status -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" poster="/media/terminals/cilium-status.jpg" aria-label="Terminal recording: Recorded in my lab: four nodes on Kubernetes v1.37, with Cilium, its operator, Envoy and Hubble Relay healthy and managing every pod."><source src="/media/terminals/cilium-status.webm" type="video/webm"><source src="/media/terminals/cilium-status.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" data-poster="/media/terminals/cilium-status.jpg" aria-label="Terminal recording: Recorded in my lab: four nodes on Kubernetes v1.37, with Cilium, its operator, Envoy and Hubble Relay healthy and managing every pod."><source src="/media/terminals/cilium-status.webm" type="video/webm"><source src="/media/terminals/cilium-status.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl get nodes
-NAME                   STATUS   ROLES           AGE   VERSION
-devlog-control-plane   Ready    control-plane   58m   v1.37.0
-devlog-worker          Ready    &lt;none&gt;          57m   v1.37.0
-devlog-worker2         Ready    &lt;none&gt;          57m   v1.37.0
-devlog-worker3         Ready    &lt;none&gt;          57m   v1.37.0
+NAME                   STATUS   ROLES           AGE    VERSION
+devlog-control-plane   Ready    control-plane   165m   v1.37.0
+devlog-worker          Ready    &lt;none&gt;          165m   v1.37.0
+devlog-worker2         Ready    &lt;none&gt;          165m   v1.37.0
+devlog-worker3         Ready    &lt;none&gt;          165m   v1.37.0
 $ cilium status | grep -E 'Cilium:|Operator:|Envoy|Hubble Relay|Cluster Pods' /¯¯\__/¯¯\    Cilium:             OK
  \__/¯¯\__/    Operator:           OK
  /¯¯\__/¯¯\    Envoy DaemonSet:    OK
@@ -66,8 +66,8 @@ Cluster Pods:          34/35 managed by Cilium</code></pre></details>
 
 **Observability.** **Hubble** shows every flow with source and destination identities, verdicts and the policy that dropped it, plus L7 details for HTTP, DNS and Kafka when enabled. "Why can't A talk to B?" becomes one command:
 
-```bash
-hubble observe --from-pod shop/api --to-pod shop/postgres --verdict DROPPED
+```console
+$ hubble observe --from-pod shop/api --to-pod shop/postgres --verdict DROPPED
 ```
 
 **Multi-cluster** with Cluster Mesh, and **egress gateways** for fixed outbound IPs.

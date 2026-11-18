@@ -22,7 +22,8 @@
     "media:terminals": "media/terminals/render.sh && python3 media/terminals/embed.py",
     "media:screenshots": "node media/screenshots/capture.mjs && python3 media/screenshots/embed.py",
     "media:explainers:video": "node media/explainers/export.mjs",
-    "media:covers": "node media/covers/build.mjs"
+    "media:covers": "node media/covers/build.mjs",
+    "perf:assert": "node scripts/perf.mjs --assert"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",

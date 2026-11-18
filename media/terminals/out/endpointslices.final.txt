@@ -1,2 +1,3 @@
 $ kubectl -n shop get endpointslices -l kubernetes.io/service-name=api
-NAME        ADDRESSTYPE   PORTS   ENDPOINTS                                AGEapi-wjkvg   IPv4          80      10.244.3.189,10.244.1.246,10.244.2.113   50m
+NAME        ADDRESSTYPE   PORTS   ENDPOINTS                                AGE
+api-wjkvg   IPv4          80      10.244.3.189,10.244.1.246,10.244.2.113   158m

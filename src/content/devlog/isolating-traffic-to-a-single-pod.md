@@ -38,18 +38,18 @@ These are the techniques I use to pin traffic to one pod.
 
 Start by looking at what the Service actually routes to:
 
-```bash
-kubectl get endpointslices -n shop -l kubernetes.io/service-name=api -o wide
-kubectl get pods -n shop -l app=api -o wide
+```console
+$ kubectl get endpointslices -n shop -l kubernetes.io/service-name=api -o wide
+$ kubectl get pods -n shop -l app=api -o wide
 ```
 
 EndpointSlices show each pod IP and whether it's `ready`, `serving` and `terminating`. A pod that's running but not in the EndpointSlice isn't getting Service traffic, whatever the logs say.
 
 ## Talk to one pod: port-forward
 
-```bash
-kubectl port-forward -n shop pod/api-6d4b9-x7k2p 8080:8080
-curl -v http://127.0.0.1:8080/healthz
+```console
+$ kubectl port-forward -n shop pod/api-6d4b9-x7k2p 8080:8080
+$ curl -v http://127.0.0.1:8080/healthz
 ```
 
 Port-forward tunnels through the API server and the kubelet into the pod's network namespace. Two consequences:
@@ -65,10 +65,10 @@ Port-forward is TCP only. For UDP you need to be inside the cluster.
 
 To test the real network path to a specific pod IP, run a throwaway client in the same namespace:
 
-```bash
-kubectl run nettest -n shop --rm -it --image=nicolaka/netshoot -- bash
-nc -vz 10.244.2.31 8080
-curl -s http://10.244.2.31:8080/healthz
+```console
+$ kubectl run nettest -n shop --rm -it --image=nicolaka/netshoot -- bash
+$ nc -vz 10.244.2.31 8080
+$ curl -s http://10.244.2.31:8080/healthz
 ```
 
 This goes through the CNI and NetworkPolicies exactly like real pod-to-pod traffic does.
@@ -77,9 +77,9 @@ This goes through the CNI and NetworkPolicies exactly like real pod-to-pod traff
 
 My favourite trick. If a pod is behaving badly and I want to investigate it, deleting it destroys the evidence. Instead I remove the label the Service and the ReplicaSet select on:
 
-```bash
-kubectl label pod -n shop api-6d4b9-x7k2p app-
-kubectl label pod -n shop api-6d4b9-x7k2p quarantine=true
+```console
+$ kubectl label pod -n shop api-6d4b9-x7k2p app-
+$ kubectl label pod -n shop api-6d4b9-x7k2p quarantine=true
 ```
 
 Three things happen at once:
@@ -98,11 +98,11 @@ Not everything speaks HTTP. For TCP protocols (a device protocol, Redis, SMTP, a
 
 <!-- terminal:raw-nc -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="540" poster="/media/terminals/raw-nc.jpg" aria-label="Terminal recording: Recorded in my lab: raw Redis commands with nc. PING answers +PONG, INFO returns the server section. No client library involved."><source src="/media/terminals/raw-nc.webm" type="video/webm"><source src="/media/terminals/raw-nc.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="540" data-poster="/media/terminals/raw-nc.jpg" aria-label="Terminal recording: Recorded in my lab: raw Redis commands with nc. PING answers +PONG, INFO returns the server section. No client library involved."><source src="/media/terminals/raw-nc.webm" type="video/webm"><source src="/media/terminals/raw-nc.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- sh -c "printf 'PING\r\n' | nc -w 2 redis 6379"
 +PONG
 $ kubectl -n shop exec toolbox -- sh -c "printf 'INFO server\r\n' | nc -w 2 redis 6379 | head -5"
-$626
+$627
 # Server
 redis_version:7.4.12
 redis_git_sha1:00000000
@@ -113,29 +113,29 @@ redis_git_dirty:0</code></pre></details>
 
 Plain text protocols:
 
-```bash
-printf 'PING\r\n' | nc -w 2 127.0.0.1 6379
-printf 'EHLO test\r\nQUIT\r\n' | nc -w 5 127.0.0.1 25
+```console
+$ printf 'PING\r\n' | nc -w 2 127.0.0.1 6379
+$ printf 'EHLO test\r\nQUIT\r\n' | nc -w 5 127.0.0.1 25
 ```
 
 HTTP by hand, when you want to control every header:
 
-```bash
-printf 'GET /healthz HTTP/1.1\r\nHost: api\r\nConnection: close\r\n\r\n' | nc 127.0.0.1 8080
+```console
+$ printf 'GET /healthz HTTP/1.1\r\nHost: api\r\nConnection: close\r\n\r\n' | nc 127.0.0.1 8080
 ```
 
 Binary protocols: write the payload as hex, convert it with `xxd`, and dump the reply as hex too:
 
-```bash
-echo '7e01000a0102030405060708090a7e' | xxd -r -p | nc -w 3 127.0.0.1 9000 | xxd
+```console
+$ echo '7e01000a0102030405060708090a7e' | xxd -r -p | nc -w 3 127.0.0.1 9000 | xxd
 ```
 
 That one-liner has saved me hours. It answers "does the server accept this exact frame?" without any client library, retry logic or serialisation in the way. Keep a few known-good frames in a text file and you have a smoke test for every pod.
 
 UDP works the same way with `-u`:
 
-```bash
-echo -n 'hello' | nc -u -w 1 10.244.2.31 5000
+```console
+$ echo -n 'hello' | nc -u -w 1 10.244.2.31 5000
 ```
 
 A note on flags: there are several netcats (OpenBSD, ncat, busybox, the traditional one), and `-q`, `-N` and `-w` behave differently between them. If `nc` hangs after sending, it's waiting for the server to close; add `-w 2` or `-N`/`-q 1` depending on your version. I wrote a whole post on [nc vs telnet](/devlog/nc-vs-telnet) and why I prefer nc for this.

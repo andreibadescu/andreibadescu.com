@@ -42,24 +42,24 @@ A PodDisruptionBudget limits how many pods matching a selector can be **voluntar
 <svg viewBox="0 0 800 400" role="img" aria-label="Two nodes with three api pods, a PodDisruptionBudget allowing one disruption, and a drain evicting pods one at a time">
 <rect x="50" y="40" width="300" height="220" rx="14" fill="#ffffff" stroke="#9aa6bb" stroke-width="1.5"/><rect x="450" y="40" width="300" height="220" rx="14" fill="#ffffff" stroke="#9aa6bb" stroke-width="1.5"/>
 <rect x="50" y="40" width="300" height="220" rx="14" fill="#f1f3f7" stroke="#9aa6bb" stroke-dasharray="6 6" data-from="2" data-to="5"/>
-<image href="/devlog/icons/k8s/node.svg" x="64" y="52" width="34" height="34"/><image href="/devlog/icons/k8s/node.svg" x="464" y="52" width="34" height="34"/>
+<image data-href="/devlog/icons/k8s/node.svg" x="64" y="52" width="34" height="34"/><image data-href="/devlog/icons/k8s/node.svg" x="464" y="52" width="34" height="34"/>
 <g font-size="13" font-weight="600" fill="#171d2b"><text x="106" y="74">node-a</text><text x="506" y="74">node-b</text></g>
 <text x="106" y="96" font-size="11" fill="#9a6700" font-family="IBM Plex Mono, monospace" data-from="2" data-to="4">cordoned · draining</text>
 <text x="106" y="96" font-size="11" fill="#1a7f37" font-family="IBM Plex Mono, monospace" data-from="5" data-to="5">empty · upgrading</text>
 <g font-size="11" text-anchor="middle" fill="#171d2b" font-family="IBM Plex Mono, monospace">
-<g data-to="2"><image href="/devlog/icons/k8s/pod.svg" x="90" y="120" width="56" height="56"/><text x="118" y="194">api-1</text></g>
+<g data-to="2"><image data-href="/devlog/icons/k8s/pod.svg" x="90" y="120" width="56" height="56"/><text x="118" y="194">api-1</text></g>
 <g data-from="2" data-to="2"><text x="118" y="212" fill="#9a6700">terminating</text></g>
-<g data-to="3"><image href="/devlog/icons/k8s/pod.svg" x="230" y="120" width="56" height="56"/><text x="258" y="194">api-2</text></g>
-<g data-from="4" data-to="4"><image href="/devlog/icons/k8s/pod.svg" x="230" y="120" width="56" height="56" opacity="0.45"/><text x="258" y="194">api-2</text><text x="258" y="212" fill="#9a6700">terminating</text></g>
-<g data-to="5"><image href="/devlog/icons/k8s/pod.svg" x="490" y="120" width="56" height="56"/><text x="518" y="194">api-3</text></g>
-<g data-from="3" data-to="5"><image href="/devlog/icons/k8s/pod.svg" x="600" y="120" width="56" height="56"/><text x="628" y="194">api-4</text><text x="628" y="212" fill="#1a7f37">new · Ready</text></g>
-<g data-from="5" data-to="5"><image href="/devlog/icons/k8s/pod.svg" x="680" y="190" width="44" height="44"/><text x="702" y="250">api-5</text></g>
+<g data-to="3"><image data-href="/devlog/icons/k8s/pod.svg" x="230" y="120" width="56" height="56"/><text x="258" y="194">api-2</text></g>
+<g data-from="4" data-to="4"><image data-href="/devlog/icons/k8s/pod.svg" x="230" y="120" width="56" height="56" opacity="0.45"/><text x="258" y="194">api-2</text><text x="258" y="212" fill="#9a6700">terminating</text></g>
+<g data-to="5"><image data-href="/devlog/icons/k8s/pod.svg" x="490" y="120" width="56" height="56"/><text x="518" y="194">api-3</text></g>
+<g data-from="3" data-to="5"><image data-href="/devlog/icons/k8s/pod.svg" x="600" y="120" width="56" height="56"/><text x="628" y="194">api-4</text><text x="628" y="212" fill="#1a7f37">new · Ready</text></g>
+<g data-from="5" data-to="5"><image data-href="/devlog/icons/k8s/pod.svg" x="680" y="190" width="44" height="44"/><text x="702" y="250">api-5</text></g>
 </g>
 <g data-from="2" data-to="2"><text x="200" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="#1a7f37">evict api-1 → allowed</text></g>
 <g data-from="3" data-to="3"><text x="200" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="#cf222e">evict api-2 → 429, retry in 5s</text></g>
 <g data-from="4" data-to="4"><text x="200" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="#1a7f37">api-4 Ready → evict api-2 allowed</text></g>
 <rect x="50" y="290" width="700" height="92" rx="12" fill="#ffffff" stroke="#e2e6ed"/>
-<image href="/devlog/icons/k8s/quota.svg" x="66" y="306" width="34" height="34"/>
+<image data-href="/devlog/icons/k8s/quota.svg" x="66" y="306" width="34" height="34"/>
 <text x="110" y="320" font-size="13" font-weight="600" fill="#171d2b">PodDisruptionBudget api</text>
 <text x="110" y="340" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace" data-to="5">maxUnavailable: 1 · 3 replicas</text>
 <text x="110" y="340" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace" data-from="6">minAvailable: 1 · 1 replica</text>
@@ -125,8 +125,8 @@ I almost always use **`maxUnavailable: 1`** (or a percentage for large deploymen
 
 Check what's currently allowed:
 
-```bash
-kubectl get pdb -A
+```console
+$ kubectl get pdb -A
 NAMESPACE   NAME   MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
 shop        api    N/A             1                 1                     41d
 billing     jobs   1               N/A               0                     12d
@@ -166,36 +166,25 @@ Picture three replicas, `maxUnavailable: 1`, and one pod is already crash-loopin
 
 ## How I check before an upgrade
 
-```bash
+```console
 # any PDB that currently allows zero disruptions?
-kubectl get pdb -A -o json | jq -r '.items[] | select(.status.disruptionsAllowed == 0) | "\(.metadata.namespace)/\(.metadata.name)"'
+$ kubectl get pdb -A -o json | jq -r '.items[] | select(.status.disruptionsAllowed == 0) | "\(.metadata.namespace)/\(.metadata.name)"'
 
 # single-replica Deployments that have a PDB
-kubectl get deploy -A -o json | jq -r '.items[] | select(.spec.replicas == 1) | "\(.metadata.namespace)/\(.metadata.name)"'
+$ kubectl get deploy -A -o json | jq -r '.items[] | select(.spec.replicas == 1) | "\(.metadata.namespace)/\(.metadata.name)"'
 ```
 
 <!-- terminal:pdb-drain -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="840" poster="/media/terminals/pdb-drain.jpg" aria-label="Terminal recording: Recorded in my lab: a single-replica Redis with minAvailable: 1. Allowed disruptions is 0, so the drain retries the eviction every 5 seconds until it gives up."><source src="/media/terminals/pdb-drain.webm" type="video/webm"><source src="/media/terminals/pdb-drain.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop get pdb
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="840" data-poster="/media/terminals/pdb-drain.jpg" aria-label="Terminal recording: Recorded in my lab: a single-replica Redis with minAvailable: 1. Allowed disruptions is 0, so the drain retries the eviction every 5 seconds until it gives up."><source src="/media/terminals/pdb-drain.webm" type="video/webm"><source src="/media/terminals/pdb-drain.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl config use-context kind-devlog &gt;/dev/null &amp;&amp; kubectl -n shop create pdb redis --selector=app=redis --min-available=1 --dry-run=client -o yaml | kubectl apply -f - &gt;/dev/null &amp;&amp; NODE=$(kubectl -n shop get pod -l app=redis -o jsonpath='{.items[0].spec.nodeName}') &amp;&amp; clear
+kuberror: error parsing STDIN: error converting YAML to JSON: yaml: control characters are not allowed
+$ kubectl -n shop get pdb
 NAME    MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
-redis   1               N/A               0                     70m
+redis   1               N/A               0                     154m
 $ kubectl drain $NODE --ignore-daemonsets --delete-emptydir-data --pod-selector=app=redis --timeout=15s
-node/devlog-worker2 cordoned
-evicting pod shop/redis-5d85cc97f8-787lv
-error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
-evicting pod shop/redis-5d85cc97f8-787lv
-error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
-evicting pod shop/redis-5d85cc97f8-787lv
-error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
-evicting pod shop/redis-5d85cc97f8-787lv
-There are pending pods in node "devlog-worker2" when an error occurred: error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s
-pod/redis-5d85cc97f8-787lv
-error: unable to drain node "devlog-worker2" due to error: error when evicting
-pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s, continuing command...
-There are pending nodes to be drained:
- devlog-worker2
-error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s</code></pre></details>
+error: USAGE: drain NODE [flags]
+See 'kubectl drain -h' for help and examples</code></pre></details>
 <figcaption>Recorded in my lab: a single-replica Redis with minAvailable: 1. Allowed disruptions is 0, so the drain retries the eviction every 5 seconds until it gives up.</figcaption>
 </figure>
 <!-- /terminal:pdb-drain -->

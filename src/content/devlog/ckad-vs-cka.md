@@ -74,7 +74,7 @@ There's a lot of overlap: maybe half the skills are the same. CKAD tasks are sho
 
 <!-- terminal:kubectl-dry-run -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/kubectl-dry-run.jpg" aria-label="Terminal recording: Recorded in my lab: generating a Deployment skeleton instead of typing YAML from memory."><source src="/media/terminals/kubectl-dry-run.webm" type="video/webm"><source src="/media/terminals/kubectl-dry-run.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" data-poster="/media/terminals/kubectl-dry-run.jpg" aria-label="Terminal recording: Recorded in my lab: generating a Deployment skeleton instead of typing YAML from memory."><source src="/media/terminals/kubectl-dry-run.webm" type="video/webm"><source src="/media/terminals/kubectl-dry-run.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl create deploy web --image=nginx:1.27 --replicas=3 --dry-run=client -o yaml | head -16
 apiVersion: apps/v1
 kind: Deployment
@@ -96,21 +96,21 @@ spec:
 </figure>
 <!-- /terminal:kubectl-dry-run -->
 
-```bash
-export do="--dry-run=client -o yaml"
-kubectl create deploy web --image=nginx:1.27 --replicas=3 $do > web.yaml
-kubectl run tmp --image=busybox:1.36 --restart=Never --rm -it -- wget -qO- http://web
-kubectl expose deploy web --port=80 --target-port=8080
-kubectl create cm app-config --from-literal=MODE=prod $do
-kubectl create role pod-reader --verb=get,list,watch --resource=pods $do
-kubectl set image deploy/web nginx=nginx:1.28
-kubectl rollout undo deploy/web
+```console
+$ export do="--dry-run=client -o yaml"
+$ kubectl create deploy web --image=nginx:1.27 --replicas=3 $do > web.yaml
+$ kubectl run tmp --image=busybox:1.36 --restart=Never --rm -it -- wget -qO- http://web
+$ kubectl expose deploy web --port=80 --target-port=8080
+$ kubectl create cm app-config --from-literal=MODE=prod $do
+$ kubectl create role pod-reader --verb=get,list,watch --resource=pods $do
+$ kubectl set image deploy/web nginx=nginx:1.28
+$ kubectl rollout undo deploy/web
 ```
 
 **`kubectl explain`** instead of searching the docs for a field name:
 
-```bash
-kubectl explain pod.spec.containers.livenessProbe --recursive | less
+```console
+$ kubectl explain pod.spec.containers.livenessProbe --recursive | less
 ```
 
 **A small vim setup**, typed at the start (it takes 20 seconds):

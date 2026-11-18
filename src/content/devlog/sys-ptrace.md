@@ -44,10 +44,10 @@ Same story with `gdb -p`, `dlv attach`, `py-spy dump` or even reading `/proc/1/e
 
 <!-- terminal:strace-profiles -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="900" poster="/media/terminals/strace-profiles.jpg" aria-label="Terminal recording: Recorded in my lab: the same strace, first with the baseline debug profile (no SYS_PTRACE: Operation not permitted), then with general (attached)."><source src="/media/terminals/strace-profiles.webm" type="video/webm"><source src="/media/terminals/strace-profiles.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=baseline -- sh -c 'sleep 1; apk add -q strace; strace -p 1'
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="900" data-poster="/media/terminals/strace-profiles.jpg" aria-label="Terminal recording: Recorded in my lab: the same strace, first with the baseline debug profile (no SYS_PTRACE: Operation not permitted), then with general (attached)."><source src="/media/terminals/strace-profiles.webm" type="video/webm"><source src="/media/terminals/strace-profiles.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=baseline -- sh -c 'sleep 1; apk add -q strace; strace -p 1' 2&gt;/dev/null
 strace: attach: ptrace(PTRACE_SEIZE, 1): Operation not permitted
-$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=general -- sh -c 'sleep 1; apk add -q strace; timeout 3 strace -p 1'
+$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=general -- sh -c 'sleep 1; apk add -q strace; timeout 3 strace -p 1' 2&gt;/dev/null
 strace: Process 1 attached
 rt_sigsuspend([], 8strace: Process 1 detached
  &lt;detached ...&gt;</code></pre></details>
@@ -69,8 +69,8 @@ The kernel checks several things before allowing an attach:
 2. **`CAP_SYS_PTRACE`** bypasses the user check: you can trace processes owned by anyone in your PID namespace. That includes root tracing a non-root process, which isn't allowed without this capability.
 3. **Yama `ptrace_scope`** (on most distros) adds restrictions on top:
 
-```bash
-cat /proc/sys/kernel/yama/ptrace_scope
+```console
+$ cat /proc/sys/kernel/yama/ptrace_scope
 # 0 = classic rules
 # 1 = only descendants (a debugger can trace what it starts, not attach to others)
 # 2 = only with CAP_SYS_PTRACE
@@ -91,9 +91,9 @@ That's the right default. If you share a process namespace between containers (`
 
 `kubectl debug` has profiles. **`general`** (the default) adds `SYS_PTRACE` to the debug container; **`baseline`** and **`restricted`** don't.
 
-```bash
-kubectl debug -it pod/orders-7f9c --image=nicolaka/netshoot --target=orders --profile=general
-strace -f -p 1 -e trace=network
+```console
+$ kubectl debug -it pod/orders-7f9c --image=nicolaka/netshoot --target=orders --profile=general
+$ strace -f -p 1 -e trace=network
 ```
 
 The app container keeps its locked-down security context. Only the temporary debug container has the capability, and it goes away when the pod is replaced.

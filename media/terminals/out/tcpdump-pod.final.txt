@@ -1,16 +1,18 @@
-$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- tcpdump -i eth0 -nn -c 6 tcp port 80
+$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- tcpdump -i eth0 -nn -c 6 tcp port 80 2>/dev/null
 Targeting container "api". If you don't see processes from this container it may be because the container runtime doesn't support this feature.
-Defaulting debug container name to debugger-rvldx.
-All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
-If you don't see a command prompt, try pressing enter.
-15:48:10.470031 IP 10.244.1.75.43090 > 10.244.2.113.80: Flags [S], seq 2304233427, win 64860, options [mss 1410,sackOK,TS val 4184520842 ecr 0,nop,wscale 7],
-length 0
-15:48:10.470051 IP 10.244.2.113.80 > 10.244.1.75.43090: Flags [S.], seq 2687177641, ack 2304233428, win 64308, options [mss 1410,sackOK,TS val 2740753734 ecr
-4184520842,nop,wscale 7], length 0
-15:48:10.470173 IP 10.244.1.75.43090 > 10.244.2.113.80: Flags [.], ack 1, win 507, options [nop,nop,TS val 4184520843 ecr 2740753734], length 0
-15:48:10.470240 IP 10.244.3.107.35136 > 10.244.2.113.80: Flags [S], seq 3519400039, win 64860, options [mss 1410,sackOK,TS val 3715687679 ecr 0,nop,wscale 7], length 0
-15:48:10.470249 IP 10.244.2.113.80 > 10.244.3.107.35136: Flags [S.], seq 1980903232, ack 3519400040, win 64308, options [mss 1410,sackOK,TS val 1939100308 ecr 3715687679,nop,wscale 7], length 0
-15:48:10.470300 IP 10.244.1.75.43090 > 10.244.2.113.80: Flags [P.], seq 1:68, ack 1, win 507, options [nop,nop,TS val 4184520843 ecr 2740753734], length 67: HTTP: GET / HTTP/1.1
+Defaulting debug container name to debugger-kzlwp.
+17:14:45.841502 IP 10.244.3.107.55198 > 10.244.2.113.80: Flags [S], seq 1528783738, win 64860, options [mss 1410,sackOK,TS val 3720645368 ecr 0,nop,wscale 7], length 0
+17:14:45.841520 IP 10.244.2.113.80 > 10.244.3.107.55198: Flags [S.], seq 459704426, ack 1528783739, win 64308, options [mss 1410,sackOK,TS val 1944057998 ecr
+3720645368,nop,wscale 7], length 0
+17:14:45.841725 IP 10.244.3.107.55198 > 10.244.2.113.80: Flags [.], ack 1, win
+507, options [nop,nop,TS val 3720645369 ecr 1944057998], length 0
+17:14:45.841839 IP 10.244.3.107.55198 > 10.244.2.113.80: Flags [P.], seq 1:68,
+ack 1, win 507, options [nop,nop,TS val 3720645369 ecr 1944057998], length 67:
+HTTP: GET / HTTP/1.1
+17:14:45.841842 IP 10.244.2.113.80 > 10.244.3.107.55198: Flags [.], ack 68, win 502, options [nop,nop,TS val 1944057998 ecr 3720645369], length 0
+17:14:45.842922 IP 10.244.2.113.80 > 10.244.3.107.55198: Flags [P.], seq 1:239, ack 68, win 502, options [nop,nop,TS val 1944057999 ecr 3720645369], length 238: HTTP: HTTP/1.1 200 OK
 6 packets captured
-24 packets received by filter
+12 packets received by filter
 0 packets dropped by kernel
+Session ended, the ephemeral container will not be restarted but may be reattached using 'kubectl attach api-74cbf7b5c-cfstp -c debugger-kzlwp -n shop -i -t'
+if it is still running

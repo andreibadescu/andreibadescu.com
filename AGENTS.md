@@ -59,3 +59,14 @@ A short topic, a colon, then what changed in plain words. Example: `Certificatio
 
 - This applies everywhere: code blocks in posts, frontmatter (quizzes, series), and YAML files in the repo (`media/lab/`). Empty `{}` / `[]` and short lists of plain scalars (`tags: ['a', 'b']`) are fine.
 - `python3 scripts/yaml-block-style.py` converts any that slip in; `pnpm test` fails if one does.
+
+## Terminal examples (always)
+
+- Every command in a post is written with a `$ ` prompt so it's obviously a terminal, and command examples (with or without output) use ```console blocks. Those are rendered dark, like a terminal, with kubecolor-style colours (bold headers, green/amber/red states, IPs, ages, numbers): grammar in `src/lib/prism-console.mjs`.
+- `python3 scripts/terminal-blocks.py` adds missing prompts and switches blocks to `console`; `pnpm test` fails if a command without `$` slips into a shell block.
+- Recordings run `kubectl` through kubecolor (`media/terminals/bin/kubectl`, put first on PATH by `media/terminals/_settings.tape`).
+
+## Lighthouse: 100 everywhere (always)
+
+- Every page must score 100 for performance, accessibility, best practices and SEO, on mobile and desktop. Check with `pnpm build && pnpm perf:assert --all` before publishing (it exits non-zero below 100); CI asserts the key pages.
+- What has kept it at 100: page titles (the LCP) must be visible from the first frame (`rise-lcp`, never an opacity fade); images that aren't the LCP are lazy and low priority; video posters load only near the viewport; nothing third-party.

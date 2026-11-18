@@ -40,8 +40,8 @@ An ephemeral container is a temporary container added to a running pod. It share
 
 <!-- terminal:debug-ephemeral -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/debug-ephemeral.jpg" aria-label="Terminal recording: Recorded in my lab: a busybox debug container targeting nginx sees its processes (the nginx master is PID 1) and its files through /proc/1/root."><source src="/media/terminals/debug-ephemeral.webm" type="video/webm"><source src="/media/terminals/debug-ephemeral.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=busybox:1.36 --target=api -- sh -c 'sleep 2; ps; ls /proc/1/root/etc/nginx/'
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" data-poster="/media/terminals/debug-ephemeral.jpg" aria-label="Terminal recording: Recorded in my lab: a busybox debug container targeting nginx sees its processes (the nginx master is PID 1) and its files through /proc/1/root."><source src="/media/terminals/debug-ephemeral.webm" type="video/webm"><source src="/media/terminals/debug-ephemeral.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=busybox:1.36 --target=api -- sh -c 'sleep 2; ps; ls /proc/1/root/etc/nginx/' 2&gt;/dev/null
 PID   USER     TIME  COMMAND
     1 root      0:00 nginx: master process nginx -g daemon off;
    37 101       0:00 nginx: worker process
@@ -52,16 +52,16 @@ PID   USER     TIME  COMMAND
    42 101       0:00 nginx: worker process
    43 101       0:00 nginx: worker process
    44 101       0:00 nginx: worker process
-  186 root      0:00 sh -c sleep 2; ps; ls /proc/1/root/etc/nginx/
-  199 root      0:00 ps
+  375 root      0:00 sh -c sleep 2; ps; ls /proc/1/root/etc/nginx/
+  388 root      0:00 ps
 conf.d          fastcgi_params  modules         scgi_params
 fastcgi.conf    mime.types      nginx.conf      uwsgi_params</code></pre></details>
 <figcaption>Recorded in my lab: a busybox debug container targeting nginx sees its processes (the nginx master is PID 1) and its files through /proc/1/root.</figcaption>
 </figure>
 <!-- /terminal:debug-ephemeral -->
 
-```bash
-kubectl debug -it pod/payments-5d8f9 \
+```console
+$ kubectl debug -it pod/payments-5d8f9 \
   --image=busybox:1.36 \
   --target=payments \
   --profile=general
@@ -74,10 +74,10 @@ Inside it you can:
 - check its open sockets with `ss -tnp` or `netstat`,
 - test connectivity from exactly the same network identity as the app.
 
-```bash
-ps aux
-ls /proc/1/root/app/config
-cat /proc/1/environ | tr '\0' '\n'   # careful: environment often contains secrets
+```console
+$ ps aux
+$ ls /proc/1/root/app/config
+$ cat /proc/1/environ | tr '\0' '\n'   # careful: environment often contains secrets
 ```
 
 Ephemeral containers can't be removed once added. They stop when you exit, and they disappear when the pod is replaced. That's fine for debugging, but it's a reason to get the change rolled out and the pod recycled afterwards.
@@ -86,8 +86,8 @@ Ephemeral containers can't be removed once added. They stop when you exit, and t
 
 If you need to change the pod, restart it with a different command, or use a different image, don't touch the original. Make a copy:
 
-```bash
-kubectl debug pod/payments-5d8f9 -it \
+```console
+$ kubectl debug pod/payments-5d8f9 -it \
   --copy-to=payments-debug \
   --container=payments \
   --image=registry.example.com/payments:1.42-debug \
@@ -101,11 +101,11 @@ The copy has the same spec but isn't owned by the Deployment, so it won't be rep
 
 When the problem is below the pod (kubelet, container runtime, disk, conntrack), debug the node:
 
-```bash
-kubectl debug node/aks-nodepool1-123 -it --image=ubuntu
-chroot /host
-crictl ps
-journalctl -u kubelet --since "15 min ago"
+```console
+$ kubectl debug node/aks-nodepool1-123 -it --image=ubuntu
+$ chroot /host
+$ crictl ps
+$ journalctl -u kubelet --since "15 min ago"
 ```
 
 Delete the debug pod afterwards. It runs with host namespaces, so leaving it behind is a security risk.
@@ -114,17 +114,17 @@ Delete the debug pod afterwards. It runs with host namespaces, so leaving it beh
 
 Sometimes logs and `ps` aren't enough and you need breakpoints. The pattern is the same for every runtime: start a debug server inside the pod, keep it bound to localhost, and reach it with `kubectl port-forward`.
 
-```bash
-kubectl port-forward pod/payments-debug 2345:2345
+```console
+$ kubectl port-forward pod/payments-debug 2345:2345
 ```
 
 Never expose a debug port with a Service or bind it to `0.0.0.0` on a pod that receives traffic. A debugger is remote code execution by design.
 
 ### Go: Delve
 
-```bash
+```console
 # in the debug container, sharing the process namespace
-dlv attach $(pidof payments) --headless --listen=127.0.0.1:2345 --api-version=2
+$ dlv attach $(pidof payments) --headless --listen=127.0.0.1:2345 --api-version=2
 ```
 
 Attaching needs `ptrace`, which needs the `SYS_PTRACE` capability. `--profile=general` adds it to the ephemeral container. I wrote a whole post about [SYS_PTRACE and why it's restricted](/devlog/sys-ptrace).
@@ -152,8 +152,8 @@ Then port-forward 5678 and attach from your IDE.
 
 ### Node.js
 
-```bash
-node --inspect=127.0.0.1:9229 server.js
+```console
+$ node --inspect=127.0.0.1:9229 server.js
 ```
 
 Or send `SIGUSR1` to a running Node process: it starts the inspector on 127.0.0.1:9229 without a restart. Port-forward and open `chrome://inspect`.

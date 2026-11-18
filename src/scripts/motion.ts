@@ -165,6 +165,21 @@ document.querySelectorAll<HTMLElement>('[data-explainer]').forEach((fig) => {
 
 // Recorded terminal sessions and other videos play only while on screen, and never on their own
 // under reduced motion (the controls stay available).
+// Posters load only when a video gets near the screen, so they never compete with the page's first paint.
+{
+  const posters = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const v = e.target as HTMLVideoElement;
+        v.poster = v.dataset.poster ?? '';
+        posters.unobserve(v);
+      }),
+    { rootMargin: '800px 0px' },
+  );
+  document.querySelectorAll<HTMLVideoElement>('video[data-poster]').forEach((v) => posters.observe(v));
+}
+
 document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((video) => {
   if (reduceMotion) return;
   new IntersectionObserver(
@@ -252,4 +267,37 @@ document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((quiz) => {
     addEventListener('scroll', () => ticking || ((ticking = true), requestAnimationFrame(paint)), { passive: true });
     paint();
   }
+}
+
+// Deferred images: start loading once the page has loaded, and only when near the screen, then fade in.
+{
+  const load = (img: HTMLImageElement) => {
+    img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+    if (img.dataset.deferSrcset) img.srcset = img.dataset.deferSrcset;
+    img.src = img.dataset.deferSrc ?? '';
+    img.removeAttribute('data-defer-src');
+  };
+  const start = () => {
+    const near = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && (near.unobserve(e.target), load(e.target as HTMLImageElement))),
+      { rootMargin: '300px 0px' },
+    );
+    document.querySelectorAll<HTMLImageElement>('img[data-defer-src]').forEach((img) => near.observe(img));
+  };
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start, { once: true });
+}
+
+// Explainer icons load when the explainer gets near the screen, not with the page.
+{
+  const icons = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.querySelectorAll<SVGImageElement>('image[data-href]').forEach((img) => img.setAttribute('href', img.dataset.href ?? ''));
+        icons.unobserve(e.target);
+      }),
+    { rootMargin: '600px 0px' },
+  );
+  document.querySelectorAll('[data-explainer]').forEach((fig) => icons.observe(fig));
 }

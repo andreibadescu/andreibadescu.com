@@ -154,25 +154,25 @@ ClusterClass is still behind the `ClusterTopology` feature gate, which you enabl
 
 Cluster API needs a Kubernetes cluster to create Kubernetes clusters. The standard answer is a short-lived bootstrap cluster:
 
-```bash
+```console
 # 1. A throwaway local cluster
-kind create cluster --name bootstrap
+$ kind create cluster --name bootstrap
 
 # 2. Turn it into a management cluster
-export CLUSTER_TOPOLOGY=true
-clusterctl init --infrastructure azure
+$ export CLUSTER_TOPOLOGY=true
+$ clusterctl init --infrastructure azure
 
 # 3. Use it to create the real management cluster
-kubectl apply -f management-cluster.yaml
-clusterctl describe cluster mgmt -n clusters
+$ kubectl apply -f management-cluster.yaml
+$ clusterctl describe cluster mgmt -n clusters
 
 # 4. Install Cluster API on the new cluster and move everything there
-clusterctl get kubeconfig mgmt -n clusters > mgmt.kubeconfig
-clusterctl init --kubeconfig mgmt.kubeconfig --infrastructure azure
-clusterctl move --to-kubeconfig mgmt.kubeconfig
+$ clusterctl get kubeconfig mgmt -n clusters > mgmt.kubeconfig
+$ clusterctl init --kubeconfig mgmt.kubeconfig --infrastructure azure
+$ clusterctl move --to-kubeconfig mgmt.kubeconfig
 
 # 5. Throw away the bootstrap cluster
-kind delete cluster --name bootstrap
+$ kind delete cluster --name bootstrap
 ```
 
 `clusterctl move` pauses reconciliation, copies all Cluster API objects (and their secrets) to the target, and resumes there. After that the management cluster manages **itself**. It's a neat trick, but be clear about what it isn't: `move` is a migration tool, **not a backup**.
@@ -193,16 +193,16 @@ Cluster API treats machines as **immutable**. Upgrading Kubernetes, changing the
 <svg viewBox="0 0 800 340" role="img" aria-label="Three control plane machines and three worker machines being replaced one at a time with machines running the new Kubernetes version">
 <g font-size="13" font-weight="600" fill="#171d2b"><text x="40" y="52">Control plane</text><text x="40" y="192">Workers</text></g>
 <g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle">
-<g data-to="2"><image href="/devlog/icons/k8s/control-plane.svg" x="200" y="26" width="52" height="52"/><text x="226" y="96" fill="#626c7d">v1.36</text></g>
-<g data-to="3"><image href="/devlog/icons/k8s/control-plane.svg" x="290" y="26" width="52" height="52"/><text x="316" y="96" fill="#626c7d">v1.36</text></g>
-<g data-to="3"><image href="/devlog/icons/k8s/control-plane.svg" x="380" y="26" width="52" height="52"/><text x="406" y="96" fill="#626c7d">v1.36</text></g>
-<g data-from="2"><image href="/devlog/icons/k8s/control-plane.svg" x="470" y="26" width="52" height="52"/><text x="496" y="96" fill="#1a7f37">v1.37</text></g>
-<g data-from="3"><image href="/devlog/icons/k8s/control-plane.svg" x="560" y="26" width="52" height="52"/><text x="586" y="96" fill="#1a7f37">v1.37</text><image href="/devlog/icons/k8s/control-plane.svg" x="650" y="26" width="52" height="52"/><text x="676" y="96" fill="#1a7f37">v1.37</text></g>
-<g data-to="4"><image href="/devlog/icons/k8s/node.svg" x="200" y="166" width="52" height="52"/><text x="226" y="236" fill="#626c7d">v1.36</text></g>
+<g data-to="2"><image data-href="/devlog/icons/k8s/control-plane.svg" x="200" y="26" width="52" height="52"/><text x="226" y="96" fill="#626c7d">v1.36</text></g>
+<g data-to="3"><image data-href="/devlog/icons/k8s/control-plane.svg" x="290" y="26" width="52" height="52"/><text x="316" y="96" fill="#626c7d">v1.36</text></g>
+<g data-to="3"><image data-href="/devlog/icons/k8s/control-plane.svg" x="380" y="26" width="52" height="52"/><text x="406" y="96" fill="#626c7d">v1.36</text></g>
+<g data-from="2"><image data-href="/devlog/icons/k8s/control-plane.svg" x="470" y="26" width="52" height="52"/><text x="496" y="96" fill="#1a7f37">v1.37</text></g>
+<g data-from="3"><image data-href="/devlog/icons/k8s/control-plane.svg" x="560" y="26" width="52" height="52"/><text x="586" y="96" fill="#1a7f37">v1.37</text><image data-href="/devlog/icons/k8s/control-plane.svg" x="650" y="26" width="52" height="52"/><text x="676" y="96" fill="#1a7f37">v1.37</text></g>
+<g data-to="4"><image data-href="/devlog/icons/k8s/node.svg" x="200" y="166" width="52" height="52"/><text x="226" y="236" fill="#626c7d">v1.36</text></g>
 <g data-from="4" data-to="4"><text x="226" y="252" fill="#9a6700">draining</text></g>
-<g data-to="4"><image href="/devlog/icons/k8s/node.svg" x="290" y="166" width="52" height="52"/><text x="316" y="236" fill="#626c7d">v1.36</text><image href="/devlog/icons/k8s/node.svg" x="380" y="166" width="52" height="52"/><text x="406" y="236" fill="#626c7d">v1.36</text></g>
-<g data-from="4"><image href="/devlog/icons/k8s/node.svg" x="470" y="166" width="52" height="52"/><text x="496" y="236" fill="#1a7f37">v1.37</text></g>
-<g data-from="5"><image href="/devlog/icons/k8s/node.svg" x="560" y="166" width="52" height="52"/><text x="586" y="236" fill="#1a7f37">v1.37</text><image href="/devlog/icons/k8s/node.svg" x="650" y="166" width="52" height="52"/><text x="676" y="236" fill="#1a7f37">v1.37</text></g>
+<g data-to="4"><image data-href="/devlog/icons/k8s/node.svg" x="290" y="166" width="52" height="52"/><text x="316" y="236" fill="#626c7d">v1.36</text><image data-href="/devlog/icons/k8s/node.svg" x="380" y="166" width="52" height="52"/><text x="406" y="236" fill="#626c7d">v1.36</text></g>
+<g data-from="4"><image data-href="/devlog/icons/k8s/node.svg" x="470" y="166" width="52" height="52"/><text x="496" y="236" fill="#1a7f37">v1.37</text></g>
+<g data-from="5"><image data-href="/devlog/icons/k8s/node.svg" x="560" y="166" width="52" height="52"/><text x="586" y="236" fill="#1a7f37">v1.37</text><image data-href="/devlog/icons/k8s/node.svg" x="650" y="166" width="52" height="52"/><text x="676" y="236" fill="#1a7f37">v1.37</text></g>
 </g>
 <g font-size="11" font-family="IBM Plex Mono, monospace">
 <text x="40" y="300" fill="#626c7d" data-to="1">spec.topology.version: v1.36.0</text>
@@ -262,10 +262,10 @@ When using managed topologies, leave `replicas` unset on autoscaled pools, so th
 
 `clusterctl describe cluster` prints the whole object tree with conditions, the fastest way to see where a rollout is stuck:
 
-```bash
-clusterctl describe cluster prod-weu-1 -n clusters --show-conditions all
-kubectl get machines -n clusters -l cluster.x-k8s.io/cluster-name=prod-weu-1 -o wide
-kubectl get kubeadmcontrolplane -n clusters
+```console
+$ clusterctl describe cluster prod-weu-1 -n clusters --show-conditions all
+$ kubectl get machines -n clusters -l cluster.x-k8s.io/cluster-name=prod-weu-1 -o wide
+$ kubectl get kubeadmcontrolplane -n clusters
 ```
 
 The controllers also expose metrics; at minimum I alert on Machines stuck in `Provisioning` or `Deleting`, and on clusters whose conditions aren't `Ready` for more than 30 minutes.

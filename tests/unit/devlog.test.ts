@@ -19,7 +19,7 @@ describe('devlog', () => {
 
   it('references only media files that exist', () => {
     for (const p of posts)
-      for (const [, path] of p.text.matchAll(/(?:src|poster|href)="(\/(?:media|devlog\/icons)\/[^"]+)"/g)) expect(existsSync(join(process.cwd(), 'public', path!)), `${p.slug}: ${path}`).toBe(true);
+      for (const [, path] of p.text.matchAll(/(?:src|poster|href|data-poster|data-href)="(\/(?:media|devlog\/icons)\/[^"]+)"/g)) expect(existsSync(join(process.cwd(), 'public', path!)), `${p.slug}: ${path}`).toBe(true);
   });
 
   it('gives every post a quiz', () => {
@@ -35,6 +35,14 @@ describe('devlog', () => {
     }
     const lab = join(process.cwd(), 'media/lab');
     for (const f of readdirSync(lab).filter((f) => f.endsWith('.yaml'))) check(`media/lab/${f}`, readFileSync(join(lab, f), 'utf8'));
+  });
+
+  it('prefixes every command with "$ " and shows command examples as console blocks', () => {
+    const command = /^(?:sudo\s+)?(?:kubectl|kubecolor|helm|docker|curl|terraform|cilium|hubble|clusterctl|crossplane|az|aws|ss|lsof|nc|tcpdump|bpftrace|journalctl|systemctl|crictl|kubeadm|etcdctl|getent|ping|strace|openssl|unshare|nsenter)(?=\s|$)/;
+    for (const p of posts)
+      // Match every fence in order (so closing fences are never mistaken for openings), then look at shell-like ones.
+      for (const [, lang, block] of p.text.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm))
+        if (['bash', 'sh', 'shell', 'text', ''].includes(lang!)) for (const line of block!.split('\n')) expect(line, `${p.slug} (${lang || 'plain'} block)`).not.toMatch(command);
   });
 
   it('uses URL-safe file names', () => {

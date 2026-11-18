@@ -60,10 +60,10 @@ If balancing happens at connect time, make connections reconnect regularly. Each
 <g stroke="#c3cde0" stroke-width="2.5" fill="none" stroke-linecap="round"><line x1="96" y1="188" x2="230" y2="188"/><line x1="286" y1="188" x2="520" y2="48"/><line x1="286" y1="188" x2="520" y2="118"/><line x1="286" y1="188" x2="520" y2="188"/></g>
 <g stroke="#c3cde0" stroke-width="2.5" fill="none" stroke-dasharray="5 7" data-from="2" data-to="2"><line x1="286" y1="188" x2="520" y2="258"/><line x1="286" y1="188" x2="520" y2="328"/></g>
 <g stroke="#c3cde0" stroke-width="2.5" fill="none" data-from="3"><line x1="286" y1="188" x2="520" y2="258"/><line x1="286" y1="188" x2="520" y2="328"/></g>
-<image href="/devlog/icons/k8s/user.svg" x="40" y="160" width="56" height="56"/>
-<image href="/devlog/icons/k8s/svc.svg" x="230" y="160" width="56" height="56"/>
-<image href="/devlog/icons/k8s/pod.svg" x="520" y="22" width="52" height="52"/><image href="/devlog/icons/k8s/pod.svg" x="520" y="92" width="52" height="52"/><image href="/devlog/icons/k8s/pod.svg" x="520" y="162" width="52" height="52"/>
-<g data-from="2"><image href="/devlog/icons/k8s/pod.svg" x="520" y="232" width="52" height="52"/><image href="/devlog/icons/k8s/pod.svg" x="520" y="302" width="52" height="52"/><text x="470" y="262" font-size="11" fill="#626c7d" text-anchor="end">new</text><text x="470" y="332" font-size="11" fill="#626c7d" text-anchor="end">new</text></g>
+<image data-href="/devlog/icons/k8s/user.svg" x="40" y="160" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/svc.svg" x="230" y="160" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/pod.svg" x="520" y="22" width="52" height="52"/><image data-href="/devlog/icons/k8s/pod.svg" x="520" y="92" width="52" height="52"/><image data-href="/devlog/icons/k8s/pod.svg" x="520" y="162" width="52" height="52"/>
+<g data-from="2"><image data-href="/devlog/icons/k8s/pod.svg" x="520" y="232" width="52" height="52"/><image data-href="/devlog/icons/k8s/pod.svg" x="520" y="302" width="52" height="52"/><text x="470" y="262" font-size="11" fill="#626c7d" text-anchor="end">new</text><text x="470" y="332" font-size="11" fill="#626c7d" text-anchor="end">new</text></g>
 <g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle"><text x="68" y="236">Clients</text><text x="258" y="236">Service</text></g>
 <text x="590" y="16" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">CPU</text>
 <g data-to="2"><rect x="590" y="40" width="150" height="14" rx="4" fill="#cf222e"/><rect x="590" y="110" width="140" height="14" rx="4" fill="#cf222e"/><rect x="590" y="180" width="145" height="14" rx="4" fill="#cf222e"/></g>

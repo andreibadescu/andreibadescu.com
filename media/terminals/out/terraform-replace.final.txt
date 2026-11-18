@@ -3,7 +3,7 @@ Terraform will perform the following actions:
 
   # terraform_data.database must be replaced
 -/+ resource "terraform_data" "database" {
-      ~ id               = "81e3a62b-eb2e-c4cf-1036-937831828277" -> (known after apply)
+      ~ id               = "24173b94-363e-1704-3c6a-07085fc59824" -> (known after apply)
       ~ input            = {
             name = "psql-orders-prod"
           ~ zone = "1" -> "2"

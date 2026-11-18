@@ -49,10 +49,10 @@ When a pod is deleted (rolling update, scale-down, node drain), the API server m
 <line x1="286" y1="178" x2="540" y2="98" data-to="3"/>
 <line x1="286" y1="178" x2="540" y2="98" stroke-dasharray="6 7" data-from="5" data-to="5"/>
 </g>
-<image href="/devlog/icons/k8s/user.svg" x="40" y="150" width="56" height="56"/>
-<image href="/devlog/icons/k8s/svc.svg" x="230" y="150" width="56" height="56"/>
-<image href="/devlog/icons/k8s/pod.svg" x="540" y="70" width="56" height="56"/>
-<image href="/devlog/icons/k8s/pod.svg" x="540" y="240" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/user.svg" x="40" y="150" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/svc.svg" x="230" y="150" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/pod.svg" x="540" y="70" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/pod.svg" x="540" y="240" width="56" height="56"/>
 <g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle">
 <text x="68" y="226">Clients</text><text x="258" y="226">Service</text><text x="568" y="146">pod v1</text><text x="568" y="316">pod v2</text>
 </g>

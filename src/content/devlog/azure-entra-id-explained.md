@@ -67,9 +67,9 @@ This is the number one source of confusion. There are **two separate permission 
 
 Being **Owner** of a subscription gives you **nothing** in the directory. Being **Global Administrator** gives you nothing on resources by default. That's why "I'm Owner, why can't I register an app?" happens. Different system.
 
-```bash
+```console
 # Azure RBAC: give a group read access to one resource group
-az role assignment create \
+$ az role assignment create \
   --assignee-object-id <group-object-id> --assignee-principal-type Group \
   --role Reader \
   --scope /subscriptions/<sub-id>/resourceGroups/rg-shop
@@ -111,18 +111,18 @@ Pods shouldn't use node identities or secrets to reach Azure. **Microsoft Entra 
 <figcaption>No secret anywhere: the cluster&#x27;s OIDC issuer vouches for the ServiceAccount.</figcaption>
 </figure>
 
-```bash
+```console
 # 1. Cluster: enable the OIDC issuer and workload identity
-az aks update -g rg-platform -n aks-prod --enable-oidc-issuer --enable-workload-identity
+$ az aks update -g rg-platform -n aks-prod --enable-oidc-issuer --enable-workload-identity
 ISSUER=$(az aks show -g rg-platform -n aks-prod --query oidcIssuerProfile.issuerUrl -o tsv)
 
 # 2. Identity: create it and trust the ServiceAccount's tokens
-az identity create -g rg-shop -n id-shop-api
-az identity federated-credential create -g rg-shop --identity-name id-shop-api --name shop-api \
+$ az identity create -g rg-shop -n id-shop-api
+$ az identity federated-credential create -g rg-shop --identity-name id-shop-api --name shop-api \
   --issuer "$ISSUER" --subject system:serviceaccount:shop:shop-api --audience api://AzureADTokenExchange
 
 # 3. Permissions: only what it needs
-az role assignment create --assignee <identity-principal-id> --role "Key Vault Secrets User" --scope <key-vault-id>
+$ az role assignment create --assignee <identity-principal-id> --role "Key Vault Secrets User" --scope <key-vault-id>
 ```
 
 ```yaml

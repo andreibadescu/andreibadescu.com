@@ -1,10 +1,8 @@
-$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- sh -c 'sleep 2; ss -ltn'
+$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- sh -c 'sleep 2; ss -ltn' 2>/dev/null
 Targeting container "api". If you don't see processes from this container it may be because the container runtime doesn't support this feature.
-Defaulting debug container name to debugger-nkxmw.
-All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
-If you don't see a command prompt, try pressing enter.
+Defaulting debug container name to debugger-skddx.
 State     Recv-Q    Send-Q       Local Address:Port       Peer Address:Port
 LISTEN    0         511                0.0.0.0:80              0.0.0.0:*
 LISTEN    0         511                   [::]:80                 [::]:*
-Session ended, the ephemeral container will not be restarted but may be reattached using 'kubectl attach api-74cbf7b5c-cfstp -c debugger-nkxmw -n shop -i -t'
+Session ended, the ephemeral container will not be restarted but may be reattached using 'kubectl attach api-74cbf7b5c-cfstp -c debugger-skddx -n shop -i -t'
 if it is still running

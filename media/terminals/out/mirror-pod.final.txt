@@ -1,13 +1,13 @@
 $ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
 NAME                                  READY   STATUS    RESTARTS   AGE
-kube-apiserver-devlog-control-plane   1/1     Running   0          34m
+kube-apiserver-devlog-control-plane   1/1     Running   0          83m
 $ kubectl -n kube-system delete pod kube-apiserver-devlog-control-plane --wait=false
 pod "kube-apiserver-devlog-control-plane" deleted from kube-system namespace
 $ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
 NAME                                  READY   STATUS        RESTARTS   AGE
-kube-apiserver-devlog-control-plane   1/1     Terminating   0          34m
+kube-apiserver-devlog-control-plane   1/1     Terminating   0          83m
 $ sleep 70
 $ # about 70 seconds later
 $ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
 NAME                                  READY   STATUS    RESTARTS   AGE
-kube-apiserver-devlog-control-plane   1/1     Running   0          51s
+kube-apiserver-devlog-control-plane   1/1     Running   0          68s

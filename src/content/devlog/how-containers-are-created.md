@@ -99,44 +99,44 @@ Add **capabilities** (splitting root's power into pieces), **seccomp** (filterin
 
 On any Linux machine with root, no Docker needed. First, a root filesystem: Alpine's minimal tarball is a few megabytes.
 
-```bash
-mkdir -p /tmp/ctr/rootfs && cd /tmp/ctr
-curl -sSL https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/alpine-minirootfs-3.20.3-x86_64.tar.gz \
+```console
+$ mkdir -p /tmp/ctr/rootfs && cd /tmp/ctr
+$ curl -sSL https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86_64/alpine-minirootfs-3.20.3-x86_64.tar.gz \
   | tar -xz -C rootfs
 ```
 
 Now start a shell in new namespaces, with that directory as its root:
 
-```bash
-sudo unshare --mount --uts --ipc --net --pid --fork \
+```console
+$ sudo unshare --mount --uts --ipc --net --pid --fork \
   --mount-proc=/tmp/ctr/rootfs/proc \
   chroot /tmp/ctr/rootfs /bin/sh
 ```
 
 Inside:
 
-```bash
-hostname demo && hostname     # changes only inside: uts namespace
-ps aux                        # PID 1 is our shell: pid namespace
-ip addr                       # only a 'lo' interface, and it's down: net namespace
-cat /etc/os-release           # Alpine, whatever the host runs: different root
+```console
+$ hostname demo && hostname     # changes only inside: uts namespace
+$ ps aux                        # PID 1 is our shell: pid namespace
+$ ip addr                       # only a 'lo' interface, and it's down: net namespace
+$ cat /etc/os-release           # Alpine, whatever the host runs: different root
 ```
 
 That's a container. It has no network yet (a runtime would create a veth pair and move one end inside), and no resource limits. Let's add a memory limit with cgroup v2, from a **second terminal on the host**:
 
-```bash
-sudo mkdir /sys/fs/cgroup/demo
-echo 64M | sudo tee /sys/fs/cgroup/demo/memory.max
-echo <pid-of-the-unshare-shell> | sudo tee /sys/fs/cgroup/demo/cgroup.procs
+```console
+$ sudo mkdir /sys/fs/cgroup/demo
+$ echo 64M | sudo tee /sys/fs/cgroup/demo/memory.max
+$ echo <pid-of-the-unshare-shell> | sudo tee /sys/fs/cgroup/demo/cgroup.procs
 ```
 
 Allocate more than 64 MB inside and the kernel's OOM killer ends it. Same mechanism as a pod hitting its memory limit.
 
 Explore from the host side too:
 
-```bash
-lsns                        # every namespace on the host and which process holds it
-ls -l /proc/<pid>/ns        # the namespaces of one process
+```console
+$ lsns                        # every namespace on the host and which process holds it
+$ ls -l /proc/<pid>/ns        # the namespaces of one process
 ```
 
 ## chroot vs pivot_root
@@ -156,10 +156,11 @@ When the kubelet starts a pod, the chain looks like this:
 
 <!-- terminal:lsns-pod -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" poster="/media/terminals/lsns-pod.jpg" aria-label="Terminal recording: Recorded on a lab node: the nginx container has its own mnt, pid and cgroup namespaces, while net, uts and ipc belong to the pod&#x27;s pause process."><source src="/media/terminals/lsns-pod.webm" type="video/webm"><source src="/media/terminals/lsns-pod.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ docker exec devlog-worker sh -c 'lsns -p $(ps -eo pid,args | awk "/nginx: master/ {print \$1; exit}")'        NS TYPE   NPROCS   PID USER COMMAND
-4026531837 user       66     1 root /sbin/init
-4026532689 time       66     1 root /sbin/init
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" data-poster="/media/terminals/lsns-pod.jpg" aria-label="Terminal recording: Recorded on a lab node: the nginx container has its own mnt, pid and cgroup namespaces, while net, uts and ipc belong to the pod&#x27;s pause process."><source src="/media/terminals/lsns-pod.webm" type="video/webm"><source src="/media/terminals/lsns-pod.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ docker exec devlog-worker sh -c 'lsns -p $(ps -eo pid,args | awk "/nginx: master/ {print \$1; exit}")'
+        NS TYPE   NPROCS   PID USER COMMAND
+4026531837 user       85     1 root /sbin/init
+4026532689 time       85     1 root /sbin/init
 4026532845 net        11  1779 1001 /pause
 4026533165 uts        11  1779 1001 /pause
 4026533166 ipc        11  1779 1001 /pause
@@ -184,9 +185,9 @@ That explains a lot of everyday Kubernetes:
 - **`shareProcessNamespace: true`** puts all containers in one PID namespace, which is how ephemeral debug containers can see the app's processes ([remote debugging onto containers](/devlog/remote-debugging-containers)).
 - **You can enter a container's namespaces from the node** without exec:
 
-```bash
+```console
 PID=$(crictl inspect --output go-template --template '{{.info.pid}}' <container-id>)
-nsenter -t "$PID" -n ss -ltnp     # the container's sockets, with the node's tools
+$ nsenter -t "$PID" -n ss -ltnp     # the container's sockets, with the node's tools
 ```
 
 - **Security is the kernel's job.** Every container on a node shares one kernel, which is why capabilities like [`SYS_PTRACE`](/devlog/sys-ptrace), `privileged: true` and host namespaces matter so much. If you need a stronger boundary, sandboxed runtimes like gVisor or Kata Containers add one.

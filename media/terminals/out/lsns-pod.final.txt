@@ -1,6 +1,7 @@
-$ docker exec devlog-worker sh -c 'lsns -p $(ps -eo pid,args | awk "/nginx: master/ {print \$1; exit}")'        NS TYPE   NPROCS   PID USER COMMAND
-4026531837 user       66     1 root /sbin/init
-4026532689 time       66     1 root /sbin/init
+$ docker exec devlog-worker sh -c 'lsns -p $(ps -eo pid,args | awk "/nginx: master/ {print \$1; exit}")'
+        NS TYPE   NPROCS   PID USER COMMAND
+4026531837 user       85     1 root /sbin/init
+4026532689 time       85     1 root /sbin/init
 4026532845 net        11  1779 1001 /pause
 4026533165 uts        11  1779 1001 /pause
 4026533166 ipc        11  1779 1001 /pause

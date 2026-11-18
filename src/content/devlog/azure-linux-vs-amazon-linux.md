@@ -43,8 +43,8 @@ Azure Linux (it used to be called CBL-Mariner) is Microsoft's own distribution, 
 - **containerd 2.0** by default on 3.0, plus FIPS images (including ARM64) and Trusted Launch support.
 - **AKS Automatic** uses Azure Linux for the system node pool by default.
 
-```bash
-az aks nodepool add \
+```console
+$ az aks nodepool add \
   --resource-group rg-platform --cluster-name aks-prod \
   --name azl3 --os-sku AzureLinux --mode User
 ```

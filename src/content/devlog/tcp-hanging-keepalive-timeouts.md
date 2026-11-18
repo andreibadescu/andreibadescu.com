@@ -54,7 +54,7 @@ Every stateful device between client and server keeps a table of flows, and drop
 <svg viewBox="0 0 800 380" role="img" aria-label="A consumer and a broker connected through a load balancer whose flow table entry expires after four idle minutes">
 <defs><path id="tk-f" d="M128,150 L672,150"/><path id="tk-b" d="M672,150 L128,150"/></defs>
 <line x1="128" y1="150" x2="300" y2="150" stroke="#c3cde0" stroke-width="2.5"/><line x1="500" y1="150" x2="672" y2="150" stroke="#c3cde0" stroke-width="2.5"/>
-<image href="/devlog/icons/k8s/pod.svg" x="70" y="122" width="56" height="56"/><image href="/devlog/icons/k8s/pod.svg" x="674" y="122" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/pod.svg" x="70" y="122" width="56" height="56"/><image data-href="/devlog/icons/k8s/pod.svg" x="674" y="122" width="56" height="56"/>
 <g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle">
 <text x="98" y="102" fill="#1a7f37" data-to="5">ESTABLISHED</text><text x="702" y="102" fill="#1a7f37" data-to="5">ESTABLISHED</text>
 <text x="98" y="102" fill="#1a7f37" data-from="6">reconnecting</text><text x="702" y="102" fill="#9aa6bb" data-from="6">(restarted)</text>
@@ -110,21 +110,21 @@ The defaults are from a different era:
 
 <!-- terminal:keepalive-ss -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" poster="/media/terminals/keepalive-ss.jpg" aria-label="Terminal recording: Recorded in my lab: two idle connections to Redis. Only the one with SO_KEEPALIVE has a keepalive timer (next probe in 50 seconds); the other would stay silent forever."><source src="/media/terminals/keepalive-ss.webm" type="video/webm"><source src="/media/terminals/keepalive-ss.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" data-poster="/media/terminals/keepalive-ss.jpg" aria-label="Terminal recording: Recorded in my lab: two idle connections to Redis. Only the one with SO_KEEPALIVE has a keepalive timer (next probe in 50 seconds); the other would stay silent forever."><source src="/media/terminals/keepalive-ss.webm" type="video/webm"><source src="/media/terminals/keepalive-ss.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- ss -tno '( dport = :6379 )'
 State Recv-Q Send-Q Local Address:Port   Peer Address:Port
-ESTAB 0      0       10.244.2.142:59368 10.96.214.168:6379
-ESTAB 0      0       10.244.2.142:59376 10.96.214.168:6379 timer:(keepalive,50sec,0)</code></pre></details>
+ESTAB 0      0       10.244.2.142:59232 10.96.214.168:6379
+ESTAB 0      0       10.244.2.142:59246 10.96.214.168:6379 timer:(keepalive,50sec,0)</code></pre></details>
 <figcaption>Recorded in my lab: two idle connections to Redis. Only the one with SO_KEEPALIVE has a keepalive timer (next probe in 50 seconds); the other would stay silent forever.</figcaption>
 </figure>
 <!-- /terminal:keepalive-ss -->
 
-```bash
-sysctl net.ipv4.tcp_keepalive_time    # 7200  (2 hours before the first probe)
-sysctl net.ipv4.tcp_keepalive_intvl   # 75    (seconds between probes)
-sysctl net.ipv4.tcp_keepalive_probes  # 9     (failed probes before giving up)
-sysctl net.ipv4.tcp_retries2          # 15    (retransmissions of unacked data, about 15 minutes)
-sysctl net.ipv4.tcp_syn_retries       # 6     (SYN retries, about 2 minutes to fail a connect)
+```console
+$ sysctl net.ipv4.tcp_keepalive_time    # 7200  (2 hours before the first probe)
+$ sysctl net.ipv4.tcp_keepalive_intvl   # 75    (seconds between probes)
+$ sysctl net.ipv4.tcp_keepalive_probes  # 9     (failed probes before giving up)
+$ sysctl net.ipv4.tcp_retries2          # 15    (retransmissions of unacked data, about 15 minutes)
+$ sysctl net.ipv4.tcp_syn_retries       # 6     (SYN retries, about 2 minutes to fail a connect)
 ```
 
 - An idle connection with keepalive **enabled** is declared dead after 2 hours + 9 × 75 seconds, about 2 hours 11 minutes.
@@ -178,8 +178,8 @@ s.setsockopt(socket.IPPROTO_TCP, socket.TCP_USER_TIMEOUT, 30_000)  # millisecond
 
 ## How to spot it
 
-```bash
-ss -tnoi state established '( dport = :5672 )'
+```console
+$ ss -tnoi state established '( dport = :5672 )'
 ```
 
 `-o` shows timers. A socket with `timer:(keepalive,...)` has keepalive on. One with no timer and an old idle time is a candidate for a half-open connection. A socket stuck with `timer:(on,...)` and a growing retransmit count is talking to someone who isn't there. More on reading `ss` output in [ss vs lsof](/devlog/ss-vs-lsof).

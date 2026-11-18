@@ -1,7 +1,8 @@
 @import "tailwindcss";
-@import "@fontsource-variable/space-grotesk";
-@import "@fontsource-variable/inter";
-@import "@fontsource/ibm-plex-mono/latin-400.css";
+/* Self-hosted fonts, trimmed to the characters the site uses (scripts/subset-fonts.sh). */
+@font-face { font-family: 'Space Grotesk Variable'; font-style: normal; font-display: swap; font-weight: 300 700; src: url('../assets/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-display: swap; font-weight: 400; src: url('../assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
 
 @theme {
   --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
@@ -182,6 +183,33 @@
   .token.key, .token.property, .token.attr-name, .token.tag { color: #116329; }
   .token.variable, .token.parameter, .token.environment, .token.assign-left { color: #953800; }
   .token.inserted { color: #116329; background: #dafbe1; }
+  /* Terminal sessions (```console): dark like a real terminal, coloured like kubecolor. */
+  .prose pre.language-console { border-color: #30363d; background: #0d1117; color: #c9d1d9; box-shadow: 0 16px 36px -26px rgb(15 23 42 / 0.6); }
+  /* Every token type gets a dark-theme colour inside terminal blocks (GitHub dark, all ≥ 4.5:1 on #0d1117). */
+  .language-console .token.keyword, .language-console .token.operator, .language-console .token.important { color: #ff7b72; }
+  .language-console .token.builtin, .language-console .token.class-name, .language-console .token.function { color: #d2a8ff; }
+  .language-console .token.string, .language-console .token.char, .language-console .token.attr-value, .language-console .token.url, .language-console .token.regex { color: #a5d6ff; }
+  .language-console .token.boolean, .language-console .token.constant, .language-console .token.symbol { color: #79c0ff; }
+  .language-console .token.key, .language-console .token.property, .language-console .token.attr-name, .language-console .token.tag { color: #7ee787; }
+  .language-console .token.variable, .language-console .token.parameter, .language-console .token.environment, .language-console .token.assign-left { color: #ffa657; }
+  .language-console .token.punctuation { color: #c9d1d9; }
+  .language-console .token.comment { color: #8b949e; }
+  .language-console .token.prompt { color: #3fb950; font-weight: 700; user-select: none; }
+  .language-console .token.command { color: #f0f6fc; }
+  .language-console .token.program { color: #7ee787; font-weight: 600; }
+  .language-console .token.command .token.function { color: #79c0ff; }
+  .language-console .token.command .token.string { color: #a5d6ff; }
+  .language-console .token.command .token.parameter, .language-console .token.command .token.variable { color: #ffa657; }
+  .language-console .token.command .token.operator, .language-console .token.command .token.punctuation { color: #ff7b72; }
+  .language-console .token.command .token.comment, .language-console > code > .token.comment { color: #8b949e; }
+  .language-console .token.header { color: #e6edf3; font-weight: 700; }
+  .language-console .token.status-good { color: #3fb950; }
+  .language-console .token.status-warn { color: #d29922; }
+  .language-console .token.status-bad { color: #ff7b72; font-weight: 600; }
+  .language-console .token.ip { color: #d2a8ff; }
+  .language-console .token.age { color: #56d4dd; }
+  .language-console .token.number { color: #79c0ff; }
+
   .token.deleted { color: #82071e; background: #ffebe9; }
 }
 
@@ -332,6 +360,11 @@ header:has(> nav) { view-transition-name: site-header; }
 .social { display: inline-flex; align-items: center; gap: 0.55rem; border: 1px solid var(--color-line); border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.82rem; font-weight: 500; color: var(--color-dim); transition: border-color 200ms, color 200ms, background-color 200ms, transform 200ms; }
 .social:hover { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); transform: translateY(-1px); }
 
+/* Deferred images fade in once loaded; their box is reserved from the start. */
+img.deferred { background: var(--color-surface); opacity: 0; transition: opacity 500ms ease; }
+img.deferred.is-loaded { opacity: 1; }
+html:not(.js) img.deferred { display: none; }
+
 /* Copy-link button states */
 [data-copy] .cl-done, [data-copy][data-state='copied'] .cl-idle { display: none; }
 [data-copy][data-state='copied'] .cl-done { display: inline; color: var(--color-accent); }
@@ -369,6 +402,9 @@ header:has(> nav) { view-transition-name: site-header; }
   to { opacity: 1; transform: none; }
 }
 .rise { animation: rise 650ms var(--ease-out-expo) both; }
+/* Page titles are the Largest Contentful Paint: they slide in but are visible from the first frame (an opacity fade would delay LCP). */
+@keyframes rise-lcp { from { transform: translateY(14px); } }
+.rise-lcp { animation: rise-lcp 700ms var(--ease-out-expo) both; }
 .js [data-reveal] {
   opacity: 0;
   transform: translateY(18px);

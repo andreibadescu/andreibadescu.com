@@ -41,7 +41,7 @@ Traditional network policy implementations translate rules into IP addresses: "p
 <div class="ex-stage">
 <svg viewBox="0 0 800 400" role="img" aria-label="An api pod and a postgres pod with Cilium identities, an eBPF policy map allowing api to postgres on port 5432, and a frontend pod being denied">
 <defs><path id="ci-ok" d="M150,110 L630,110"/><path id="ci-no" d="M150,318 L440,318"/></defs>
-<image href="/devlog/icons/k8s/pod.svg" x="90" y="82" width="56" height="56"/><image href="/devlog/icons/k8s/pod.svg" x="634" y="82" width="56" height="56"/>
+<image data-href="/devlog/icons/k8s/pod.svg" x="90" y="82" width="56" height="56"/><image data-href="/devlog/icons/k8s/pod.svg" x="634" y="82" width="56" height="56"/>
 <g font-size="13" font-weight="600" fill="#171d2b" text-anchor="middle"><text x="118" y="156">api</text><text x="662" y="156">postgres</text></g>
 <g font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#626c7d"><text x="118" y="172">app=api</text><text x="662" y="172">app=postgres</text></g>
 <g font-size="12" font-weight="700" font-family="IBM Plex Mono, monospace" text-anchor="middle"><text x="118" y="70" fill="#2854d8">ID 31842</text><text x="662" y="70" fill="#2854d8">ID 20511</text></g>
@@ -50,7 +50,7 @@ Traditional network policy implementations translate rules into IP addresses: "p
 <g data-from="2"><rect x="290" y="196" width="220" height="66" rx="10" fill="#ffffff" stroke="#2854d8"/><text x="400" y="216" text-anchor="middle" font-size="11" font-weight="600" fill="#171d2b">eBPF policy map on every node</text><text x="400" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#2854d8" font-family="IBM Plex Mono, monospace">31842 → 20511 : 5432</text><text x="400" y="254" text-anchor="middle" font-size="10.5" fill="#626c7d" font-family="IBM Plex Mono, monospace">allow</text></g>
 <g fill="#1a7f37" data-from="3" data-to="4"><circle r="5"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#ci-ok"/></animateMotion></circle><circle r="5"><animateMotion dur="1.8s" begin="-0.9s" repeatCount="indefinite"><mpath href="#ci-ok"/></animateMotion></circle><text x="390" y="98" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace">source ID 31842 → allowed</text></g>
 <g data-from="4" data-to="4"><text x="400" y="300" text-anchor="middle" font-size="11" fill="#9a6700" font-family="IBM Plex Mono, monospace">new IP: one ipcache entry changes · the policy map doesn't</text></g>
-<g data-from="5"><image href="/devlog/icons/k8s/pod.svg" x="90" y="290" width="56" height="56"/><text x="118" y="364" text-anchor="middle" font-size="13" font-weight="600" fill="#171d2b">frontend</text><text x="118" y="380" text-anchor="middle" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">ID 9001</text><circle r="5" fill="#cf222e"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#ci-no"/></animateMotion></circle><text x="452" y="326" font-size="22" font-weight="700" fill="#cf222e">✕</text><text x="490" y="316" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace">no entry for 9001 → DROPPED</text><text x="490" y="334" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">hubble: Policy denied</text></g>
+<g data-from="5"><image data-href="/devlog/icons/k8s/pod.svg" x="90" y="290" width="56" height="56"/><text x="118" y="364" text-anchor="middle" font-size="13" font-weight="600" fill="#171d2b">frontend</text><text x="118" y="380" text-anchor="middle" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">ID 9001</text><circle r="5" fill="#cf222e"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#ci-no"/></animateMotion></circle><text x="452" y="326" font-size="22" font-weight="700" fill="#cf222e">✕</text><text x="490" y="316" font-size="11" fill="#cf222e" font-family="IBM Plex Mono, monospace">no entry for 9001 → DROPPED</text><text x="490" y="334" font-size="11" fill="#626c7d" font-family="IBM Plex Mono, monospace">hubble: Policy denied</text></g>
 </svg>
 </div>
 <div class="ex-bar" data-print-hide>
@@ -80,9 +80,9 @@ When a packet arrives, the datapath looks up the source identity and checks the 
 
 There are also **reserved identities** for things that aren't pods: `host`, `remote-node`, `kube-apiserver`, `world` (anything outside the cluster). You can use them in policies as **entities**.
 
-```bash
-kubectl get ciliumidentities
-kubectl get ciliumendpoints -n shop     # each pod, its identity and policy status
+```console
+$ kubectl get ciliumidentities
+$ kubectl get ciliumendpoints -n shop     # each pod, its identity and policy status
 ```
 
 ## The pieces
@@ -98,8 +98,8 @@ kubectl get ciliumendpoints -n shop     # each pod, its identity and policy stat
 
 On AKS you don't install Cilium yourself: you choose **Azure CNI Powered by Cilium** as the dataplane, and Microsoft manages the agent. It's also the default network on AKS Automatic.
 
-```bash
-az aks create \
+```console
+$ az aks create \
   --resource-group rg-platform --name aks-prod \
   --network-plugin azure \
   --network-plugin-mode overlay \
@@ -116,16 +116,16 @@ Know the managed limitations before designing around features: for example, `ipB
 
 With the cilium CLI, replacing kube-proxy from day one:
 
-```bash
-cilium install --version <version> \
+```console
+$ cilium install --version <version> \
   --set kubeProxyReplacement=true \
   --set k8sServiceHost=<api-server-address> \
   --set k8sServicePort=6443 \
   --set hubble.relay.enabled=true \
   --set hubble.ui.enabled=true
 
-cilium status --wait
-cilium connectivity test
+$ cilium status --wait
+$ cilium connectivity test
 ```
 
 `k8sServiceHost` and `k8sServicePort` are needed because without kube-proxy, nothing else tells the agent how to reach the API server before Service routing works. In production I install with Helm through GitOps, but the values are the same.
@@ -224,14 +224,14 @@ This is the part that changed my day-to-day the most. Instead of guessing, I ask
 
 <!-- terminal:hubble-drops -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/hubble-drops.jpg" aria-label="Terminal recording: Recorded in my lab: a policy only lets the frontend call the api. The toolbox pod&#x27;s curl times out (exit 28) and Hubble shows why: both identities, the port, and Policy denied DROPPED."><source src="/media/terminals/hubble-drops.webm" type="video/webm"><source src="/media/terminals/hubble-drops.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" data-poster="/media/terminals/hubble-drops.jpg" aria-label="Terminal recording: Recorded in my lab: a policy only lets the frontend call the api. The toolbox pod&#x27;s curl times out (exit 28) and Hubble shows why: both identities, the port, and Policy denied DROPPED."><source src="/media/terminals/hubble-drops.webm" type="video/webm"><source src="/media/terminals/hubble-drops.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- curl -s -m 3 http://api/ ; echo "curl exit code: $?"
 command terminated with exit code 28
 curl exit code: 28
 $ hubble observe -n shop --verdict DROPPED --last 3
-Nov 18 15:09:29.064: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)
-Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:80 (ID:28215) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
-Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)</code></pre></details>
+Nov 18 16:57:10.831: shop/toolbox:34654 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-cfstp:80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)
+Nov 18 16:57:11.855: shop/toolbox:34654 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-cfstp:80 (ID:28215) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
+Nov 18 16:57:11.855: shop/toolbox:34654 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-cfstp:80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)</code></pre></details>
 <figcaption>Recorded in my lab: a policy only lets the frontend call the api. The toolbox pod's curl times out (exit 28) and Hubble shows why: both identities, the port, and Policy denied DROPPED.</figcaption>
 </figure>
 <!-- /terminal:hubble-drops -->
@@ -244,23 +244,23 @@ Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-s
 
 <!-- /screenshot:hubble-ui-service-map -->
 
-```bash
-cilium hubble port-forward &        # Relay on localhost:4245
+```console
+$ cilium hubble port-forward &        # Relay on localhost:4245
 
 # everything dropped in a namespace, live
-hubble observe --namespace shop --verdict DROPPED --follow
+$ hubble observe --namespace shop --verdict DROPPED --follow
 
 # why can't the API reach Postgres?
-hubble observe --from-pod shop/api --to-pod shop/postgres --last 50
+$ hubble observe --from-pod shop/api --to-pod shop/postgres --last 50
 
 # DNS lookups from one pod (and NXDOMAIN answers)
-hubble observe --pod shop/payments --protocol dns
+$ hubble observe --pod shop/payments --protocol dns
 
 # HTTP requests with status codes, if L7 visibility is enabled for that traffic
-hubble observe --namespace shop --protocol http
+$ hubble observe --namespace shop --protocol http
 
 # only policy decisions
-hubble observe --namespace shop --type policy-verdict
+$ hubble observe --namespace shop --type policy-verdict
 ```
 
 A dropped flow tells you the source and destination identities, the port and the reason (`Policy denied`, `Stale or unroutable IP`, and so on). For "policy denied", the fix is in your policies, not the network. That single answer settles most "is it the network?" debates in minutes.
@@ -271,15 +271,15 @@ It's also why I stopped using ping for this: ICMP tells you nothing about whethe
 
 Every agent pod has `cilium-dbg` for node-level state:
 
-```bash
+```console
 CILIUM_POD=$(kubectl -n kube-system get pod -l k8s-app=cilium \
   --field-selector spec.nodeName=<node> -o name)
 
-kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg status --verbose
-kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg endpoint list          # endpoints, identities, policy enforcement
-kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg service list           # Service → backend mappings (kube-proxy replacement)
-kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg identity list
-kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg monitor --type drop    # live drops on this node
+$ kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg status --verbose
+$ kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg endpoint list          # endpoints, identities, policy enforcement
+$ kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg service list           # Service → backend mappings (kube-proxy replacement)
+$ kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg identity list
+$ kubectl -n kube-system exec $CILIUM_POD -- cilium-dbg monitor --type drop    # live drops on this node
 ```
 
 `service list` is the one to check when a Service works on some nodes and not others: it shows what that node's eBPF load balancer thinks the backends are. Pair it with what I covered in [eBPF for infrastructure engineers](/devlog/ebpf) and [isolating traffic to a single pod](/devlog/isolating-traffic-to-a-single-pod), and there isn't much left that can hide.

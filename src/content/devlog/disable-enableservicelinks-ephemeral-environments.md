@@ -44,14 +44,11 @@ When a container starts, the kubelet injects environment variables for **every S
 
 <!-- terminal:servicelinks-env -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" poster="/media/terminals/servicelinks-env.jpg" aria-label="Terminal recording: Recorded in my lab: 62 Services in a namespace means 62 sets of injected variables in every pod, and a Service called redis defines REDIS_PORT=tcp://…, which breaks apps that expect a port number."><source src="/media/terminals/servicelinks-env.webm" type="video/webm"><source src="/media/terminals/servicelinks-env.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n preview exec app -- sh -c 'env | grep -c _SERVICE_HOST'62
-$ kubectl -n preview exec app -- sh -c 'env | grep ^REDIS_PORT'
-REDIS_PORT=tcp://10.96.139.18:6379
-REDIS_PORT_6379_TCP_ADDR=10.96.139.18
-REDIS_PORT_6379_TCP_PORT=6379
-REDIS_PORT_6379_TCP_PROTO=tcp
-REDIS_PORT_6379_TCP=tcp://10.96.139.18:6379</code></pre></details>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" data-poster="/media/terminals/servicelinks-env.jpg" aria-label="Terminal recording: Recorded in my lab: 62 Services in a namespace means 62 sets of injected variables in every pod, and a Service called redis defines REDIS_PORT=tcp://…, which breaks apps that expect a port number."><source src="/media/terminals/servicelinks-env.webm" type="video/webm"><source src="/media/terminals/servicelinks-env.mp4" type="video/mp4"></video></div>
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl config use-context kind-devlog &gt;/dev/null &amp;&amp; kubectl create ns preview &gt;/dev/null 2&gt;&amp;1; for i in $(seq 1 60); do kubectl -n preview create service clusterip svc-$i --tcp=80:80 &gt;/dev/null 2&gt;&amp;1; done; kubectl -n preview create service clusterip redis --tcp=6379:6379 &gt;/dev/null 2&gt;&amp;1; kubectl -n preview run app --image=busybox:1.36 --restart=Never -- sleep 3600 &gt;/dev/null 2&gt;&amp;1; kubectl
+-n preview wait --for=condition=Ready pod/app --timeout=120s &gt;/dev/null; clear
+kubectl -n preview exec app -- sh -c 'env | grep -c _SERVICE_HOST'
+kubectl -n preview exec app -- sh -c 'env | grep ^REDIS_PORT'</code></pre></details>
 <figcaption>Recorded in my lab: 62 Services in a namespace means 62 sets of injected variables in every pod, and a Service called redis defines REDIS_PORT=tcp://…, which breaks apps that expect a port number.</figcaption>
 </figure>
 <!-- /terminal:servicelinks-env -->
@@ -70,8 +67,8 @@ Seven variables per Service port. **It's on by default** for every pod.
 
 Check one of your pods:
 
-```bash
-kubectl exec -n preview-1234 deploy/api -- env | grep -c '_SERVICE_HOST'
+```console
+$ kubectl exec -n preview-1234 deploy/api -- env | grep -c '_SERVICE_HOST'
 ```
 
 ## Why it hurts in ephemeral environments
@@ -121,8 +118,8 @@ You don't want to rely on every chart remembering:
 
 Before switching it off in an existing environment, check that nothing actually relies on the injected variables:
 
-```bash
-grep -rE '_SERVICE_(HOST|PORT)|_PORT_[0-9]+_TCP' charts/ src/
+```console
+$ grep -rE '_SERVICE_(HOST|PORT)|_PORT_[0-9]+_TCP' charts/ src/
 ```
 
 Old apps sometimes do. Replace them with DNS names, then turn it off.

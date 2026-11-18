@@ -32,8 +32,8 @@ quiz:
 
 Here's a fun experiment on a kubeadm cluster:
 
-```bash
-kubectl delete pod -n kube-system kube-apiserver-cp-1
+```console
+$ kubectl delete pod -n kube-system kube-apiserver-cp-1
 ```
 
 The pod shows as Terminating for its grace period, then comes back with the same name and a fresh age, about a minute later in my lab. The API server answering your commands never stopped. You didn't delete a pod; you deleted a **mirror pod**.
@@ -49,14 +49,14 @@ Normally, pods are created through the API server, and the scheduler assigns the
 
 So the kubelet has a second source of pods: **files**. Every manifest in its static pod directory is run directly by the kubelet on that node, no API server required. On kubeadm clusters that directory is `/etc/kubernetes/manifests`:
 
-```bash
+```console
 $ ls /etc/kubernetes/manifests
 etcd.yaml  kube-apiserver.yaml  kube-controller-manager.yaml  kube-scheduler.yaml
 ```
 
 The directory is set in the kubelet configuration:
 
-```bash
+```console
 $ grep staticPodPath /var/lib/kubelet/config.yaml
 staticPodPath: /etc/kubernetes/manifests
 ```
@@ -69,20 +69,20 @@ To make static pods visible, the kubelet creates a **mirror pod** for each one i
 
 <!-- terminal:mirror-pod -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" poster="/media/terminals/mirror-pod.jpg" aria-label="Terminal recording: Recorded in my lab: deleting the kube-apiserver mirror pod. The object goes Terminating while the API server keeps answering, and about a minute later the kubelet has created a new mirror object."><source src="/media/terminals/mirror-pod.webm" type="video/webm"><source src="/media/terminals/mirror-pod.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" data-poster="/media/terminals/mirror-pod.jpg" aria-label="Terminal recording: Recorded in my lab: deleting the kube-apiserver mirror pod. The object goes Terminating while the API server keeps answering, and about a minute later the kubelet has created a new mirror object."><source src="/media/terminals/mirror-pod.webm" type="video/webm"><source src="/media/terminals/mirror-pod.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
 NAME                                  READY   STATUS    RESTARTS   AGE
-kube-apiserver-devlog-control-plane   1/1     Running   0          34m
+kube-apiserver-devlog-control-plane   1/1     Running   0          83m
 $ kubectl -n kube-system delete pod kube-apiserver-devlog-control-plane --wait=false
 pod "kube-apiserver-devlog-control-plane" deleted from kube-system namespace
 $ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
 NAME                                  READY   STATUS        RESTARTS   AGE
-kube-apiserver-devlog-control-plane   1/1     Terminating   0          34m
+kube-apiserver-devlog-control-plane   1/1     Terminating   0          83m
 $ sleep 70
 $ # about 70 seconds later
 $ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
 NAME                                  READY   STATUS    RESTARTS   AGE
-kube-apiserver-devlog-control-plane   1/1     Running   0          51s</code></pre></details>
+kube-apiserver-devlog-control-plane   1/1     Running   0          68s</code></pre></details>
 <figcaption>Recorded in my lab: deleting the kube-apiserver mirror pod. The object goes Terminating while the API server keeps answering, and about a minute later the kubelet has created a new mirror object.</figcaption>
 </figure>
 <!-- /terminal:mirror-pod -->
@@ -100,8 +100,8 @@ metadata:
 
 List all mirror pods in a cluster:
 
-```bash
-kubectl get pods -A -o json | jq -r '
+```console
+$ kubectl get pods -A -o json | jq -r '
   .items[] | select(.metadata.annotations["kubernetes.io/config.mirror"])
   | "\(.metadata.namespace)/\(.metadata.name)"'
 ```
@@ -116,15 +116,15 @@ What you can and can't do through the API:
 
 On the node:
 
-```bash
+```console
 # change a flag: edit the file, the kubelet recreates the pod
-sudo vi /etc/kubernetes/manifests/kube-apiserver.yaml
+$ sudo vi /etc/kubernetes/manifests/kube-apiserver.yaml
 
 # stop it: move the file out of the directory
-sudo mv /etc/kubernetes/manifests/kube-scheduler.yaml /tmp/
+$ sudo mv /etc/kubernetes/manifests/kube-scheduler.yaml /tmp/
 
 # start it again
-sudo mv /tmp/kube-scheduler.yaml /etc/kubernetes/manifests/
+$ sudo mv /tmp/kube-scheduler.yaml /etc/kubernetes/manifests/
 ```
 
 Never leave a backup copy **inside** the manifests directory (`kube-apiserver.yaml.bak`). The kubelet may try to run it too, and two API servers fighting for the same port is a confusing afternoon.
@@ -141,17 +141,17 @@ That's fine for what they're for: bootstrapping the control plane, and occasiona
 
 This is where static pods matter in real life, and in the CKA. If the API server is down, `kubectl` is useless, so you go one level lower:
 
-```bash
+```console
 # is the kubelet itself healthy?
-systemctl status kubelet
-journalctl -u kubelet --since "10 min ago" | tail -50
+$ systemctl status kubelet
+$ journalctl -u kubelet --since "10 min ago" | tail -50
 
 # what containers exist, including ones that keep crashing?
-sudo crictl ps -a | grep -E 'apiserver|etcd|scheduler|controller'
-sudo crictl logs <container-id>
+$ sudo crictl ps -a | grep -E 'apiserver|etcd|scheduler|controller'
+$ sudo crictl logs <container-id>
 
 # what did someone change?
-sudo vi /etc/kubernetes/manifests/kube-apiserver.yaml
+$ sudo vi /etc/kubernetes/manifests/kube-apiserver.yaml
 ```
 
 The usual suspects: a typo in a flag, a wrong path to a certificate, a YAML indentation error (the kubelet logs a parse error and runs nothing), an etcd endpoint that's wrong, or an expired certificate.

@@ -227,7 +227,7 @@ The kubectl plugin is the day-to-day interface:
 
 <!-- terminal:rollout-canary -->
 <figure class="video">
-<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="1000" poster="/media/terminals/rollout-canary.jpg" aria-label="Terminal recording: Recorded in my lab: a new image starts the canary. Argo Rollouts pauses at step 1 with 20% weight: one canary pod next to the stable ReplicaSet."><source src="/media/terminals/rollout-canary.webm" type="video/webm"><source src="/media/terminals/rollout-canary.mp4" type="video/mp4"></video></div>
+<div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="1000" data-poster="/media/terminals/rollout-canary.jpg" aria-label="Terminal recording: Recorded in my lab: a new image starts the canary. Argo Rollouts pauses at step 1 with 20% weight: one canary pod next to the stable ReplicaSet."><source src="/media/terminals/rollout-canary.webm" type="video/webm"><source src="/media/terminals/rollout-canary.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl argo rollouts set image shop shop=argoproj/rollouts-demo:yellow -n rollouts-demo
 rollout "shop" image updated
 $ kubectl argo rollouts get rollout shop -n rollouts-demo | head -32
@@ -247,14 +247,14 @@ Replicas:
   Updated:       1
   Ready:         5
   Available:     5
-&#10;NAME                              KIND        STATUS     AGE  INFO
-⟳ shop                            Rollout     ॥ Paused   85m
-├──# revision:4
-│  └──⧉ shop-664c684d96           ReplicaSet  ✔ Healthy  74m  canary
-│     └──□ shop-664c684d96-v5vjq  Pod         ✔ Running  13s  ready:1/1
-└──# revision:3
-   └──⧉ shop-645d6f7596           ReplicaSet  ✔ Healthy  85m  stable
-      ├──□ shop-645d6f7596-bt4vk  Pod         ✔ Running  85m  ready:1/1</code></pre></details>
+&#10;NAME                              KIND        STATUS     AGE   INFO
+⟳ shop                            Rollout     ॥ Paused   169m
+├──# revision:6
+│  └──⧉ shop-664c684d96           ReplicaSet  ✔ Healthy  157m  canary
+│     └──□ shop-664c684d96-kjxrk  Pod         ✔ Running  13s   ready:1/1
+└──# revision:5
+   └──⧉ shop-645d6f7596           ReplicaSet  ✔ Healthy  169m  stable
+      ├──□ shop-645d6f7596-bt4vk  Pod         ✔ Running  169m  ready:1/1</code></pre></details>
 <figcaption>Recorded in my lab: a new image starts the canary. Argo Rollouts pauses at step 1 with 20% weight: one canary pod next to the stable ReplicaSet.</figcaption>
 </figure>
 <!-- /terminal:rollout-canary -->
@@ -267,11 +267,11 @@ Replicas:
 
 <!-- /screenshot:argo-rollouts-dashboard -->
 
-```bash
-kubectl argo rollouts get rollout shop -n shop --watch
-kubectl argo rollouts promote shop -n shop       # skip the current pause
-kubectl argo rollouts abort shop -n shop         # back to stable now
-kubectl argo rollouts retry rollout shop -n shop # try the same version again
+```console
+$ kubectl argo rollouts get rollout shop -n shop --watch
+$ kubectl argo rollouts promote shop -n shop       # skip the current pause
+$ kubectl argo rollouts abort shop -n shop         # back to stable now
+$ kubectl argo rollouts retry rollout shop -n shop # try the same version again
 ```
 
 ## With Argo CD

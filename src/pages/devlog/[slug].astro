@@ -10,6 +10,7 @@ import LinkedIn from '@/components/icons/LinkedIn.astro';
 import Nav from '@/components/Nav.astro';
 import { profile } from '@/data/profile';
 import Base from '@/layouts/Base.astro';
+import DeferredImage from '@/components/DeferredImage.astro';
 import Quiz from '@/components/Quiz.astro';
 import PostList from '@/components/PostList.astro';
 import { formatDate, getPosts, modified, type Post, postUrl, readingMinutes, relatedPosts, tagUrl } from '@/lib/devlog';
@@ -88,7 +89,7 @@ const schema = {
               {updated > date && <span> · Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></span>} · {minutes} min read
             </p>
           </div>
-          <h1 class="rise d-2 display mt-5 text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.06] text-balance">{title}</h1>
+          <h1 class="rise-lcp display mt-5 text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.06] text-balance">{title}</h1>
           <p class="rise d-3 mt-5 text-lg leading-relaxed text-pretty text-dim">{description}</p>
           <div class="rise d-4 mt-7 flex items-center gap-3">
             <Image src={photo} alt="" width={44} height={44} widths={[44, 88]} sizes="44px" class="size-11 rounded-full object-cover shadow-sm ring-2 ring-paper" />
@@ -109,7 +110,7 @@ const schema = {
           {
             hero && (
               <div class="hero-cover rise d-5 mt-10 overflow-hidden rounded-2xl border border-line bg-surface" data-print-hide>
-                <Image src={hero} alt="" widths={[704, 1056, 1408]} sizes="(min-width: 768px) 44rem, 100vw" loading="eager" fetchpriority="high" class="aspect-[16/9] w-full object-cover" />
+                <DeferredImage src={hero} widths={[704, 1056, 1408]} sizes="(min-width: 768px) 44rem, 100vw" class="aspect-[16/9] w-full object-cover" />
               </div>
             )
           }

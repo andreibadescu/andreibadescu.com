@@ -4,7 +4,7 @@
  * are estimated), so it runs in unit tests for every scene, theme and chapter.
  */
 import { posterTime, type Scene, settleAt, stateAt } from './engine';
-import { labelSpot, metricsOf, platform, project, projectionOf, shape3d, solid, type Theme, wirePoints } from './render';
+import { labelSpot, metricsOf, objectsFor, platform, project, projectionOf, shape3d, solid, type Theme, wirePoints } from './render';
 
 type Box = { l: number; t: number; r: number; b: number; what: string };
 const SANS = 0.58;
@@ -62,10 +62,11 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
     const [x, y] = project(theme, scene, v.x, v.y);
     if (solid(theme)) {
       // a 3D object: its body as a circle around its middle, labels where the style puts them
-      const g = shape3d(theme, size);
+      const o = objectsFor(theme, n);
+      const g = shape3d(theme, size, o);
       icons.push({ id: n.id, x: x + g.body.cx, y: y + g.body.cy, r: g.body.r });
       bases.push({ id: n.id, x, y, rx: g.base.rx, ry: g.base.ry });
-      const ls = labelSpot(theme, size, n.place);
+      const ls = labelSpot(theme, size, n.place, o);
       if (v.label) labels.push(textBox(x + ls.x, y + ls.y, v.label, m.label, SANS, ls.anchor, `${n.id} label`));
       if (v.sub) labels.push(textBox(x + ls.x, y + ls.y + ls.gap, v.sub, m.sub, MONO, ls.anchor, `${n.id} sub`));
       continue;

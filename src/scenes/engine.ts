@@ -24,6 +24,8 @@ export type SceneNode = {
   scale?: number;
   /** Where the label goes in 3D styles: beside the object (default), in front of it, or on its left. */
   place?: 'right' | 'below' | 'left';
+  /** In the mixed 3D style: stand upright or lie on the floor (default: pods lie, everything else stands). */
+  pose?: 'stand' | 'lie';
 };
 /** `via`: route as an elbow along the floor, x first ('x') or y first ('y'); straight when omitted. */
 export type SceneLink = { id: string; from: string; to: string; via?: 'x' | 'y'; dashed?: boolean; tone?: Tone; opacity?: number };

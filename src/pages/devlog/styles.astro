@@ -8,6 +8,7 @@ import Base from '@/layouts/Base.astro';
 import type { Theme } from '@/scenes/render';
 
 const styles: { theme: Theme; name: string; note: string }[] = [
+  { theme: 'day-mix', name: 'Both: services stand, pods lie (the site style)', note: 'Services and controllers stand upright and sway; pods lie on their node like tokens and turn slowly. Both spin in when they appear and flip or hop when their state changes.' },
   { theme: 'day-coin', name: 'A. 3D symbols, standing', note: 'The Kubernetes heptagon built as a real 3D object: lit faces, thickness, the resource glyph on its face. Each one sways gently, spins in when it appears and flips when its state changes.' },
   { theme: 'day-turn', name: 'B. 3D symbols, lying and turning', note: 'The same 3D symbols lying on the platform like tokens on a board, turning slowly, and hopping with a spin when their state changes.' },
   { theme: 'day-badge', name: 'Earlier: standing badges', note: 'The previous attempt (flat icons with a stacked edge), for comparison.' },
@@ -18,7 +19,7 @@ const styles: { theme: Theme; name: string; note: string }[] = [
   <Nav devlog />
   <main id="main" class="mx-auto max-w-4xl px-6 pt-32 pb-24 sm:pt-40">
     <p class="eyebrow">Style comparison</p>
-    <h1 class="rise-lcp display mt-4 text-4xl">Real 3D Kubernetes symbols</h1>
+    <h1 class="rise-lcp display mt-4 text-4xl">The scene style: real 3D Kubernetes symbols</h1>
     <p class="mt-4 text-dim">The Kubernetes symbol rebuilt as a real 3D object and animated, in the daylight style, two ways (A and B), then the earlier attempt. The same scene in each. Each one plays, scrubs and jumps to any chapter the same way: try dragging the timeline, clicking a chapter, the arrow keys or swiping on a phone.</p>
     {
       styles.map((s) => (

@@ -7,7 +7,7 @@
 import { chapterAt, poolSize, posterTime, radius, stateAt } from '@/scenes/engine';
 import { scenes } from '@/scenes';
 import { GLYPHS, tokenFrame, tokenMotion } from '@/scenes/token3d';
-import { cube, DEFAULT_THEME, fmtTime, labelSpot, PUCK, metricsOf, objectsOf, packetPoint, paletteOf, planeTransform, platform, polyPoints, project, projectionOf, shape3d, solid, type Theme, wirePoints } from '@/scenes/render';
+import { cube, DEFAULT_THEME, fmtTime, labelSpot, PUCK, metricsOf, objectsFor, objectsOf, packetPoint, paletteOf, planeTransform, platform, polyPoints, project, projectionOf, shape3d, solid, type Theme, wirePoints } from '@/scenes/render';
 
 interface Props {
   id: string;
@@ -116,7 +116,8 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
                 <text y="16" text-anchor="middle" class="scene-chip-sub" data-sub>{s.sub}</text>
               </g>
             );
-          const ls = labelSpot(theme, size, n.place);
+          const nk = objectsFor(theme, n);
+          const ls = labelSpot(theme, size, n.place, nk);
           const labels = (
             <>
               <text x={ls.x} y={ls.y} text-anchor={ls.anchor} class="scene-label" data-label>{s.label}</text>
@@ -124,11 +125,11 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
             </>
           );
           const href = `/devlog/icons/k8s/${n.icon}.svg`;
-          if (kind === 'coin' || kind === 'turn') {
-            const mo = tokenMotion(scene, n.id, t0, kind);
-            const fr = tokenFrame(kind, size, mo.theta, s.tone, mo.hop);
+          if (nk === 'coin' || nk === 'turn') {
+            const mo = tokenMotion(scene, n.id, t0, nk);
+            const fr = tokenFrame(nk, size, mo.theta, s.tone, mo.hop);
             return (
-              <g class:list={['scene-node', 'is-token', tone(s.tone)]} data-node={n.id} data-token={kind} data-glyph={n.icon} transform={transform} opacity={s.opacity.toFixed(3)}>
+              <g class:list={['scene-node', 'is-token', tone(s.tone)]} data-node={n.id} data-token={nk} data-glyph={n.icon} transform={transform} opacity={s.opacity.toFixed(3)}>
                 <ellipse class="tok-shadow" rx={fr.shadow.rx.toFixed(1)} ry={fr.shadow.ry.toFixed(1)} opacity={fr.shadow.opacity.toFixed(2)} fill={`url(#shadow-${uid})`} />
                 <g class="tok3d">
                   {fr.faces.map((f) => (

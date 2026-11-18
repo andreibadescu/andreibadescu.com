@@ -26,6 +26,8 @@ export type SceneNode = {
   place?: 'right' | 'below' | 'left';
   /** In the mixed 3D style: stand upright or lie on the floor (default: pods lie, everything else stands). */
   pose?: 'stand' | 'lie';
+  /** The 3D asset to draw (src/scenes/assets/library.ts); defaults to the one matching `icon`. */
+  asset?: string;
 };
 /** `via`: route as an elbow along the floor, x first ('x') or y first ('y'); straight when omitted. */
 export type SceneLink = { id: string; from: string; to: string; via?: 'x' | 'y'; dashed?: boolean; tone?: Tone; opacity?: number };

@@ -1,5 +1,6 @@
 import { along, edgeDistance, type Pt, type Scene, type SceneLink, type SceneState, trimEnds } from './engine';
 import { PIECE_R } from './token3d';
+import { assetGeo, assetOf } from './assets/library';
 
 export type Theme = 'day-mix' | 'day-coin' | 'day-turn' | 'day-badge' | 'day-puck' | 'day-float' | 'day-stand' | 'iso-deep' | 'iso-dusk' | 'iso-day' | 'iso-neon' | 'isoblue' | 'flat' | 'iso' | 'sketch' | 'blueprint';
 /** The isometric variations with real 3D objects (cubes on platforms); they differ only in palette. */
@@ -13,7 +14,7 @@ export const DEFAULT_THEME: Theme = 'day-mix';
 /** A theme is a projection (flat or isometric) plus a palette (light, sketch or blueprint). */
 export const projectionOf = (t: Theme) => (t === 'iso' || t === 'isoblue' || VARIANTS.includes(t) || BADGES.includes(t) ? 'iso' : 'flat');
 export const paletteOf = (t: Theme) => (BADGES.includes(t) ? 'day' : VARIANTS.includes(t) ? t.slice(4) : t === 'sketch' ? 'sketch' : t === 'blueprint' || t === 'isoblue' ? 'blueprint' : 'light');
-export type Objects = 'card' | 'cube' | 'badge' | 'puck' | 'float' | 'stand' | 'coin' | 'turn' | 'mix' | 'piece' | 'tower' | 'mpod' | 'msvc';
+export type Objects = 'card' | 'cube' | 'badge' | 'puck' | 'float' | 'stand' | 'coin' | 'turn' | 'mix' | 'piece' | 'tower' | 'mpod' | 'msvc' | 'asset';
 /** How pods and services are drawn: round cards, cubes, or the Kubernetes symbol itself as a 3D object. */
 export const objectsOf = (t: Theme): Objects => (BADGES.includes(t) ? (t.slice(4) as Objects) : VARIANTS.includes(t) ? 'cube' : 'card');
 export const solid = (t: Theme) => objectsOf(t) !== 'card';
@@ -22,8 +23,8 @@ export const solid = (t: Theme) => objectsOf(t) !== 'card';
 export const objectsFor = (t: Theme, n: { icon?: string; pose?: 'stand' | 'lie' }): Objects => {
   const o = objectsOf(t);
   if (o !== 'mix') return o;
-  // the symbol itself in 3D: a Service is its icon built in 3D, everything else (pods first) is a cube
-  return n.icon === 'svc' ? 'msvc' : 'mpod';
+  // the object itself in 3D, from the asset library (src/scenes/assets)
+  return 'asset';
 };
 
 /** Sizes that depend on the theme: cube variations are larger and use larger text. */
@@ -103,7 +104,7 @@ export const wirePoints = (theme: Theme, s: Scene, st: SceneState, l: SceneLink)
   return trimEnds([at(A, a), ...corner, at(B, b)], A, a.scale, B, b.scale, (n, ux, uy, scale) => {
     if (!solids || n.shape === 'chip' || n.shape === 'zone') return edgeDistance(n, ux, uy) * scale;
     // a 3D object stands on the floor: the link stops at its base (a rhombus or an ellipse), plus a little air
-    const { base } = shape3d(theme, (n.size ?? 56) * metricsOf(theme).scale * scale, objectsFor(theme, n));
+    const { base } = shape3d(theme, (n.size ?? 56) * metricsOf(theme).scale * scale, objectsFor(theme, n), n);
     return 6 + (base.rhombus ? 1 / (Math.abs(ux) / base.rx + Math.abs(uy) / base.ry) : 1 / Math.hypot(ux / base.rx, uy / base.ry));
   });
 };
@@ -114,10 +115,10 @@ export const packetPoint = (w: Pt[], q: number): Pt => along(w, q);
 export const polyPoints = (w: Pt[]) => w.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
 /** Label anchor for an object in a 3D style, relative to its floor point. */
-export const labelSpot = (theme: Theme, size: number, place: 'right' | 'below' | 'left' = 'right', o: Objects = objectsOf(theme)) => {
+export const labelSpot = (theme: Theme, size: number, place: 'right' | 'below' | 'left' = 'right', o: Objects = objectsOf(theme), n?: { asset?: string; icon?: string }) => {
   const m = metricsOf(theme);
   if (solid(theme)) {
-    const g = shape3d(theme, size, o);
+    const g = shape3d(theme, size, o, n);
     if (place === 'below') return { x: g.below.x, y: g.below.y, anchor: 'middle' as const, gap: m.sub + 6 };
     if (place === 'left') return { x: -g.right.x, y: g.right.y, anchor: 'end' as const, gap: m.sub + 6 };
     return { x: g.right.x, y: g.right.y, anchor: 'start' as const, gap: m.sub + 6 };
@@ -131,8 +132,9 @@ export const labelSpot = (theme: Theme, size: number, place: 'right' | 'below' |
 export const PUCK = 0.85;
 
 /** Geometry of a 3D object of icon size S, relative to its floor point: body (for overlap checks), label spots, base (where links stop). */
-export const shape3d = (t: Theme, S: number, o: Objects = objectsOf(t)) => {
+export const shape3d = (t: Theme, S: number, o: Objects = objectsOf(t), n?: { asset?: string; icon?: string }) => {
   const m = metricsOf(t);
+  if (o === 'asset') return assetGeo(assetOf(n ?? {}), S, m.label);
   if (o === 'cube') {
     const c = cube(S);
     return { I: c.icon, body: { cx: 0, cy: -c.H / 2, r: Math.max(c.rw, (c.H + 2 * c.rh) / 2) }, right: { x: c.lx, y: c.ly }, below: { x: 0, y: c.rh + m.label + 8 }, base: { rx: c.rw, ry: c.rh, rhombus: true } };

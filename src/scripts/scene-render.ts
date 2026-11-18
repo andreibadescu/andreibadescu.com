@@ -3,6 +3,7 @@
 import { chapterAt, type Scene, settleAt, stateAt } from '@/scenes/engine';
 import { metricsOf, packetPoint, polyPoints, project, type Theme, wirePoints } from '@/scenes/render';
 import { type ModelKind, modelFrame, modelMotion, type PieceKind, pieceFrame, pieceMotion, type TokenKind, tokenFrame, tokenMotion } from '@/scenes/token3d';
+import { assetMotion, assetOf, drawAsset } from '@/scenes/assets/library';
 
 
 export function sceneRenderer(fig: HTMLElement, scene: Scene, theme: Theme) {
@@ -42,12 +43,13 @@ export function sceneRenderer(fig: HTMLElement, scene: Scene, theme: Theme) {
       setText(el.querySelector('[data-label]'), v.label);
       setText(el.querySelector('[data-sub]'), v.sub);
       // 3D pieces: recompute every face, its lighting and the symbol on top for this moment
-      const piece = el.dataset.piece as (PieceKind | ModelKind) | undefined;
+      const piece = el.dataset.piece as (PieceKind | ModelKind | 'asset') | undefined;
       if (piece) {
         const size = (n.size ?? 56) * metricsOf(theme).scale;
         const model = piece === 'mpod' || piece === 'msvc';
-        const mo = model ? modelMotion(scene, id, t, piece as ModelKind) : pieceMotion(scene, id, t);
-        const fr = model ? modelFrame(piece as ModelKind, size, mo.theta, v.tone, mo.hop) : pieceFrame(piece, n.icon, size, mo.theta, v.tone, mo.hop);
+        const am = piece === 'asset' ? assetMotion(scene, id, t, assetOf(n)) : undefined;
+        const mo = am ? { theta: am.yaw, hop: am.hop } : model ? modelMotion(scene, id, t, piece as ModelKind) : pieceMotion(scene, id, t);
+        const fr = piece === 'asset' ? drawAsset(assetOf(n), { S: size, yaw: mo.theta, tone: v.tone, hop: mo.hop, t }) : model ? modelFrame(piece as ModelKind, size, mo.theta, v.tone, mo.hop) : pieceFrame(piece as PieceKind, n.icon, size, mo.theta, v.tone, mo.hop);
         const els = el.querySelectorAll('.pc > *');
         fr.items.forEach((it, i) => {
           const e = els[i];
@@ -55,8 +57,9 @@ export function sceneRenderer(fig: HTMLElement, scene: Scene, theme: Theme) {
           if (!it.visible) return void e.setAttribute('display', 'none');
           e.removeAttribute('display');
           if (it.points) e.setAttribute('points', it.points);
-          if (it.d && !it.transform) e.setAttribute('d', it.d);
-          if (it.transform) e.setAttribute('transform', it.transform);
+          const tf = 'transform' in it ? (it.transform as string | undefined) : undefined;
+          if (it.d && !tf) e.setAttribute('d', it.d);
+          if (tf) e.setAttribute('transform', tf);
           if (it.tag === 'polygon') e.setAttribute('fill', it.fill);
           else if (it.stroke) e.setAttribute('stroke', it.stroke);
         });

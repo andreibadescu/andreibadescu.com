@@ -6,6 +6,7 @@
  */
 import { poolSize, posterTime, radius, type Scene, stateAt } from '@/scenes/engine';
 import { GLYPHS, modelFrame, modelMotion, pieceFrame, pieceMotion, tokenFrame, tokenMotion } from '@/scenes/token3d';
+import { assetMotion, assetOf, drawAsset } from '@/scenes/assets/library';
 import { cube, DEFAULT_THEME, labelSpot, PUCK, metricsOf, objectsFor, objectsOf, packetPoint, planeTransform, platform, polyPoints, project, projectionOf, shape3d, solid, type Theme, wirePoints } from '@/scenes/render';
 
 interface Props {
@@ -109,7 +110,7 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
           </g>
         );
       const nk = objectsFor(theme, n);
-      const ls = labelSpot(theme, size, n.place, nk);
+      const ls = labelSpot(theme, size, n.place, nk, n);
       const labels = (
         <>
           <text x={ls.x} y={ls.y} text-anchor={ls.anchor} class="scene-label" data-label>{s.label}</text>
@@ -117,19 +118,20 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
         </>
       );
       const href = `/devlog/icons/k8s/${n.icon}.svg`;
-      if (nk === 'piece' || nk === 'tower' || nk === 'mpod' || nk === 'msvc') {
+      if (nk === 'piece' || nk === 'tower' || nk === 'mpod' || nk === 'msvc' || nk === 'asset') {
         const model = nk === 'mpod' || nk === 'msvc';
-        const mo = model ? modelMotion(scene, n.id, t0, nk) : pieceMotion(scene, n.id, t0);
-        const fr = model ? modelFrame(nk, size, mo.theta, s.tone, mo.hop) : pieceFrame(nk, n.icon, size, mo.theta, s.tone, mo.hop);
+        const am = nk === 'asset' ? assetMotion(scene, n.id, t0, assetOf(n)) : undefined;
+        const mo = am ? { theta: am.yaw, hop: am.hop } : model ? modelMotion(scene, n.id, t0, nk) : pieceMotion(scene, n.id, t0);
+        const fr = nk === 'asset' ? drawAsset(assetOf(n), { S: size, yaw: mo.theta, tone: s.tone, hop: mo.hop, t: t0 }) : model ? modelFrame(nk, size, mo.theta, s.tone, mo.hop) : pieceFrame(nk, n.icon, size, mo.theta, s.tone, mo.hop);
         return (
-          <g class:list={['scene-node', 'is-piece', tone(s.tone)]} data-node={n.id} data-piece={nk} transform={transform} opacity={s.opacity.toFixed(3)}>
+          <g class:list={['scene-node', 'is-piece', tone(s.tone)]} data-node={n.id} data-piece={nk} data-asset={nk === 'asset' ? assetOf(n) : undefined} transform={transform} opacity={s.opacity.toFixed(3)}>
             <ellipse class="tok-shadow" rx={fr.shadow.rx.toFixed(1)} ry={fr.shadow.ry.toFixed(1)} opacity={fr.shadow.opacity.toFixed(2)} fill={`url(#shadow-${uid})`} />
             <g class="pc">
               {fr.items.map((it) =>
                 it.tag === 'polygon' ? (
                   <polygon class={it.cls} points={it.points} fill={it.fill} display={it.visible ? undefined : 'none'} />
                 ) : (
-                  <path class={it.cls} d={it.d} transform={it.transform} fill="none" stroke={it.stroke} vector-effect={it.transform ? 'non-scaling-stroke' : undefined} />
+                  <path class={it.cls} d={it.d} transform={'transform' in it ? (it.transform as string | undefined) : undefined} fill="none" stroke={it.stroke} vector-effect={'transform' in it && it.transform ? 'non-scaling-stroke' : undefined} />
                 ),
               )}
             </g>

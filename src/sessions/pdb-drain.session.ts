@@ -38,7 +38,7 @@ export default defineSession({
         { at: tl.steps[1]!.start, node: 'drain', set: { opacity: 1 } },
         { at: cordon, node: 'zone', set: { tone: 'warn', label: 'worker2 · cordoned' } },
         { at: evictions[0] ?? cordon, link: 'ev', set: { opacity: 1 } },
-        ...refusals.map((at) => ({ at, node: 'redis', set: { tone: 'bad' as const, sub: 'eviction refused (429)' } })),
+        ...refusals.map((at) => ({ at, node: 'redis', set: { tone: 'bad' as const, sub: 'refused (429)' } })),
         { at: failed, node: 'drain', set: { tone: 'bad', label: 'drain failed: timeout' } },
       ],
       flows,

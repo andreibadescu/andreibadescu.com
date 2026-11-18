@@ -1,0 +1,55 @@
+---
+// The 3D asset library, every object turning, with state colours to try. Not linked, not indexed.
+import Footer from '@/components/Footer.astro';
+import Nav from '@/components/Nav.astro';
+import { profile } from '@/data/profile';
+import Base from '@/layouts/Base.astro';
+import { ASSETS, drawAsset } from '@/scenes/assets/library';
+
+const S = 84;
+const cards = Object.entries(ASSETS).map(([kind, def]) => ({ kind, def, fr: drawAsset(kind, { S, yaw: 0.5, tone: 'default', hop: 0, t: 0 }) }));
+---
+
+<Base title={`3D asset library – ${profile.name}`} description="Every Kubernetes object the devlog draws, in 3D." path="/devlog/assets" noindex>
+  <Nav devlog />
+  <main id="main" class="mx-auto max-w-6xl px-6 pt-32 pb-24 sm:pt-40">
+    <p class="eyebrow">3D asset library</p>
+    <h1 class="rise-lcp display mt-4 text-4xl">Kubernetes objects in 3D</h1>
+    <p class="mt-4 max-w-3xl text-dim">Every object the scenes, sessions and the playable cluster draw, built once and reused. Each is the Kubernetes object itself in 3D. Switch the state colour, or click an object to see how it reacts when its state changes.</p>
+    <div class="asset-tones" role="group" aria-label="State colour">
+      <button type="button" data-tone="default" aria-pressed="true">Normal</button>
+      <button type="button" data-tone="warn" aria-pressed="false">Warning</button>
+      <button type="button" data-tone="bad" aria-pressed="false">Failing</button>
+      <button type="button" data-tone="good" aria-pressed="false">OK</button>
+    </div>
+    <ul class="asset-grid">
+      {
+        cards.map(({ kind, def, fr }) => (
+          <li class="asset-card">
+            <button type="button" class="asset-stage" data-asset={kind} aria-label={`${def.name}: click to change its state`}>
+              <svg viewBox="-100 -128 200 168" aria-hidden="true">
+                <ellipse class="asset-shadow" cx="0" cy="4" rx={fr.shadow.rx.toFixed(1)} ry={fr.shadow.ry.toFixed(1)} />
+                <g class="pc">
+                  {fr.items.map((it) =>
+                    it.tag === 'polygon' ? (
+                      <polygon class={it.cls} points={it.points} fill={it.fill} display={it.visible ? undefined : 'none'} />
+                    ) : (
+                      <path class={it.cls} d={it.d} fill="none" stroke={it.stroke} />
+                    ),
+                  )}
+                </g>
+              </svg>
+            </button>
+            <p class="asset-name">{def.name}</p>
+            <p class="asset-what">{def.what}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import '@/scripts/assets-gallery';
+</script>

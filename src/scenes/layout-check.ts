@@ -63,10 +63,10 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
     if (solid(theme)) {
       // a 3D object: its body as a circle around its middle, labels where the style puts them
       const o = objectsFor(theme, n);
-      const g = shape3d(theme, size, o);
+      const g = shape3d(theme, size, o, n);
       icons.push({ id: n.id, x: x + g.body.cx, y: y + g.body.cy, r: g.body.r });
       bases.push({ id: n.id, x, y, rx: g.base.rx, ry: g.base.ry });
-      const ls = labelSpot(theme, size, n.place, o);
+      const ls = labelSpot(theme, size, n.place, o, n);
       if (v.label) labels.push(textBox(x + ls.x, y + ls.y, v.label, m.label, SANS, ls.anchor, `${n.id} label`));
       if (v.sub) labels.push(textBox(x + ls.x, y + ls.y + ls.gap, v.sub, m.sub, MONO, ls.anchor, `${n.id} sub`));
       continue;
@@ -105,7 +105,7 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
       // footprint. Arrows from badges are flat UI on top of the scene, so they must avoid whole objects.
       const fromBadge = [l.from, l.to].some((id) => scene.nodes.find((q) => q.id === id)?.shape === 'chip');
       // big 3D pieces: a link must clear their whole body, not just the footprint, or it looks like it pierces them
-      const bigPieces = scene.nodes.some((q) => ['piece', 'tower', 'mpod', 'msvc'].includes(objectsFor(theme, q)));
+      const bigPieces = scene.nodes.some((q) => ['piece', 'tower', 'mpod', 'msvc', 'asset'].includes(objectsFor(theme, q)));
       if (solid(theme) && !fromBadge && !bigPieces) {
         for (const bs of bases)
           if (bs.id !== l.from && bs.id !== l.to)

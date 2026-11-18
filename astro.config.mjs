@@ -27,7 +27,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       // The style comparison page is a working page: noindex and not in the sitemap.
-      filter: (page) => !page.includes('/devlog/styles') && !page.includes('/devlog/lab'),
+      filter: (page) => !['/devlog/styles', '/devlog/lab', '/devlog/assets'].some((p) => page.includes(p)),
       serialize(item) {
         const url = item.url.replace(/\/$/, '');
         const date = postDates[url] ?? (url === SITE || url.startsWith(`${SITE}/devlog`) ? newest : undefined);

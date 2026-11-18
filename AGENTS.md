@@ -79,3 +79,21 @@ A short topic, a colon, then what changed in plain words. Example: `Certificatio
 - **Terminal steppers** (`src/terminals/<id>.term.ts`): real lab output only. Record with VHS (`media/terminals/*.tape`, kubectl goes through kubecolor), then `python3 media/terminals/to-steppers.py <name>` writes the steps; write each step's title and caption by hand. Videos are not used any more.
 - **Player** (`src/scripts/player.ts`): shared by scenes and terminals: play/pause, scrub, chapter jump (paused lands on the finished picture), arrows/space, swipe, autoplay on screen, none under reduced motion. On phones scenes pan to each chapter's action.
 - **Ideas parked (not to build yet):** a presentation mode per article (chapters as slides) and an AI-narrated video per article (scene timeline plus voiceover).
+
+## Teaching formats (all approved by Andrei; next: improve and integrate)
+
+Live on `/devlog/lab` (noindex, not in the sitemap), all on the shared player (`src/scripts/player.ts`):
+- **Session** (`<Session id>`, `src/sessions/<id>.session.ts`): a real terminal session drives a scene built from its own line timings. Terminal left, picture right when the figure is ≥760px wide (container query), stacked below that.
+- **Live numbers** (`src/components/explore/`: `Num`, `PdbExplorable`, `ErrorBudget`; runtime `src/scripts/explorables.ts`): editable YAML and sentences, instant results, YAML lines light up what they control.
+- **Playable mini-cluster** (`<Cluster>`, `src/scripts/cluster.ts`): ReplicaSet, scheduler, eviction API + PDB, node failure, delete, scale, event log, 3D pods.
+- **Sequence diagrams** (`<Sequence id>`, `src/sequences/<id>.seq.ts`).
+- **Predict, then reveal** (`<Scene id predict />`, `ask` on scene chapters).
+
+Andrei's direction (Nov 2026): keep all of them; show YAML, terminal and the 3D cluster together; more 3D assets for cluster objects, as a reusable library; integrate the formats rather than keep them separate. He especially likes the 3D cluster visualisation. Objects are the Kubernetes symbols themselves in 3D (pod = cube, Service = its icon shape with depth); never hexagon pedestals or stock shapes.
+
+### Integration plan (proposed to Andrei, Nov 2026)
+1. **3D asset library** (`src/scenes/assets/`, one module per object: pod, deployment, replicaset, statefulset, daemonset, job, service, ingress, gateway, node, namespace, configmap, secret, pv/pvc, networkpolicy, hpa, user/client, load balancer, registry/image), each with geometry, footprint and label spots for the layout check, plus a gallery page to review them.
+2. **Workbench** figure: YAML (editable, live numbers) and terminal on the left, the 3D cluster on the right, one timeline with chapters and predict questions; wide on desktop, stacked on phones.
+3. **One simulator** (`src/sim/`, extracted from the mini-cluster): drives playgrounds and can record scripted runs into seekable scenes, so every animation can end with "now try it yourself".
+4. Sequence diagrams stay 2D (official icons) for what-happens-when flows, linked to the same chapters.
+5. Roll out: the 3 pilots first, then the other 35 articles.

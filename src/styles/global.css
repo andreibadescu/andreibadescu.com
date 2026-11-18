@@ -678,8 +678,17 @@ html:not(.js) .scene-chapters li { margin-top: 0.8rem; }
 .ask-why { margin-top: 0.7rem; font-size: 0.9rem; line-height: 1.55; color: var(--color-dim); }
 .ask-why:empty { display: none; }
 .ask-go { margin-top: 0.8rem; border-radius: 999px; background: var(--color-ink); padding: 0.45rem 1rem; font-size: 0.85rem; font-weight: 600; color: #fff; }
-.session .session-term { border-top: 1px solid #30363d; background: #0d1117; }
+/* Terminal on the left, the picture on the right whenever the figure is wide enough; stacked on phones. */
+.session { container-type: inline-size; }
+.session .session-term { background: #0d1117; }
 .session .term-body { height: 13.5rem; }
+@container (min-width: 760px) {
+  .session-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); align-items: stretch; }
+  .session .session-term { display: flex; flex-direction: column; border-right: 1px solid #30363d; }
+  .session .session-term .term-window { display: flex; flex: 1; flex-direction: column; }
+  .session .term-body { flex: 1; height: auto; min-height: 22rem; }
+  .session .scene-stage { display: flex; align-items: center; background: linear-gradient(180deg, var(--sc-bg-a), var(--sc-bg-b)); }
+}
 .explore { margin-block: 2rem; overflow: hidden; border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-paper); box-shadow: 0 20px 48px -36px rgb(23 29 43 / 45%); }
 .explore-grid { display: grid; gap: 0; }
 @media (min-width: 760px) { .explore-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } }

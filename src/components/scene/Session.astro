@@ -25,11 +25,13 @@ const data = { scene, term: { duration: tl.duration, steps: tl.steps, chapters: 
 ---
 
 <figure class="scene session" data-session={session.id} data-theme={theme} data-projection={projectionOf(theme)} data-palette={paletteOf(theme)} data-objects={objectsOf(theme)} data-3d={solid(theme) ? '' : undefined} data-json={JSON.stringify(data)} tabindex="0" aria-label={`Terminal session and picture: ${scene.title}`}>
-  <div class="scene-stage">
-    <SceneSvg scene={scene} theme={theme} uid={`session-${session.id}`} />
-  </div>
-  <div class="term session-term">
-    <TerminalWindow term={term} />
+  <div class="session-grid">
+    <div class="term session-term">
+      <TerminalWindow term={term} />
+    </div>
+    <div class="scene-stage">
+      <SceneSvg scene={scene} theme={theme} uid={`session-${session.id}`} />
+    </div>
   </div>
   <TimelineControls duration={tl.duration} t0={posterTime(scene)} label={scene.title} chapters={tl.chapters} />
   {term.caption && <figcaption class="term-caption">{term.caption}</figcaption>}

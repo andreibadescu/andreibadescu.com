@@ -234,23 +234,39 @@ export function modelFrame(kind: ModelKind, S: number, theta: number, tone: Tone
     );
   };
   if (kind === 'msvc') {
-    const e2 = S * 0.3;
-    const d = S * 0.46;
-    const h = S * 0.66;
-    const eTop = S * 0.36;
-    const bar = h - S * 0.17;
-    // the three backends on the floor
-    for (const x of [-d, 0, d]) cube(e2, x, 0, hop);
-    // the wiring: up from each backend to a bar, and from the bar up to the Service
-    const P = (x: number, y: number) => {
-      const [rx, rz] = rotY(x, 0, theta);
-      return fmt(toScreen([rx, y + hop, rz]));
-    };
-    const dPath = [`M${P(-d, e2)} L${P(-d, bar)} L${P(d, bar)} L${P(d, e2)}`, `M${P(0, e2)} L${P(0, h)}`].join(' ');
-    items.push({ tag: 'path', cls: 'm-wire', d: dPath, fill: 'none', stroke: shade(base, 0.62), visible: true });
-    // the Service itself, raised above them
-    cube(eTop, 0, 0, hop + h);
-    return { items, shadow: { rx: S * 0.85 * (1 - hop / 90), ry: S * 0.42 * (1 - hop / 90), opacity: 1 - hop / 60 } };
+    // The Service icon's own shape (one box branching to three), cut out as a solid sign with real thickness.
+    const unit = S * 0.55;
+    const depth = S * 0.16;
+    const a = Math.PI / 4 + theta;
+    const n: V3 = [Math.sin(a), 0, Math.cos(a)];
+    const u: V3 = [Math.cos(a), 0, -Math.sin(a)];
+    const rects: [number, number, number, number][] = [
+      [-0.22, 0.58, 0.22, 0.98], [-0.05, 0.32, 0.05, 0.58], [-0.75, 0.22, 0.75, 0.32],
+      [-0.75, 0.05, -0.65, 0.22], [-0.05, 0.05, 0.05, 0.22], [0.65, 0.05, 0.75, 0.22],
+      [-0.95, -0.4, -0.45, 0.05], [-0.25, -0.4, 0.25, 0.05], [0.45, -0.4, 0.95, 0.05],
+    ];
+    const at = (x: number, y: number, z: number): V3 => add(add([0, (y + 0.4) * unit + hop, 0], u, x * unit), n, z);
+    const sides: Item[] = [];
+    const fronts: Item[] = [];
+    for (const [x0, y0, x1, y1] of rects) {
+      const c = (x: number, y: number, z: number) => at(x, y, z);
+      const zf = depth / 2;
+      const zb = -depth / 2;
+      const faces: { verts: V3[]; normal: V3; front?: boolean }[] = [
+        { verts: [c(x0, y0, zf), c(x1, y0, zf), c(x1, y1, zf), c(x0, y1, zf)], normal: n, front: true },
+        { verts: [c(x0, y1, zf), c(x1, y1, zf), c(x1, y1, zb), c(x0, y1, zb)], normal: [0, 1, 0] },
+        { verts: [c(x0, y0, zf), c(x1, y0, zf), c(x1, y0, zb), c(x0, y0, zb)], normal: [0, -1, 0] },
+        { verts: [c(x1, y0, zf), c(x1, y1, zf), c(x1, y1, zb), c(x1, y0, zb)], normal: u },
+        { verts: [c(x0, y0, zf), c(x0, y1, zf), c(x0, y1, zb), c(x0, y0, zb)], normal: [-u[0], -u[1], -u[2]] },
+      ];
+      for (const f of faces) {
+        const item: Item = { tag: 'polygon', cls: f.front ? 'm-face m-front' : 'm-face m-side', points: pts(f.verts), fill: f.front ? mix(base, '#ffffff', 0.12) : shade(base, 0.5 + 0.5 * lambert(f.normal)), visible: dot(f.normal, VIEW) > 0.001 };
+        (f.front ? fronts : sides).push(item);
+      }
+    }
+    // the sides first, then the faces: the sign is flat, so its front faces are always nearest
+    items.push(...sides, ...fronts);
+    return { items, shadow: { rx: unit * 1.15 * (1 - hop / 90), ry: unit * 0.36 * (1 - hop / 90), opacity: 1 - hop / 60 } };
   }
   const e = S * 0.6;
   cube(e, 0, 0, hop);
@@ -261,8 +277,9 @@ export function modelFrame(kind: ModelKind, S: number, theta: number, tone: Tone
 export function modelMotion(scene: Scene, nodeId: string, t: number, kind: ModelKind) {
   const m = pieceMotion(scene, nodeId, t);
   if (kind === 'msvc') {
+    // the sign faces the viewer and sways a little, so its depth shows without turning it edge-on
     const phase = [...nodeId].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 7;
-    return { theta: 0.22 * Math.sin(0.6 * t + phase) + (m.theta - (0.35 * t + phase)) * 0.3, hop: m.hop };
+    return { theta: 0.3 * Math.sin(0.7 * t + phase), hop: m.hop };
   }
   return m;
 }

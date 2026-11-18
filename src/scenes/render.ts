@@ -142,7 +142,7 @@ export const shape3d = (t: Theme, S: number, o: Objects = objectsOf(t)) => {
     return { I: S, body: { cx: 0, cy: -e * 0.62, r: e * 0.98 }, right: { x: e * 0.95 + 12, y: -e * 0.72 }, below: { x: 0, y: e * 0.62 + m.label + 6 }, base: { rx: e * 0.95, ry: e * 0.55, rhombus: false } };
   }
   if (o === 'msvc') {
-    return { I: S, body: { cx: 0, cy: -S * 0.5, r: S * 0.68 }, right: { x: S * 0.66 + 14, y: -S * 0.66 }, below: { x: 0, y: S * 0.38 + m.label + 6 }, base: { rx: S * 0.66, ry: S * 0.37, rhombus: false } };
+    return { I: S, body: { cx: 0, cy: -S * 0.4, r: S * 0.6 }, right: { x: S * 0.62 + 14, y: -S * 0.6 }, below: { x: 0, y: S * 0.26 + m.label + 6 }, base: { rx: S * 0.6, ry: S * 0.22, rhombus: false } };
   }
   if (o === 'piece' || o === 'tower') {
     // chunky 3D columns (src/scenes/token3d.ts pieceFrame); the floor footprint is the heptagon seen in isometric

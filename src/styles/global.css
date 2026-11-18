@@ -580,6 +580,7 @@ html:not(.js) .scene-chapters li { margin-top: 0.8rem; }
 
 /* ───── 3D models: the Kubernetes symbols themselves (src/scenes/token3d.ts modelFrame) ───── */
 .scene[data-3d] .pc .m-face { stroke: rgb(255 255 255 / 88%); stroke-width: 1.5; stroke-linejoin: round; }
+.scene[data-3d] .pc .m-side { stroke: rgb(10 30 90 / 25%); stroke-width: 0.8; }
 .scene[data-3d] .pc .m-wire { stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ───── 3D pieces (src/scenes/token3d.ts pieceFrame) ───── */

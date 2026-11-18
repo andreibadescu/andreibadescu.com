@@ -4,7 +4,7 @@
  * are estimated), so it runs in unit tests for every scene, theme and chapter.
  */
 import { posterTime, type Scene, settleAt, stateAt } from './engine';
-import { cube, labelSpot, metricsOf, objectsOf, platform, project, projectionOf, type Theme, wirePoints } from './render';
+import { labelSpot, metricsOf, platform, project, projectionOf, shape3d, solid, type Theme, wirePoints } from './render';
 
 type Box = { l: number; t: number; r: number; b: number; what: string };
 const SANS = 0.58;
@@ -36,6 +36,7 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
   const seen = (o: number) => o >= 0.3;
   const issues: string[] = [];
   const icons: { id: string; x: number; y: number; r: number }[] = [];
+  const bases: { id: string; x: number; y: number; rx: number; ry: number }[] = [];
   const labels: Box[] = [];
   const solids: Box[] = [];
   for (const n of scene.nodes) {
@@ -43,7 +44,7 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
     if (!seen(v.opacity)) continue;
     if (n.shape === 'zone') {
       if (!v.label) continue;
-      if (objectsOf(theme) === 'cube') {
+      if (solid(theme)) {
         const [x, y] = platform(theme, scene, v.x, v.y, n.w!, n.h!).labelAt;
         labels.push(textBox(x, y, v.label, 14, MONO, 'start', `${n.id} label`));
       } else if (iso) {
@@ -59,10 +60,11 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
     const m = metricsOf(theme);
     const size = (n.size ?? 56) * m.scale * v.scale;
     const [x, y] = project(theme, scene, v.x, v.y);
-    if (objectsOf(theme) === 'cube') {
-      // a cube: its body as an 'icon' circle around its middle, labels beside it
-      const c = cube(size);
-      icons.push({ id: n.id, x, y: y - c.H / 2, r: Math.max(c.rw, (c.H + 2 * c.rh) / 2) });
+    if (solid(theme)) {
+      // a 3D object: its body as a circle around its middle, labels where the style puts them
+      const g = shape3d(theme, size);
+      icons.push({ id: n.id, x: x + g.body.cx, y: y + g.body.cy, r: g.body.r });
+      bases.push({ id: n.id, x, y, rx: g.base.rx, ry: g.base.ry });
       const ls = labelSpot(theme, size, n.place);
       if (v.label) labels.push(textBox(x + ls.x, y + ls.y, v.label, m.label, SANS, ls.anchor, `${n.id} label`));
       if (v.sub) labels.push(textBox(x + ls.x, y + ls.y + ls.gap, v.sub, m.sub, MONO, ls.anchor, `${n.id} sub`));
@@ -98,7 +100,21 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
     for (let k = 1; k < w.length; k++) {
       const [x1, y1] = w[k - 1]!;
       const [x2, y2] = w[k]!;
-      for (const ic of icons) if (ic.id !== l.from && ic.id !== l.to && segDist(ic.x, ic.y, x1, y1, x2, y2) < ic.r - 4) issues.push(`link ${l.id} runs through ${ic.id}`);
+      // In 3D, a floor link passing behind an upright object is normal occlusion; it must only avoid the object's
+      // footprint. Arrows from badges are flat UI on top of the scene, so they must avoid whole objects.
+      const fromBadge = [l.from, l.to].some((id) => scene.nodes.find((q) => q.id === id)?.shape === 'chip');
+      if (solid(theme) && !fromBadge) {
+        for (const bs of bases)
+          if (bs.id !== l.from && bs.id !== l.to)
+            for (let k2 = 0; k2 <= 40; k2++) {
+              const px = x1 + ((x2 - x1) * k2) / 40;
+              const py = y1 + ((y2 - y1) * k2) / 40;
+              if (Math.hypot((px - bs.x) / (bs.rx + 8), (py - bs.y) / (bs.ry + 8)) < 1) {
+                issues.push(`link ${l.id} runs into ${bs.id}`);
+                break;
+              }
+            }
+      } else for (const ic of icons) if (ic.id !== l.from && ic.id !== l.to && segDist(ic.x, ic.y, x1, y1, x2, y2) < ic.r - 4) issues.push(`link ${l.id} runs through ${ic.id}`);
       for (const b of labels) if (segHitsBox(x1, y1, x2, y2, b)) issues.push(`link ${l.id} crosses ${b.what}`);
       for (const s of solids) if (!s.what.startsWith(`${l.from} `) && !s.what.startsWith(`${l.to} `) && segHitsBox(x1, y1, x2, y2, s)) issues.push(`link ${l.id} crosses ${s.what}`);
     }

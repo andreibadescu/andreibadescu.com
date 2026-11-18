@@ -8,24 +8,20 @@ import Base from '@/layouts/Base.astro';
 import type { Theme } from '@/scenes/render';
 
 const styles: { theme: Theme; name: string; note: string }[] = [
-  { theme: 'iso-deep', name: 'A. Deep navy', note: 'Isometric cubes on thick platforms, glowing cyan edges on a deep navy gradient. The blueprint colours without the grid.' },
-  { theme: 'iso-dusk', name: 'B. Dusk', note: 'The same objects on a lighter blue-violet gradient, with soft white light instead of neon.' },
-  { theme: 'iso-day', name: 'C. Daylight', note: 'A light version: white platforms, cubes in the site’s blue, no glow. Closest to the rest of the site.' },
-  { theme: 'iso-neon', name: 'D. Neon', note: 'Dark violet with magenta platforms and cyan light. The boldest of the four.' },
-  { theme: 'isoblue', name: 'Earlier: isometric blueprint', note: 'The previous combination (round cards on low tiles), for comparison.' },
-  { theme: 'flat', name: '1. Clean flat (reference)', note: 'The site’s own look: official Kubernetes icons on white cards, soft shadows, calm colours.' },
-  { theme: 'iso', name: '2. Isometric 3D (reference)', note: 'The same scene projected onto an isometric floor: nodes become tiles, pods stand on blocks.' },
-  { theme: 'sketch', name: '3. Hand-drawn sketch (reference)', note: 'Wobbly ink lines, sticky-note badges and handwriting, like a whiteboard explanation.' },
-  { theme: 'blueprint', name: '4. Dark blueprint (reference)', note: 'A dark technical canvas with a grid and glowing lines, like a monitoring screen.' },
-];
+  { theme: 'day-badge', name: 'A. Standing symbols', note: 'Each Kubernetes symbol stands upright as a thick 3D badge, with its shadow on the platform.' },
+  { theme: 'day-puck', name: 'B. Symbols on the floor', note: 'Each symbol lies on the platform as a thick puck, painted in perspective like the floor.' },
+  { theme: 'day-float', name: 'C. Floating symbols', note: 'Each symbol hovers above a ring on the platform and bobs gently; its shadow breathes with it.' },
+  { theme: 'day-stand', name: 'D. Symbols on stands', note: 'Each symbol stands on a small round pedestal, like a piece on a board.' },
+  { theme: 'iso-day', name: 'Earlier: daylight cubes', note: 'The previous version with cubes, for comparison.' },
+]
 ---
 
 <Base title={`Animation styles – ${profile.name}`} description="Comparing visual styles for the devlog's animated scenes." path="/devlog/styles" noindex>
   <Nav devlog />
   <main id="main" class="mx-auto max-w-4xl px-6 pt-32 pb-24 sm:pt-40">
     <p class="eyebrow">Style comparison</p>
-    <h1 class="rise-lcp display mt-4 text-4xl">Scene style: four variations</h1>
-    <p class="mt-4 text-dim">Four variations of the isometric style with real 3D objects (A–D), then the earlier styles for comparison. The same scene in each. Each one plays, scrubs and jumps to any chapter the same way: try dragging the timeline, clicking a chapter, the arrow keys or swiping on a phone.</p>
+    <h1 class="rise-lcp display mt-4 text-4xl">Daylight, with 3D Kubernetes symbols</h1>
+    <p class="mt-4 text-dim">The daylight palette with the Kubernetes symbols themselves made 3D, four ways (A–D), then the cube version for comparison. The same scene in each. Each one plays, scrubs and jumps to any chapter the same way: try dragging the timeline, clicking a chapter, the arrow keys or swiping on a phone.</p>
     {
       styles.map((s) => (
         <section class="mt-16">

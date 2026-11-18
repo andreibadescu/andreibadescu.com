@@ -1,20 +1,24 @@
 import { along, edgeDistance, type Pt, type Scene, type SceneLink, type SceneState, trimEnds } from './engine';
 
-export type Theme = 'iso-deep' | 'iso-dusk' | 'iso-day' | 'iso-neon' | 'isoblue' | 'flat' | 'iso' | 'sketch' | 'blueprint';
+export type Theme = 'day-badge' | 'day-puck' | 'day-float' | 'day-stand' | 'iso-deep' | 'iso-dusk' | 'iso-day' | 'iso-neon' | 'isoblue' | 'flat' | 'iso' | 'sketch' | 'blueprint';
 /** The isometric variations with real 3D objects (cubes on platforms); they differ only in palette. */
 export const VARIANTS: Theme[] = ['iso-deep', 'iso-dusk', 'iso-day', 'iso-neon'];
-export const THEMES: Theme[] = [...VARIANTS, 'isoblue', 'flat', 'iso', 'sketch', 'blueprint'];
+/** Daylight variations where the Kubernetes symbols themselves are 3D objects. */
+export const BADGES: Theme[] = ['day-badge', 'day-puck', 'day-float', 'day-stand'];
+export const THEMES: Theme[] = [...BADGES, ...VARIANTS, 'isoblue', 'flat', 'iso', 'sketch', 'blueprint'];
 /** The site's scene style (one of the variations, until Andrei picks). */
-export const DEFAULT_THEME: Theme = 'iso-deep';
+export const DEFAULT_THEME: Theme = 'day-badge';
 
 /** A theme is a projection (flat or isometric) plus a palette (light, sketch or blueprint). */
-export const projectionOf = (t: Theme) => (t === 'iso' || t === 'isoblue' || VARIANTS.includes(t) ? 'iso' : 'flat');
-export const paletteOf = (t: Theme) => (VARIANTS.includes(t) ? t.slice(4) : t === 'sketch' ? 'sketch' : t === 'blueprint' || t === 'isoblue' ? 'blueprint' : 'light');
-/** 'cube': pods and services are isometric cubes on platforms; 'card': icons on round cards. */
-export const objectsOf = (t: Theme) => (VARIANTS.includes(t) ? 'cube' : 'card');
+export const projectionOf = (t: Theme) => (t === 'iso' || t === 'isoblue' || VARIANTS.includes(t) || BADGES.includes(t) ? 'iso' : 'flat');
+export const paletteOf = (t: Theme) => (BADGES.includes(t) ? 'day' : VARIANTS.includes(t) ? t.slice(4) : t === 'sketch' ? 'sketch' : t === 'blueprint' || t === 'isoblue' ? 'blueprint' : 'light');
+export type Objects = 'card' | 'cube' | 'badge' | 'puck' | 'float' | 'stand';
+/** How pods and services are drawn: round cards, cubes, or the Kubernetes symbol itself as a 3D object. */
+export const objectsOf = (t: Theme): Objects => (BADGES.includes(t) ? (t.slice(4) as Objects) : VARIANTS.includes(t) ? 'cube' : 'card');
+export const solid = (t: Theme) => objectsOf(t) !== 'card';
 
 /** Sizes that depend on the theme: cube variations are larger and use larger text. */
-export const metricsOf = (t: Theme) => (objectsOf(t) === 'cube' ? { scale: 1.15, label: 17, sub: 13.5, packet: 7 } : { scale: 1, label: 15, sub: 12.5, packet: 6 });
+export const metricsOf = (t: Theme) => (solid(t) ? { scale: 1.15, label: 17, sub: 13.5, packet: 7 } : { scale: 1, label: 15, sub: 12.5, packet: 6 });
 
 /** Isometric cube geometry for an object of icon size S, standing on the floor at (0, 0). */
 export const cube = (S: number) => {
@@ -86,12 +90,12 @@ export const wirePoints = (theme: Theme, s: Scene, st: SceneState, l: SceneLink)
   const b = st.nodes[B.id]!;
   const at = (n: typeof A, v: typeof a): Pt => (n.shape === 'chip' ? [v.x, v.y] : project(theme, s, v.x, v.y));
   const corner: Pt[] = l.via === 'x' ? [project(theme, s, b.x, a.y)] : l.via === 'y' ? [project(theme, s, a.x, b.y)] : [];
-  const cubes = objectsOf(theme) === 'cube';
+  const solids = solid(theme);
   return trimEnds([at(A, a), ...corner, at(B, b)], A, a.scale, B, b.scale, (n, ux, uy, scale) => {
-    if (!cubes || n.shape === 'chip' || n.shape === 'zone') return edgeDistance(n, ux, uy) * scale;
-    // a cube stands on the floor: the link stops at its base (a rhombus), plus a little air
-    const c = cube((n.size ?? 56) * metricsOf(theme).scale * scale);
-    return 6 + 1 / (Math.abs(ux) / c.rw + Math.abs(uy) / c.rh);
+    if (!solids || n.shape === 'chip' || n.shape === 'zone') return edgeDistance(n, ux, uy) * scale;
+    // a 3D object stands on the floor: the link stops at its base (a rhombus or an ellipse), plus a little air
+    const { base } = shape3d(theme, (n.size ?? 56) * metricsOf(theme).scale * scale);
+    return 6 + (base.rhombus ? 1 / (Math.abs(ux) / base.rx + Math.abs(uy) / base.ry) : 1 / Math.hypot(ux / base.rx, uy / base.ry));
   });
 };
 
@@ -103,13 +107,49 @@ export const polyPoints = (w: Pt[]) => w.map(([x, y]) => `${x.toFixed(1)},${y.to
 /** Label anchor for an object in a 3D style, relative to its floor point. */
 export const labelSpot = (theme: Theme, size: number, place: 'right' | 'below' | 'left' = 'right') => {
   const m = metricsOf(theme);
-  if (objectsOf(theme) === 'cube') {
-    const c = cube(size);
-    if (place === 'below') return { x: 0, y: c.rh + m.label + 8, anchor: 'middle' as const, gap: m.sub + 6 };
-    if (place === 'left') return { x: -c.lx, y: c.ly, anchor: 'end' as const, gap: m.sub + 6 };
-    return { x: c.lx, y: c.ly, anchor: 'start' as const, gap: m.sub + 6 };
+  if (solid(theme)) {
+    const g = shape3d(theme, size);
+    if (place === 'below') return { x: g.below.x, y: g.below.y, anchor: 'middle' as const, gap: m.sub + 6 };
+    if (place === 'left') return { x: -g.right.x, y: g.right.y, anchor: 'end' as const, gap: m.sub + 6 };
+    return { x: g.right.x, y: g.right.y, anchor: 'start' as const, gap: m.sub + 6 };
   }
   if (place === 'below') return { x: 0, y: size * 0.77 + 12 + m.label + 6, anchor: 'middle' as const, gap: 18 };
   if (place === 'left') return { x: -(size / 2 + 26), y: -4, anchor: 'end' as const, gap: 18 };
   return { x: size / 2 + 26, y: -4, anchor: 'start' as const, gap: 18 };
+};
+
+/** How large a symbol lying on the floor is drawn, relative to its icon size. */
+export const PUCK = 0.85;
+
+/** Geometry of a 3D object of icon size S, relative to its floor point: body (for overlap checks), label spots, base (where links stop). */
+export const shape3d = (t: Theme, S: number) => {
+  const m = metricsOf(t);
+  const o = objectsOf(t);
+  if (o === 'cube') {
+    const c = cube(S);
+    return { I: c.icon, body: { cx: 0, cy: -c.H / 2, r: Math.max(c.rw, (c.H + 2 * c.rh) / 2) }, right: { x: c.lx, y: c.ly }, below: { x: 0, y: c.rh + m.label + 8 }, base: { rx: c.rw, ry: c.rh, rhombus: true } };
+  }
+  if (o === 'puck') {
+    const L = S * 1.05;
+    // the symbol is drawn at PUCK of its size, then laid flat (projected): half-width and half-height on screen
+    const rw = 0.866 * PUCK * L;
+    const rh = 0.5 * PUCK * L;
+    const T = 12;
+    return { I: L, T, rw, rh, body: { cx: 0, cy: -T / 2, r: Math.max(rw, rh + T / 2) }, right: { x: rw + 12, y: -T - 2 }, below: { x: 0, y: rh + T + m.label }, base: { rx: rw * 0.9, ry: rh * 0.9, rhombus: false } };
+  }
+  if (o === 'stand') {
+    const I = S * 0.95;
+    const P = S * 0.62;
+    const ry = P * 0.5;
+    const T = 10;
+    return { I, P, ry, T, body: { cx: 3, cy: -T - I / 2, r: I / 2 + 6 }, right: { x: Math.max(P, I / 2 + 8) + 14, y: -T - I * 0.55 }, below: { x: 0, y: ry + m.label + 6 }, base: { rx: P, ry, rhombus: false } };
+  }
+  if (o === 'float') {
+    const I = S;
+    const H = 22;
+    return { I, H, body: { cx: 2, cy: -H - I / 2, r: I / 2 + 8 }, right: { x: I / 2 + 20, y: -H - I * 0.55 }, below: { x: 0, y: 12 + m.label }, base: { rx: I * 0.48, ry: I * 0.17, rhombus: false } };
+  }
+  // badge: the symbol standing upright, thick, with its shadow on the floor
+  const I = S * 1.05;
+  return { I, body: { cx: 4, cy: -I / 2 - 2, r: I / 2 + 6 }, right: { x: I / 2 + 23, y: -I * 0.55 }, below: { x: 0, y: 8 + m.label + 6 }, base: { rx: I * 0.42, ry: I * 0.15, rhombus: false } };
 };

@@ -14,10 +14,10 @@ export default defineScene({
     { id: 'zoneB', shape: 'zone', label: 'node-b', x: 705, y: 200, w: 290, h: 310 },
     { id: 'api1', icon: 'pod', label: 'api-1', x: 268, y: 70 },
     { id: 'api2', icon: 'pod', label: 'api-2', x: 450, y: 330, place: 'below' },
-    { id: 'api3', icon: 'pod', label: 'api-3', x: 700, y: 70 },
+    { id: 'api3', icon: 'pod', label: 'api-3', x: 760, y: 90 },
     { id: 'api4', icon: 'pod', label: 'api-4', sub: 'new', x: 640, y: 330, opacity: 0, scale: 0.6, place: 'below' },
     { id: 'pdb', shape: 'chip', label: 'PodDisruptionBudget api', sub: 'maxUnavailable: 1 · allowed: 1', x: 525, y: 425, w: 330, h: 54, tone: 'accent' },
-    { id: 'drain', shape: 'chip', label: 'kubectl drain node-a', x: 120, y: 425, w: 200, h: 40, opacity: 0, tone: 'warn' },
+    { id: 'drain', shape: 'chip', label: 'kubectl drain node-a', x: 115, y: 330, w: 200, h: 40, opacity: 0, tone: 'warn' },
     // the trap
     { id: 'zoneT', shape: 'zone', label: 'node-c', x: 540, y: 205, w: 360, h: 230, opacity: 0 },
     { id: 'db0', icon: 'pod', label: 'db-0', sub: 'the only replica', x: 540, y: 195, opacity: 0 },

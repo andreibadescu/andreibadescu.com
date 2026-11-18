@@ -6,7 +6,7 @@
  */
 import { chapterAt, poolSize, posterTime, radius, stateAt } from '@/scenes/engine';
 import { scenes } from '@/scenes';
-import { cube, DEFAULT_THEME, fmtTime, labelSpot, metricsOf, objectsOf, packetPoint, paletteOf, planeTransform, platform, polyPoints, project, projectionOf, type Theme, wirePoints } from '@/scenes/render';
+import { cube, DEFAULT_THEME, fmtTime, labelSpot, PUCK, metricsOf, objectsOf, packetPoint, paletteOf, planeTransform, platform, polyPoints, project, projectionOf, shape3d, solid, type Theme, wirePoints } from '@/scenes/render';
 
 interface Props {
   id: string;
@@ -23,7 +23,9 @@ const st = stateAt(scene, t0);
 const current = chapterAt(scene, t0);
 const uid = `${id}-${theme}${still ? '-still' : ''}`;
 const iso = projectionOf(theme) === 'iso';
-const cubes = objectsOf(theme) === 'cube';
+const kind = objectsOf(theme);
+const cubes = kind === 'cube';
+const solid3d = solid(theme);
 const m = metricsOf(theme);
 const byId = Object.fromEntries(scene.nodes.map((n) => [n.id, n]));
 const tone = (t: string) => `tone-${t}`;
@@ -35,7 +37,7 @@ const depth = (n: (typeof scene.nodes)[number]) => (n.shape === 'chip' ? 1e9 : i
 const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => depth(a) - depth(b));
 ---
 
-<figure class:list={['scene', cls]} data-scene={still ? undefined : id} data-theme={theme} data-projection={projectionOf(theme)} data-palette={paletteOf(theme)} data-objects={objectsOf(theme)} data-json={still ? undefined : JSON.stringify(scene)} aria-label={scene.title} tabindex={still ? undefined : 0}>
+<figure class:list={['scene', cls]} data-scene={still ? undefined : id} data-theme={theme} data-projection={projectionOf(theme)} data-palette={paletteOf(theme)} data-objects={kind} data-3d={solid3d ? '' : undefined} data-json={still ? undefined : JSON.stringify(scene)} aria-label={scene.title} tabindex={still ? undefined : 0}>
   <div class="scene-stage">
     <svg viewBox={`0 0 ${scene.width} ${scene.height}`} role="img" aria-label={scene.title}>
       <defs>
@@ -44,10 +46,10 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
         <pattern id={`grid-${uid}`} width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" class="scene-grid-line" /></pattern>
         <filter id={`sketch-${uid}`} x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="3.2" /></filter>
       </defs>
-      <rect class={cubes ? 'scene-bg-grad' : 'scene-bg'} width={scene.width} height={scene.height} fill={cubes ? `url(#bg-${uid})` : undefined} />
+      <rect class={solid3d ? 'scene-bg-grad' : 'scene-bg'} width={scene.width} height={scene.height} fill={solid3d ? `url(#bg-${uid})` : undefined} />
       <rect class="scene-grid" width={scene.width} height={scene.height} fill={`url(#grid-${uid})`} />
       {
-        cubes ? (
+        solid3d ? (
           <g class="scene-floor">
             {zones.map((n) => {
               const s = st.nodes[n.id]!;
@@ -76,7 +78,7 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
           </g>
         )
       }
-      {iso && !cubes && (
+      {iso && !solid3d && (
         <g class="scene-zone-labels">
           {zones.map((n) => {
             const s = st.nodes[n.id]!;
@@ -113,6 +115,65 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
                 <text y="16" text-anchor="middle" class="scene-chip-sub" data-sub>{s.sub}</text>
               </g>
             );
+          const ls = labelSpot(theme, size, n.place);
+          const labels = (
+            <>
+              <text x={ls.x} y={ls.y} text-anchor={ls.anchor} class="scene-label" data-label>{s.label}</text>
+              <text x={ls.x} y={ls.y + ls.gap} text-anchor={ls.anchor} class="scene-sub" data-sub>{s.sub}</text>
+            </>
+          );
+          const href = `/devlog/icons/k8s/${n.icon}.svg`;
+          if (kind === 'badge' || kind === 'float' || kind === 'stand') {
+            const g = shape3d(theme, size) as ReturnType<typeof shape3d> & { H?: number; P?: number; ry?: number; T?: number };
+            const I = g.I;
+            const lift = kind === 'float' ? g.H! : kind === 'stand' ? g.T! + 2 : 4;
+            const layers = kind === 'float' ? 6 : kind === 'stand' ? 8 : 12;
+            const step: [number, number] = [0.75, 0.45];
+            const body = (
+              <g class="tok">
+                <g class="tok-extrude">
+                  {Array.from({ length: layers }, (_, k) => (
+                    <image href={href} x={-I / 2 + (layers - k) * step[0]} y={-I - lift + (layers - k) * step[1]} width={I} height={I} />
+                  ))}
+                </g>
+                <image class="tok-face" href={href} x={-I / 2} y={-I - lift} width={I} height={I} />
+              </g>
+            );
+            return (
+              <g class:list={['scene-node', `is-${kind}`, tone(s.tone)]} data-node={n.id} transform={transform} opacity={s.opacity.toFixed(3)}>
+                {kind === 'stand' && (
+                  <g class="stand">
+                    <ellipse class="stand-side" rx={g.P} ry={g.ry} cy="0" />
+                    <rect class="stand-side" x={-g.P!} y={-g.T!} width={g.P! * 2} height={g.T} />
+                    <ellipse class="stand-top" rx={g.P} ry={g.ry} cy={-g.T!} />
+                  </g>
+                )}
+                {kind !== 'stand' && <ellipse class="obj-shadow float-shadow" rx={g.base.rx} ry={g.base.ry} fill={`url(#shadow-${uid})`} />}
+                {kind === 'float' && <ellipse class="float-ring" rx={g.base.rx * 1.15} ry={g.base.ry * 1.15} />}
+                {kind === 'float' ? <g class="float-body">{body}</g> : body}
+                {labels}
+              </g>
+            );
+          }
+          if (kind === 'puck') {
+            const g = shape3d(theme, size) as ReturnType<typeof shape3d> & { T: number };
+            const L = g.I;
+            const face = (dy: number, cls?: string) => (
+              <g transform={`translate(0 ${dy.toFixed(1)}) matrix(0.866 0.5 -0.866 0.5 0 0) scale(${PUCK})`} class={cls}>
+                <image href={href} x={-L / 2} y={-L / 2} width={L} height={L} />
+              </g>
+            );
+            return (
+              <g class:list={['scene-node', 'is-puck', tone(s.tone)]} data-node={n.id} transform={transform} opacity={s.opacity.toFixed(3)}>
+                <ellipse class="obj-shadow" rx={g.base.rx * 1.25} ry={g.base.ry * 1.25} cy="4" fill={`url(#shadow-${uid})`} />
+                <g class="tok">
+                  <g class="tok-extrude">{Array.from({ length: g.T }, (_, k) => face(-k))}</g>
+                  {face(-g.T, 'tok-face')}
+                </g>
+                {labels}
+              </g>
+            );
+          }
           if (cubes) {
             const c = cube(size);
             const e = c.rw / 0.866;

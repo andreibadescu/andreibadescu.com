@@ -131,7 +131,7 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
                 it.tag === 'polygon' ? (
                   <polygon class={it.cls} points={it.points} fill={it.fill} display={it.visible ? undefined : 'none'} />
                 ) : (
-                  <path class={it.cls} d={it.d} transform={'transform' in it ? (it.transform as string | undefined) : undefined} fill="none" stroke={it.stroke} vector-effect={'transform' in it && it.transform ? 'non-scaling-stroke' : undefined} />
+                  <path class={it.cls} d={it.d} transform={it.transform} fill={it.fill ?? 'none'} stroke={it.stroke} stroke-width={'sw' in it ? (it.sw as number | undefined) : undefined} vector-effect={it.transform && it.cls === 'tok-glyph' ? 'non-scaling-stroke' : undefined} />
                 ),
               )}
             </g>

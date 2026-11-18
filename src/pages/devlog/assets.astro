@@ -34,7 +34,7 @@ const cards = Object.entries(ASSETS).map(([kind, def]) => ({ kind, def, fr: draw
                     it.tag === 'polygon' ? (
                       <polygon class={it.cls} points={it.points} fill={it.fill} display={it.visible ? undefined : 'none'} />
                     ) : (
-                      <path class={it.cls} d={it.d} fill="none" stroke={it.stroke} />
+                      <path class={it.cls} d={it.d} transform={it.transform} fill={it.fill} stroke={it.stroke} stroke-width={it.sw} />
                     ),
                   )}
                 </g>

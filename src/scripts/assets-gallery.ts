@@ -22,9 +22,10 @@ if (stages.length) {
         if (!it.visible) return void e.setAttribute('display', 'none');
         e.removeAttribute('display');
         if (it.points) e.setAttribute('points', it.points);
-        if (it.d) e.setAttribute('d', it.d);
-        if (it.tag === 'polygon') e.setAttribute('fill', it.fill);
-        else if (it.stroke) e.setAttribute('stroke', it.stroke);
+        if (it.d && !it.transform) e.setAttribute('d', it.d);
+        if (it.transform) e.setAttribute('transform', it.transform);
+        e.setAttribute('fill', it.fill);
+        if (it.stroke) e.setAttribute('stroke', it.stroke);
       });
       const sh = st.querySelector('.asset-shadow');
       sh?.setAttribute('rx', fr.shadow.rx.toFixed(1));

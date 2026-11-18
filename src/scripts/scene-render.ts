@@ -60,8 +60,8 @@ export function sceneRenderer(fig: HTMLElement, scene: Scene, theme: Theme) {
           const tf = 'transform' in it ? (it.transform as string | undefined) : undefined;
           if (it.d && !tf) e.setAttribute('d', it.d);
           if (tf) e.setAttribute('transform', tf);
-          if (it.tag === 'polygon') e.setAttribute('fill', it.fill);
-          else if (it.stroke) e.setAttribute('stroke', it.stroke);
+          if (it.tag === 'polygon' || it.fill !== 'none') e.setAttribute('fill', it.fill);
+          if (it.tag === 'path' && it.stroke) e.setAttribute('stroke', it.stroke);
         });
         const sh = el.querySelector('.tok-shadow');
         sh?.setAttribute('rx', fr.shadow.rx.toFixed(1));

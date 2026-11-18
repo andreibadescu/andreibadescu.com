@@ -6,7 +6,7 @@
 import type { Tone } from '../engine';
 
 export type V3 = [number, number, number];
-export type Item = { tag: 'polygon' | 'path'; cls: string; points?: string; d?: string; fill: string; stroke?: string; visible: boolean };
+export type Item = { tag: 'polygon' | 'path'; cls: string; points?: string; d?: string; fill: string; stroke?: string; visible: boolean; transform?: string; sw?: number };
 export type Face = { verts: V3[]; normal: V3; fill?: string; cls?: string };
 /** A part: faces, plus optional line markings drawn on it (always after its faces). */
 export type Part = { faces: Face[]; lines?: { pts: V3[]; closed?: boolean; stroke?: string; cls?: string }[]; base?: string; top?: string };

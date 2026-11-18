@@ -3,7 +3,8 @@
  * Sizes are in units of S, the object size; the floor is y = 0 and the object stands at the origin.
  */
 import type { Scene, Tone } from '../engine';
-import { box, circle, cylinder, type Face, type Item, mix, panel, type Part, render, TONE, type V3 } from './kit';
+import { GLYPHS } from './glyphs';
+import { box, circle, cylinder, type Face, type Item, mix, panel, type Part, render, shade, TONE, toScreen, type V3 } from './kit';
 
 export type AssetDef = {
   name: string;
@@ -16,7 +17,9 @@ export type AssetDef = {
   h: number;
   /** Panels and signs are built facing +z and turned to face the viewer. */
   faceViewer?: boolean;
-  parts: (S: number, t: number) => Part[];
+  /** Upright 3D version of an official Kubernetes icon glyph (its file name in public/devlog/icons/k8s). */
+  glyph?: string;
+  parts?: (S: number, t: number) => Part[];
 };
 
 const cube = (e: number, x = 0, z = 0, y = 0): Part => ({ faces: box(x, y, z, e, e, e) });
@@ -268,6 +271,27 @@ export const ASSETS: Record<string, AssetDef> = {
   },
 };
 
+
+// Objects with an official icon: its glyph, extruded into an upright 3D object facing you.
+ASSETS.service = { name: 'Service', what: 'A stable name and address in front of a changing set of pods.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'svc' };
+ASSETS.deployment = { name: 'Deployment', what: 'Keeps a set of identical pods running and rolls out new versions.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'deploy' };
+ASSETS.replicaset = { name: 'ReplicaSet', what: 'Makes sure exactly N copies of a pod exist.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'rs' };
+ASSETS.statefulset = { name: 'StatefulSet', what: 'Pods with stable names and their own storage, started in order.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'sts' };
+ASSETS.daemonset = { name: 'DaemonSet', what: 'One pod on every node (or every matching node).', motion: 'sway', r: 0.42, h: 1.02, glyph: 'ds' };
+ASSETS.job = { name: 'Job', what: 'Runs pods until a task completes, then stops.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'job' };
+ASSETS.cronjob = { name: 'CronJob', what: 'Creates Jobs on a schedule.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'cronjob' };
+ASSETS.node = { name: 'Node', what: 'A machine (VM or server) that runs pods; the kubelet lives here.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'node' };
+ASSETS.configmap = { name: 'ConfigMap', what: 'Plain configuration (files or key/values) for pods.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'cm' };
+ASSETS.secret = { name: 'Secret', what: 'Like a ConfigMap, for passwords, tokens and keys.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'secret' };
+ASSETS.pv = { name: 'PersistentVolume', what: 'A piece of storage in the cluster (a disk), with its own lifecycle.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'pv' };
+ASSETS.pvc = { name: 'PersistentVolumeClaim', what: 'A pod’s request for storage, bound to a PersistentVolume.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'pvc' };
+ASSETS.etcd = { name: 'etcd', what: 'The cluster’s database: every object you create is stored here.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'etcd' };
+ASSETS.controlplane = { name: 'Control plane', what: 'The API server, scheduler and controllers that run the cluster.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'control-plane' };
+ASSETS.ingress = { name: 'Ingress', what: 'HTTP routing from outside the cluster to Services.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'ing' };
+ASSETS.networkpolicy = { name: 'NetworkPolicy', what: 'A firewall for pods: which pods may talk to which, on which ports.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'netpol' };
+ASSETS.hpa = { name: 'HorizontalPodAutoscaler', what: 'Adds or removes pods to follow load (CPU, memory or custom metrics).', motion: 'sway', r: 0.42, h: 1.02, glyph: 'hpa' };
+ASSETS.user = { name: 'User or client', what: 'Whoever sends the requests: a person, a browser, another service.', motion: 'sway', r: 0.42, h: 1.02, glyph: 'user' };
+
 /** Which asset a Kubernetes icon name stands for. */
 export const ICON_TO_ASSET: Record<string, string> = {
   pod: 'pod', svc: 'service', deploy: 'deployment', rs: 'replicaset', sts: 'statefulset', ds: 'daemonset', job: 'job', cronjob: 'cronjob', node: 'node', ns: 'namespace',
@@ -279,7 +303,7 @@ export const assetOf = (n: { asset?: string; icon?: string }) => (n.asset && ASS
 export function drawAsset(kind: string, o: { S: number; yaw: number; tone: Tone; hop: number; t: number }): { items: Item[]; shadow: { rx: number; ry: number; opacity: number } } {
   const def = ASSETS[kind] ?? ASSETS.pod!;
   const color = TONE[o.tone] ?? TONE.default;
-  const items = render(def.parts(o.S, o.t), { yaw: (def.faceViewer ? Math.PI / 4 : 0) + o.yaw, lift: o.hop, color });
+  const items = def.glyph ? glyphItems(def.glyph, o.S, o.yaw, color, o.hop) : render(def.parts!(o.S, o.t), { yaw: (def.faceViewer ? Math.PI / 4 : 0) + o.yaw, lift: o.hop, color });
   const k = 1 - o.hop / 90;
   return { items, shadow: { rx: def.r * o.S * 1.3 * k, ry: def.r * o.S * 0.75 * k, opacity: Math.max(0.2, 1 - o.hop / 60) } };
 }
@@ -314,4 +338,42 @@ export function assetMotion(scene: Scene, nodeId: string, t: number, kind: strin
     }
   }
   return { yaw, hop };
+}
+
+/**
+ * An official glyph as an upright solid: the glyph plane stands on the floor facing the viewer (turned by yaw),
+ * and copies stepping back along its normal, darker, give it real thickness. Fixed count and order.
+ */
+function glyphItems(icon: string, S: number, yaw: number, color: string, hop: number): Item[] {
+  const g = GLYPHS[icon] ?? GLYPHS.pod!;
+  const [x0, y0, x1, y1] = g.box;
+  const s = (S * 0.95) / Math.max(x1 - x0, y1 - y0);
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  const a = Math.PI / 4 + yaw;
+  const pu = toScreen([Math.cos(a), 0, -Math.sin(a)]);
+  const pv = toScreen([0, -1, 0]);
+  const n: V3 = [Math.sin(a), 0, Math.cos(a)];
+  const centre: V3 = [0, ((y1 - y0) * s) / 2 + 4 + hop, 0];
+  const K = 9;
+  const depth = S * 0.17;
+  const items: Item[] = [];
+  for (let k = 0; k < K; k++) {
+    const z = -depth / 2 + (depth * k) / (K - 1);
+    const T = toScreen([centre[0] + n[0] * z, centre[1], centre[2] + n[2] * z]);
+    const front = k === K - 1;
+    const fill = front ? color : shade(color, 0.42 + (0.3 * k) / (K - 1));
+    for (const p of g.paths)
+      items.push({
+        tag: 'path',
+        cls: front ? 'g-front' : 'g-side',
+        d: p.d,
+        transform: `matrix(${(pu[0] * s).toFixed(4)} ${(pu[1] * s).toFixed(4)} ${(pv[0] * s).toFixed(4)} ${(pv[1] * s).toFixed(4)} ${T[0].toFixed(2)} ${T[1].toFixed(2)}) translate(${(-cx).toFixed(4)} ${(-cy).toFixed(4)}) matrix(${p.m.join(' ')})`,
+        fill: p.fill ? fill : 'none',
+        stroke: p.fill ? undefined : fill,
+        sw: p.fill ? undefined : p.sw,
+        visible: true,
+      });
+  }
+  return items;
 }

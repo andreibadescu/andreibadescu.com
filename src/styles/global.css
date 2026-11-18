@@ -761,6 +761,8 @@ html:not(.js) .scene-chapters li { margin-top: 0.8rem; }
 .a-line { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .a-thick { stroke-width: 2.6; }
 .a-round { stroke: none; }
+.g-front, .g-side { stroke-linejoin: round; stroke-linecap: round; }
+.g-front[fill='none'], .g-side[fill='none'] { fill: none; }
 .a-sheet { stroke: #9fb3dc; stroke-width: 1; }
 .a-text { stroke-width: 2.2; }
 .a-shackle { stroke-width: 4; }

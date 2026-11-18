@@ -228,8 +228,7 @@ The kubectl plugin is the day-to-day interface:
 <!-- terminal:rollout-canary -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="1000" poster="/media/terminals/rollout-canary.jpg" aria-label="Terminal recording: Recorded in my lab: a new image starts the canary. Argo Rollouts pauses at step 1 with 20% weight: one canary pod next to the stable ReplicaSet."><source src="/media/terminals/rollout-canary.webm" type="video/webm"><source src="/media/terminals/rollout-canary.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl argo rollouts set image shop shop=argoproj/rollouts-demo:yellow -n ro
-llouts-demo
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl argo rollouts set image shop shop=argoproj/rollouts-demo:yellow -n rollouts-demo
 rollout "shop" image updated
 $ kubectl argo rollouts get rollout shop -n rollouts-demo | head -32
 Name:            shop

@@ -13,7 +13,7 @@ import Base from '@/layouts/Base.astro';
 import Quiz from '@/components/Quiz.astro';
 import PostList from '@/components/PostList.astro';
 import { formatDate, getPosts, modified, type Post, postUrl, readingMinutes, relatedPosts, tagUrl } from '@/lib/devlog';
-import { photoFor } from '@/lib/photos';
+import { coverFor } from '@/lib/covers';
 import { authorSchema, blogRef, breadcrumbSchema } from '@/lib/schema';
 import { topicIcon } from '@/lib/topics';
 
@@ -30,8 +30,7 @@ const minutes = readingMinutes(post.body);
 const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
 const related = relatedPosts(post, all);
 const Icon = topicIcon(tags);
-const hero = photoFor(post.id);
-const short = (t: string, n = 48) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+const hero = coverFor(post.id);
 const toc = headings.filter((h) => h.depth === 2);
 const seriesPosts = series ? all.filter((p) => p.data.series?.name === series.name).sort((a, b) => a.data.series!.part - b.data.series!.part) : [];
 const url = new URL(postUrl(post), profile.url).href;
@@ -109,14 +108,9 @@ const schema = {
           </ul>
           {
             hero && (
-              <figure class="rise d-5 mt-10" data-print-hide>
-                <div class="hero-photo overflow-hidden rounded-2xl border border-line bg-surface">
-                  <Image src={hero.image} alt="" widths={[704, 1056, 1408]} sizes="(min-width: 768px) 44rem, 100vw" loading="eager" fetchpriority="high" class="aspect-[2/1] w-full object-cover" />
-                </div>
-                <figcaption class="mt-2 font-mono text-[10px] text-muted">
-                  Photo: <a href={hero.credit.source} class="hover:text-accent">{short(hero.credit.title)}</a> by {short(hero.credit.creator, 40)} · {hero.credit.license}
-                </figcaption>
-              </figure>
+              <div class="hero-cover rise d-5 mt-10 overflow-hidden rounded-2xl border border-line bg-surface" data-print-hide>
+                <Image src={hero} alt="" widths={[704, 1056, 1408]} sizes="(min-width: 768px) 44rem, 100vw" loading="eager" fetchpriority="high" class="aspect-[16/9] w-full object-cover" />
+              </div>
             )
           }
           {
@@ -197,9 +191,9 @@ const schema = {
             <p class="mt-4 font-semibold leading-tight">{profile.name}</p>
             <p class="mt-1 text-sm leading-snug text-dim">{profile.role}</p>
             <p class="mt-2 font-mono text-[10px] tracking-wider text-accent uppercase">{profile.award.name}</p>
-            <div class="mt-4 flex gap-2">
-              <a href={profile.links.linkedin} rel="me" aria-label="LinkedIn" class="btn btn-secondary h-9 w-9 px-0"><LinkedIn class="size-4" /></a>
-              <a href={profile.links.github} rel="me" aria-label="GitHub" class="btn btn-secondary h-9 w-9 px-0"><GitHub class="size-4" /></a>
+            <div class="mt-4 grid gap-2">
+              <a href={profile.links.linkedin} rel="me" class="social"><LinkedIn class="size-3.5" />LinkedIn</a>
+              <a href={profile.links.github} rel="me" class="social"><GitHub class="size-3.5" />GitHub</a>
             </div>
           </div>
           <div>
@@ -225,7 +219,7 @@ const schema = {
               <ol class="mt-4 space-y-2.5 border-l border-line text-sm">
                 {toc.map((h) => (
                   <li>
-                    <a data-nav-link href={`#${h.slug}`} class="toc-link -ml-px block border-l border-transparent pl-4 leading-snug text-dim hover:border-accent hover:text-ink">
+                    <a href={`#${h.slug}`} class="toc-link -ml-px block border-l border-transparent pl-4 leading-snug text-dim hover:border-accent hover:text-ink">
                       {h.text}
                     </a>
                   </li>

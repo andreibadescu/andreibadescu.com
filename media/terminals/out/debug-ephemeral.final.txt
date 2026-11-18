@@ -1,11 +1,7 @@
-$ kubectl -n shop debug -it $POD --image=busybox:1.36 --target=api -- sh -c 'sl
-eep 2; ps; ls /proc/1/root/etc/nginx/'
-Targeting container "api". If you don't see processes from this container it ma
-y be because the container runtime doesn't support this feature.
+$ kubectl -n shop debug -it $POD --image=busybox:1.36 --target=api -- sh -c 'sleep 2; ps; ls /proc/1/root/etc/nginx/'
+Targeting container "api". If you don't see processes from this container it may be because the container runtime doesn't support this feature.
 Defaulting debug container name to debugger-mrcqm.
-All commands and output from this session will be recorded in container logs, i
-ncluding credentials and sensitive information passed through the command promp
-t.
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
 If you don't see a command prompt, try pressing enter.
 PID   USER     TIME  COMMAND
     1 root      0:00 nginx: master process nginx -g daemon off;
@@ -21,6 +17,5 @@ PID   USER     TIME  COMMAND
   199 root      0:00 ps
 conf.d          fastcgi_params  modules         scgi_params
 fastcgi.conf    mime.types      nginx.conf      uwsgi_params
-Session ended, the ephemeral container will not be restarted but may be reattac
-hed using 'kubectl attach api-74cbf7b5c-cfstp -c debugger-mrcqm -n shop -i -t'
+Session ended, the ephemeral container will not be restarted but may be reattached using 'kubectl attach api-74cbf7b5c-cfstp -c debugger-mrcqm -n shop -i -t'
 if it is still running

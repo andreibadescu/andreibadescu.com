@@ -114,8 +114,7 @@ The defaults are from a different era:
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- ss -tno '( dport = :6379 )'
 State Recv-Q Send-Q Local Address:Port   Peer Address:Port
 ESTAB 0      0       10.244.2.142:59368 10.96.214.168:6379
-ESTAB 0      0       10.244.2.142:59376 10.96.214.168:6379 timer:(keepalive,50s
-ec,0)</code></pre></details>
+ESTAB 0      0       10.244.2.142:59376 10.96.214.168:6379 timer:(keepalive,50sec,0)</code></pre></details>
 <figcaption>Recorded in my lab: two idle connections to Redis. Only the one with SO_KEEPALIVE has a keepalive timer (next probe in 50 seconds); the other would stay silent forever.</figcaption>
 </figure>
 <!-- /terminal:keepalive-ss -->

@@ -48,7 +48,7 @@ E = [
     (None, 'two-layer-load-balancer-architecture', 'the gateway Service', None, None),
 ]
 
-NOISE = re.compile(r"^(Targeting container|Defaulting debug|All commands and output|If you don't see|mation passed|'t support this|Session ended, the ephemeral|cfstp -c|.* -c debugger-)")
+NOISE = re.compile(r"^(if it is still running$|Targeting container|Defaulting debug|All commands and output|If you don't see|mation passed|'t support this|Session ended, the ephemeral|cfstp -c|.* -c debugger-)")
 
 
 def figure(name, caption):

@@ -39,18 +39,14 @@ Anti-affinity says: don't schedule this pod into a topology domain (a node, a zo
 <!-- terminal:anti-affinity-pending -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="720" poster="/media/terminals/anti-affinity-pending.jpg" aria-label="Terminal recording: Recorded in my lab: four replicas that must not share a zone, on three zones. The fourth stays Pending: 3 nodes didn&#x27;t match the anti-affinity rules and the control plane is tainted."><source src="/media/terminals/anti-affinity-pending.webm" type="video/webm"><source src="/media/terminals/anti-affinity-pending.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop get pods -l app=zonal -o custom-columns=NAME:.metadata.name,S
-TATUS:.status.phase,NODE:.spec.nodeName
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop get pods -l app=zonal -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName
 NAME                     STATUS    NODE
 zonal-786849df77-drwpb   Running   devlog-worker3
 zonal-786849df77-nb544   Pending   &lt;none&gt;
 zonal-786849df77-xp77f   Running   devlog-worker
 zonal-786849df77-xzm2q   Running   devlog-worker2
-$ kubectl -n shop get events --field-selector reason=FailedScheduling -o custom
--columns=MESSAGE:.message | tail -1
-0/4 nodes are available: 1 node(s) had untolerated taint(s), 3 node(s) didn't m
-atch pod anti-affinity rules. preemption: 0/4 nodes are available: 1 Preemption
- is not helpful for scheduling, 3 No preemption victims found for incoming pod.</code></pre></details>
+$ kubectl -n shop get events --field-selector reason=FailedScheduling -o custom-columns=MESSAGE:.message | tail -1
+0/4 nodes are available: 1 node(s) had untolerated taint(s), 3 node(s) didn't match pod anti-affinity rules. preemption: 0/4 nodes are available: 1 Preemption is not helpful for scheduling, 3 No preemption victims found for incoming pod.</code></pre></details>
 <figcaption>Recorded in my lab: four replicas that must not share a zone, on three zones. The fourth stays Pending: 3 nodes didn't match the anti-affinity rules and the control plane is tainted.</figcaption>
 </figure>
 <!-- /terminal:anti-affinity-pending -->

@@ -45,8 +45,7 @@ When a container starts, the kubelet injects environment variables for **every S
 <!-- terminal:servicelinks-env -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" poster="/media/terminals/servicelinks-env.jpg" aria-label="Terminal recording: Recorded in my lab: 62 Services in a namespace means 62 sets of injected variables in every pod, and a Service called redis defines REDIS_PORT=tcp://…, which breaks apps that expect a port number."><source src="/media/terminals/servicelinks-env.webm" type="video/webm"><source src="/media/terminals/servicelinks-env.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n preview exec app -- sh -c 'env | grep -c _SERVICE_HOST'
-62
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n preview exec app -- sh -c 'env | grep -c _SERVICE_HOST'62
 $ kubectl -n preview exec app -- sh -c 'env | grep ^REDIS_PORT'
 REDIS_PORT=tcp://10.96.139.18:6379
 REDIS_PORT_6379_TCP_ADDR=10.96.139.18

@@ -21,9 +21,8 @@
     "media:explainers": "python3 media/explainers/build.py",
     "media:terminals": "media/terminals/render.sh && python3 media/terminals/embed.py",
     "media:screenshots": "node media/screenshots/capture.mjs && python3 media/screenshots/embed.py",
-    "media:photos": "node media/photos/fetch.mjs",
-    "media:photos:select": "node media/photos/select.mjs",
-    "media:explainers:video": "node media/explainers/export.mjs"
+    "media:explainers:video": "node media/explainers/export.mjs",
+    "media:covers": "node media/covers/build.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",

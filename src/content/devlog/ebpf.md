@@ -73,8 +73,7 @@ The hook decides what a program can see and do:
 <!-- terminal:bpftrace-exec -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="720" poster="/media/terminals/bpftrace-exec.jpg" aria-label="Terminal recording: Recorded on my lab VM: every new process on the node, live, from one tracepoint. The curl, nc and sleep processes are the demo frontend&#x27;s loop."><source src="/media/terminals/bpftrace-exec.webm" type="video/webm"><source src="/media/terminals/bpftrace-exec.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ colima ssh -- sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf(
-"%-8d %s\n", pid, comm); }'
+<details class="transcript"><summary>Transcript</summary><pre><code>$ colima ssh -- sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf("%-8d %s\n", pid, comm); }'
 Attaching 1 probe...
 49255    curl
 49256    curl

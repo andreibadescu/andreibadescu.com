@@ -42,9 +42,9 @@ A short topic, a colon, then what changed in plain words. Example: `Certificatio
 
 ## Media pipeline (devlog)
 
-- Visuals are generated from `media/` (see README → Media pipeline): explainers (`media/explainers/*.html` → `pnpm media:explainers`), real terminal recordings (VHS tapes against the kind lab → `pnpm media:terminals`), lab UI screenshots (`pnpm media:screenshots`), and Wikimedia Commons photos (`pnpm media:photos`, then `media:photos:select`).
+- Visuals are generated from `media/` (see README → Media pipeline): explainers (`media/explainers/*.html` → `pnpm media:explainers`), real terminal recordings (VHS tapes against the kind lab → `pnpm media:terminals`), lab UI screenshots (`pnpm media:screenshots`), and covers built from each post's own material (`pnpm media:covers`).
 - Never hand-write fake terminal output in posts. Record it in the lab, or leave it out.
-- Photos: only CC BY, CC0 or public domain (link previews are derivatives); every photo must appear in `src/data/photo-credits.json` and on `/devlog/credits`.
+- No stock or metaphor photos (bees for Cilium, etc.): covers must show the article's real material. Re-run `pnpm media:covers` after adding a screenshot, explainer or recording to a post.
 - Videos need `media-src 'self'` (in `public/_headers`); they play only while visible and never auto-play under reduced motion. SMIL animations (explainers, banners) are paused by `motion.ts` under reduced motion.
 - Explainer captions use `<li value="n">` so numbering survives hiding the other steps.
 

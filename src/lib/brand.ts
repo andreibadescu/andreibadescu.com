@@ -125,27 +125,44 @@ export const articleOgSvg = async ({ title, meta, background }: { title: string;
   while (lines.length > 3 && size > 48) lines = wrap((size -= 4));
   const lh = size * 1.18;
   const top = 290 - ((lines.length - 1) * lh) / 2;
-  // With a background photo: full-bleed photo, dark overlay, light text.
-  if (bg)
+  // With a cover: title on the left, the post's cover (its real screenshot, explainer or terminal) on the right.
+  if (bg) {
+    const narrow = (sz: number) => {
+      const out: string[] = [];
+      for (const word of title.split(' ')) {
+        const line = out.at(-1);
+        if (line !== undefined && parsed.sansBold.getAdvanceWidth(`${line} ${word}`, sz) <= 520) out[out.length - 1] = `${line} ${word}`;
+        else out.push(word);
+      }
+      return out;
+    };
+    let sz = 58;
+    let ls = narrow(sz);
+    while (ls.length > 4 && sz > 34) ls = narrow((sz -= 4));
+    const lh2 = sz * 1.16;
+    // Centre the title block between the meta line (y≈104) and the divider (y=480), never touching the meta line.
+    const top2 = Math.max(150 + sz * 0.8, 292 - ((ls.length - 1) * lh2) / 2 + sz * 0.35);
     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <clipPath id="avatar"><circle cx="102" cy="547" r="30"/></clipPath>
-    <linearGradient id="shade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0b1020" stop-opacity="0.92"/><stop offset="0.65" stop-color="#0b1020" stop-opacity="0.72"/><stop offset="1" stop-color="#0b1020" stop-opacity="0.35"/></linearGradient>
+    <clipPath id="cover"><rect x="640" y="150" width="500" height="281" rx="18"/></clipPath>
   </defs>
-  <image x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${bg}"/>
-  <rect width="1200" height="630" fill="url(#shade)"/>
+  <rect width="1200" height="630" fill="${C.paper}"/>
   <rect x="0" y="0" width="1200" height="8" fill="${C.accent}"/>
-  <text x="72" y="104" font-family="IBM Plex Mono" font-size="20" fill="#8fb0ff">// DEVLOG</text>
-  <text x="200" y="104" font-family="IBM Plex Mono" font-size="20" fill="#c9d1d9">${esc(meta.toUpperCase())}</text>
-  <text font-family="Inter" font-weight="600" font-size="${size}" letter-spacing="${(-size * 0.025).toFixed(1)}" fill="#ffffff">
-    ${lines.map((l, i) => `<tspan x="72" y="${(top + i * lh).toFixed(0)}">${esc(l)}</tspan>`).join('')}
+  <text x="72" y="104" font-family="IBM Plex Mono" font-size="20" fill="${C.accent}">// DEVLOG</text>
+  <text x="200" y="104" font-family="IBM Plex Mono" font-size="20" fill="${C.muted}">${esc(meta.toUpperCase())}</text>
+  <text font-family="Inter" font-weight="600" font-size="${sz}" letter-spacing="${(-sz * 0.025).toFixed(1)}" fill="${C.ink}">
+    ${ls.map((l, i) => `<tspan x="72" y="${(top2 + i * lh2).toFixed(0)}">${esc(l)}</tspan>`).join('')}
   </text>
-  <line x1="72" x2="1128" y1="480" y2="480" stroke="#ffffff" stroke-opacity="0.25"/>
+  <rect x="636" y="146" width="508" height="289" rx="21" fill="${C.line}"/>
+  <image x="640" y="150" width="500" height="281" clip-path="url(#cover)" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${bg}"/>
+  <line x1="72" x2="1128" y1="480" y2="480" stroke="${C.line}"/>
   <image x="72" y="517" width="60" height="60" clip-path="url(#avatar)" preserveAspectRatio="xMidYMid slice" xlink:href="data:image/jpeg;base64,${photo}"/>
-  <text x="150" y="541" font-family="Inter" font-weight="600" font-size="22" fill="#ffffff">${esc(profile.name)}</text>
-  <text x="150" y="571" font-family="Inter" font-size="19" fill="#c9d1d9">${esc(profile.role)} · ${esc(profile.award.name)}</text>
-  <text x="1128" y="556" text-anchor="end" font-family="IBM Plex Mono" font-size="18" fill="#8fb0ff">${esc(new URL(profile.url).hostname)}/devlog</text>
+  <text x="150" y="541" font-family="Inter" font-weight="600" font-size="22" fill="${C.ink}">${esc(profile.name)}</text>
+  <text x="150" y="571" font-family="Inter" font-size="19" fill="${C.dim}">${esc(profile.role)} · ${esc(profile.award.name)}</text>
+  <text x="1128" y="556" text-anchor="end" font-family="IBM Plex Mono" font-size="18" fill="${C.accent}">${esc(new URL(profile.url).hostname)}/devlog</text>
 </svg>`;
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
   <defs><clipPath id="avatar"><circle cx="102" cy="547" r="30"/></clipPath></defs>
   <rect width="1200" height="630" fill="${C.paper}"/>

@@ -99,11 +99,9 @@ Not everything speaks HTTP. For TCP protocols (a device protocol, Redis, SMTP, a
 <!-- terminal:raw-nc -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="540" poster="/media/terminals/raw-nc.jpg" aria-label="Terminal recording: Recorded in my lab: raw Redis commands with nc. PING answers +PONG, INFO returns the server section. No client library involved."><source src="/media/terminals/raw-nc.webm" type="video/webm"><source src="/media/terminals/raw-nc.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- sh -c "printf 'PING\r\n' | nc -w 2 redis 6379
-"
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- sh -c "printf 'PING\r\n' | nc -w 2 redis 6379"
 +PONG
-$ kubectl -n shop exec toolbox -- sh -c "printf 'INFO server\r\n' | nc -w 2 red
-is 6379 | head -5"
+$ kubectl -n shop exec toolbox -- sh -c "printf 'INFO server\r\n' | nc -w 2 redis 6379 | head -5"
 $626
 # Server
 redis_version:7.4.12

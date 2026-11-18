@@ -286,24 +286,27 @@ test('the sitemap carries last-modified dates for devlog posts', async ({ reques
 test('articles have a cover, a centred reading column and an "On this page" rail that tracks the section', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/devlog/graceful-termination');
-  await expect(page.locator('.hero-photo img')).toBeVisible();
+  await expect(page.locator('.hero-cover img')).toBeVisible();
   await expect(page.locator('header a[rel="author"]')).toHaveText('Andrei Badescu');
   await expect(page.locator('aside [data-read-left]')).toBeVisible();
   const box = (await page.locator('article').boundingBox())!;
   expect(Math.abs(box.x + box.width / 2 - 720)).toBeLessThan(8);
-  for (let i = 0; i < 20; i++) {
-    await page.mouse.wheel(0, 300);
-    await page.waitForTimeout(100);
-  }
-  await expect(page.locator('.toc-link[aria-current="true"]')).toHaveCount(1);
+  // Scroll like a reader until a section heading passes the middle of the screen.
+  await expect
+    .poll(async () => {
+      await page.mouse.wheel(0, 250);
+      await page.waitForTimeout(120);
+      return page.locator('.toc-link[aria-current="true"]').count();
+    }, { timeout: 15000 })
+    .toBe(1);
 });
 
-test('devlog cards show their photo, and every photo is credited', async ({ page }) => {
+test('devlog cards show their cover, and the credits page lists icons and logos', async ({ page }) => {
   await page.goto('/devlog');
   const cards = page.locator('main ol.border-t > li');
   expect(await cards.locator('img').count()).toBe(await cards.count());
   await page.goto('/devlog/credits');
-  expect(await page.locator('main li a[href*="commons.wikimedia.org"]').count()).toBeGreaterThan(20);
+  await expect(page.locator('main')).toContainText('Kubernetes Icons Set');
 });
 
 test('every article ends with a quiz that checks and scores answers', async ({ page }) => {

@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { formatDate, type Post, postUrl, readingMinutes } from '@/lib/devlog';
-import { photoFor } from '@/lib/photos';
+import { coverFor } from '@/lib/covers';
 import { topicIcon } from '@/lib/topics';
 
 interface Props {
@@ -17,7 +17,7 @@ const { posts, eager = false } = Astro.props;
   {
     posts.map((p, i) => {
       const Icon = topicIcon(p.data.tags);
-      const photo = photoFor(p.id);
+      const cover = coverFor(p.id);
       return (
       <li data-reveal class:list={['border-b border-line', `d-${(i % 3) + 1}`]}>
         <a href={postUrl(p)} class="group grid gap-x-8 gap-y-3 py-7 sm:grid-cols-[8rem_minmax(0,1fr)_13rem]">
@@ -36,9 +36,9 @@ const { posts, eager = false } = Astro.props;
             </p>
           </div>
           {
-            photo && (
-              <div class="order-first overflow-hidden rounded-xl border border-line bg-surface sm:order-none">
-                <Image src={photo.image} alt="" widths={[416, 640]} quality={60} sizes="(min-width: 640px) 13rem, calc(100vw - 3rem)" loading={eager && i === 0 ? 'eager' : 'lazy'} fetchpriority={eager && i === 0 ? 'high' : 'auto'} class="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+            cover && (
+              <div class="order-first self-start overflow-hidden rounded-xl border border-line bg-surface shadow-[0_8px_24px_-18px_rgb(23_29_43/0.45)] sm:order-none">
+                <Image src={cover} alt="" widths={[416, 640]} quality={70} sizes="(min-width: 640px) 13rem, calc(100vw - 3rem)" loading={eager && i === 0 ? 'eager' : 'lazy'} fetchpriority={eager && i === 0 ? 'high' : 'auto'} class="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
               </div>
             )
           }

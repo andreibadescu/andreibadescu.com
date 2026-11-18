@@ -1,5 +1,4 @@
-$ colima ssh -- sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf(
-"%-8d %s\n", pid, comm); }'
+$ colima ssh -- sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf("%-8d %s\n", pid, comm); }'
 Attaching 1 probe...
 49255    curl
 49256    curl

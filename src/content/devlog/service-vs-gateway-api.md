@@ -154,8 +154,7 @@ Every client calling `payments` inside the cluster now gets the 90/10 split, wit
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="450" poster="/media/terminals/endpointslices.jpg" aria-label="Terminal recording: Recorded in my lab: the EndpointSlice behind the api Service, listing the pod IPs it sends traffic to."><source src="/media/terminals/endpointslices.webm" type="video/webm"><source src="/media/terminals/endpointslices.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop get endpointslices -l kubernetes.io/service-name=api
-NAME        ADDRESSTYPE   PORTS   ENDPOINTS                                AGE
-api-wjkvg   IPv4          80      10.244.3.189,10.244.1.246,10.244.2.113   50m</code></pre></details>
+NAME        ADDRESSTYPE   PORTS   ENDPOINTS                                AGEapi-wjkvg   IPv4          80      10.244.3.189,10.244.1.246,10.244.2.113   50m</code></pre></details>
 <figcaption>Recorded in my lab: the EndpointSlice behind the api Service, listing the pod IPs it sends traffic to.</figcaption>
 </figure>
 <!-- /terminal:endpointslices -->

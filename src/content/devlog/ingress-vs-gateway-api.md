@@ -145,8 +145,7 @@ Everything that needed an annotation above is now **in the spec**: timeouts, wei
 <!-- terminal:httproute-status -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="540" poster="/media/terminals/httproute-status.jpg" aria-label="Terminal recording: Recorded in my lab with Cilium&#x27;s Gateway API: the route is Accepted by its Gateway, but ResolvedRefs is False with BackendNotFound, because the backend name has a typo."><source src="/media/terminals/httproute-status.webm" type="video/webm"><source src="/media/terminals/httproute-status.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop get httproute shop -o jsonpath='{range .status.parents[*].con
-ditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop get httproute shop -o jsonpath='{range .status.parents[*].conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
 Accepted=True Accepted
 ResolvedRefs=False BackendNotFound</code></pre></details>
 <figcaption>Recorded in my lab with Cilium's Gateway API: the route is Accepted by its Gateway, but ResolvedRefs is False with BackendNotFound, because the backend name has a typo.</figcaption>

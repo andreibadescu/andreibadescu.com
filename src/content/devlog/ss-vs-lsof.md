@@ -49,15 +49,10 @@ ss -ltnp
 <!-- terminal:ss-listen -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="600" poster="/media/terminals/ss-listen.jpg" aria-label="Terminal recording: Recorded in my lab: ss -ltn inside the api pod&#x27;s network namespace. nginx listens on port 80 for IPv4 and IPv6."><source src="/media/terminals/ss-listen.webm" type="video/webm"><source src="/media/terminals/ss-listen.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- sh -
-c 'sleep 2; ss -ltn'
-y be because the container runtime doesn't support this feature.
-ncluding credentials and sensitive information passed through the command promp
-t.
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- sh -c 'sleep 2; ss -ltn'
 State     Recv-Q    Send-Q       Local Address:Port       Peer Address:Port
 LISTEN    0         511                0.0.0.0:80              0.0.0.0:*
-LISTEN    0         511                   [::]:80                 [::]:*
-if it is still running</code></pre></details>
+LISTEN    0         511                   [::]:80                 [::]:*</code></pre></details>
 <figcaption>Recorded in my lab: ss -ltn inside the api pod's network namespace. nginx listens on port 80 for IPv4 and IPv6.</figcaption>
 </figure>
 <!-- /terminal:ss-listen -->

@@ -114,12 +114,10 @@ My process for an existing cluster:
 <!-- terminal:psa-dry-run -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="630" poster="/media/terminals/psa-dry-run.jpg" aria-label="Terminal recording: Recorded in my lab: a server-side dry run lists every pod that would violate restricted, before anything is enforced."><source src="/media/terminals/psa-dry-run.webm" type="video/webm"><source src="/media/terminals/psa-dry-run.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl label --dry-run=server --overwrite ns shop pod-security.kubernetes.io
-/enforce=restricted
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl label --dry-run=server --overwrite ns shop pod-security.kubernetes.io/enforce=restricted
 Warning: existing pods in namespace "shop" violate the new PodSecurity enforce
 level "restricted:latest"
-Warning: api-74cbf7b5c-cfstp (and 10 other pods): allowPrivilegeEscalation != f
-alse, unrestricted capabilities, runAsNonRoot != true, seccompProfile
+Warning: api-74cbf7b5c-cfstp (and 10 other pods): allowPrivilegeEscalation != false, unrestricted capabilities, runAsNonRoot != true, seccompProfile
 namespace/shop labeled (server dry run)</code></pre></details>
 <figcaption>Recorded in my lab: a server-side dry run lists every pod that would violate restricted, before anything is enforced.</figcaption>
 </figure>

@@ -1,5 +1,4 @@
-$ kubectl argo rollouts set image shop shop=argoproj/rollouts-demo:yellow -n ro
-llouts-demo
+$ kubectl argo rollouts set image shop shop=argoproj/rollouts-demo:yellow -n rollouts-demo
 rollout "shop" image updated
 $ kubectl argo rollouts get rollout shop -n rollouts-demo | head -32
 Name:            shop

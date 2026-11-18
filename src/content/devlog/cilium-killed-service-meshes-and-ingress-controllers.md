@@ -47,8 +47,7 @@ devlog-control-plane   Ready    control-plane   58m   v1.37.0
 devlog-worker          Ready    &lt;none&gt;          57m   v1.37.0
 devlog-worker2         Ready    &lt;none&gt;          57m   v1.37.0
 devlog-worker3         Ready    &lt;none&gt;          57m   v1.37.0
-$ cilium status | grep -E 'Cilium:|Operator:|Envoy|Hubble Relay|Cluster Pods'
- /¯¯\__/¯¯\    Cilium:             OK
+$ cilium status | grep -E 'Cilium:|Operator:|Envoy|Hubble Relay|Cluster Pods' /¯¯\__/¯¯\    Cilium:             OK
  \__/¯¯\__/    Operator:           OK
  /¯¯\__/¯¯\    Envoy DaemonSet:    OK
  \__/¯¯\__/    Hubble Relay:       OK

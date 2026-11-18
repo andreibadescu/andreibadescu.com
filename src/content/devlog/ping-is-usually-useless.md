@@ -85,7 +85,7 @@ Test what you actually need: **a TCP connection to the right port**, ideally fol
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="630" poster="/media/terminals/ping-vs-nc.jpg" aria-label="Terminal recording: Recorded in my lab: ping to a Service&#x27;s ClusterIP loses every packet, while nc to the real port connects at once. A ClusterIP answers on its ports, not to ICMP."><source src="/media/terminals/ping-vs-nc.webm" type="video/webm"><source src="/media/terminals/ping-vs-nc.mp4" type="video/mp4"></video></div>
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- ping -c 3 -W 1 redis
 PING redis.shop.svc.cluster.local (10.96.214.168) 56(84) bytes of data.
-&#10;--- redis.shop.svc.cluster.local ping statistics ---
+--- redis.shop.svc.cluster.local ping statistics ---
 3 packets transmitted, 0 received, 100% packet loss, time 2050ms
 &#10;command terminated with exit code 1
 $ kubectl -n shop exec toolbox -- nc -vz -w 3 redis 6379

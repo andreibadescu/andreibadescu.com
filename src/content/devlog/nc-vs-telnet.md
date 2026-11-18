@@ -55,8 +55,7 @@ Netcat reads stdin, writes it to a socket, and writes whatever comes back to std
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- nc -vz -w 3 redis 6379
 Connection to redis (10.96.214.168) 6379 port [tcp/redis] succeeded!
 $ kubectl -n shop exec toolbox -- nc -vz -w 3 api 81
-nc: connect to api (10.96.240.58) port 81 (tcp) timed out: Operation in progres
-s
+nc: connect to api (10.96.240.58) port 81 (tcp) timed out: Operation in progress
 command terminated with exit code 1
 $ kubectl -n shop exec toolbox -- nc -vz -w 3 10.20.0.9 5432
 nc: connect to 10.20.0.9 port 5432 (tcp) timed out: Operation in progress

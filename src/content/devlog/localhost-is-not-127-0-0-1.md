@@ -112,13 +112,11 @@ curl -6 http://localhost:9090/      # force IPv6
 ::1             DGRAM  localhost
 127.0.0.1       STREAM localhost
 127.0.0.1       DGRAM  localhost
-$ kubectl -n shop exec toolbox -- curl -6 -sS -m 3 http://localhost:9090/ -o /d
-ev/null
+$ kubectl -n shop exec toolbox -- curl -6 -sS -m 3 http://localhost:9090/ -o /dev/null
 curl: (7) Failed to connect to localhost:9090 after 0 ms: Could not connect to
 server
 command terminated with exit code 7
-$ kubectl -n shop exec toolbox -- curl -4 -sS -m 3 http://localhost:9090/ -o /d
-ev/null -w '%{http_code}\n'
+$ kubectl -n shop exec toolbox -- curl -4 -sS -m 3 http://localhost:9090/ -o /dev/null -w '%{http_code}\n'
 200</code></pre></details>
 <figcaption>Recorded in my lab: localhost resolves to ::1 first. A server bound to 127.0.0.1 refuses curl -6 and answers curl -4 with 200.</figcaption>
 </figure>

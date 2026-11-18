@@ -45,22 +45,12 @@ Same story with `gdb -p`, `dlv attach`, `py-spy dump` or even reading `/proc/1/e
 <!-- terminal:strace-profiles -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="900" poster="/media/terminals/strace-profiles.jpg" aria-label="Terminal recording: Recorded in my lab: the same strace, first with the baseline debug profile (no SYS_PTRACE: Operation not permitted), then with general (attached)."><source src="/media/terminals/strace-profiles.webm" type="video/webm"><source src="/media/terminals/strace-profiles.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=bas
-eline -- sh -c 'sleep 1; apk add -q strace; strace -p 1'
-y be because the container runtime doesn't support this feature.
-ncluding credentials and sensitive information passed through the command promp
-t.
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=baseline -- sh -c 'sleep 1; apk add -q strace; strace -p 1'
 strace: attach: ptrace(PTRACE_SEIZE, 1): Operation not permitted
-if it is still running
-$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=gen
-eral -- sh -c 'sleep 1; apk add -q strace; timeout 3 strace -p 1'
-y be because the container runtime doesn't support this feature.
-ncluding credentials and sensitive information passed through the command promp
-t.
+$ kubectl -n shop debug -it $POD --image=alpine:3.20 --target=api --profile=general -- sh -c 'sleep 1; apk add -q strace; timeout 3 strace -p 1'
 strace: Process 1 attached
 rt_sigsuspend([], 8strace: Process 1 detached
- &lt;detached ...&gt;
-if it is still running</code></pre></details>
+ &lt;detached ...&gt;</code></pre></details>
 <figcaption>Recorded in my lab: the same strace, first with the baseline debug profile (no SYS_PTRACE: Operation not permitted), then with general (attached).</figcaption>
 </figure>
 <!-- /terminal:strace-profiles -->

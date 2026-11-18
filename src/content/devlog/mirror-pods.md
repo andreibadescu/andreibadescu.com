@@ -73,8 +73,7 @@ To make static pods visible, the kubelet creates a **mirror pod** for each one i
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
 NAME                                  READY   STATUS    RESTARTS   AGE
 kube-apiserver-devlog-control-plane   1/1     Running   0          34m
-$ kubectl -n kube-system delete pod kube-apiserver-devlog-control-plane --wait=
-false
+$ kubectl -n kube-system delete pod kube-apiserver-devlog-control-plane --wait=false
 pod "kube-apiserver-devlog-control-plane" deleted from kube-system namespace
 $ kubectl -n kube-system get pod kube-apiserver-devlog-control-plane
 NAME                                  READY   STATUS        RESTARTS   AGE

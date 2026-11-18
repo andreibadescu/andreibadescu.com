@@ -41,28 +41,15 @@ Every container in a pod shares one network namespace. An **ephemeral container*
 <!-- terminal:tcpdump-pod -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/tcpdump-pod.jpg" aria-label="Terminal recording: Recorded in my lab: an ephemeral netshoot container shares the api pod&#x27;s network namespace, so tcpdump sees the frontend&#x27;s request arrive: SYN, SYN-ACK, ACK, then the HTTP request."><source src="/media/terminals/tcpdump-pod.webm" type="video/webm"><source src="/media/terminals/tcpdump-pod.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- tcpd
-ump -i eth0 -nn -c 6 tcp port 80
-y be because the container runtime doesn't support this feature.
-ncluding credentials and sensitive information passed through the command promp
-t.
-15:48:10.470031 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [S], seq 23042334
-27, win 64860, options [mss 1410,sackOK,TS val 4184520842 ecr 0,nop,wscale 7],
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=nicolaka/netshoot --target=api -- tcpdump -i eth0 -nn -c 6 tcp port 80
+15:48:10.470031 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [S], seq 2304233427, win 64860, options [mss 1410,sackOK,TS val 4184520842 ecr 0,nop,wscale 7],
 length 0
-15:48:10.470051 IP 10.244.2.113.80 &gt; 10.244.1.75.43090: Flags [S.], seq 2687177
-641, ack 2304233428, win 64308, options [mss 1410,sackOK,TS val 2740753734 ecr
+15:48:10.470051 IP 10.244.2.113.80 &gt; 10.244.1.75.43090: Flags [S.], seq 2687177641, ack 2304233428, win 64308, options [mss 1410,sackOK,TS val 2740753734 ecr
 4184520842,nop,wscale 7], length 0
-15:48:10.470173 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [.], ack 1, win 5
-07, options [nop,nop,TS val 4184520843 ecr 2740753734], length 0
-15:48:10.470240 IP 10.244.3.107.35136 &gt; 10.244.2.113.80: Flags [S], seq 3519400
-039, win 64860, options [mss 1410,sackOK,TS val 3715687679 ecr 0,nop,wscale 7],
- length 0
-15:48:10.470249 IP 10.244.2.113.80 &gt; 10.244.3.107.35136: Flags [S.], seq 198090
-3232, ack 3519400040, win 64308, options [mss 1410,sackOK,TS val 1939100308 ecr
- 3715687679,nop,wscale 7], length 0
-15:48:10.470300 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [P.], seq 1:68, a
-ck 1, win 507, options [nop,nop,TS val 4184520843 ecr 2740753734], length 67: H
-TTP: GET / HTTP/1.1
+15:48:10.470173 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [.], ack 1, win 507, options [nop,nop,TS val 4184520843 ecr 2740753734], length 0
+15:48:10.470240 IP 10.244.3.107.35136 &gt; 10.244.2.113.80: Flags [S], seq 3519400039, win 64860, options [mss 1410,sackOK,TS val 3715687679 ecr 0,nop,wscale 7], length 0
+15:48:10.470249 IP 10.244.2.113.80 &gt; 10.244.3.107.35136: Flags [S.], seq 1980903232, ack 3519400040, win 64308, options [mss 1410,sackOK,TS val 1939100308 ecr 3715687679,nop,wscale 7], length 0
+15:48:10.470300 IP 10.244.1.75.43090 &gt; 10.244.2.113.80: Flags [P.], seq 1:68, ack 1, win 507, options [nop,nop,TS val 4184520843 ecr 2740753734], length 67: HTTP: GET / HTTP/1.1
 6 packets captured
 24 packets received by filter
 0 packets dropped by kernel</code></pre></details>

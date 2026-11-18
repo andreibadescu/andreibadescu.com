@@ -294,7 +294,6 @@
 
 @keyframes ex-caption { from { opacity: 0; transform: translateY(8px); } }
 @keyframes ex-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes kenburns { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
 @keyframes quiz-pop { 40% { transform: scale(1.02); } }
 @keyframes quiz-shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
 @keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
@@ -307,8 +306,6 @@
 header:has(> nav) { view-transition-name: site-header; }
 .progress { view-transition-name: reading-progress; }
 
-/* Photo hero: a slow, barely-there zoom so the page feels alive. */
-.hero-photo img { animation: kenburns 26s ease-in-out infinite alternate; will-change: transform; }
 
 /* Quiz */
 .quiz-q { border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-paper); padding: 1.25rem; transition: border-color 300ms, box-shadow 300ms; }
@@ -330,6 +327,10 @@ header:has(> nav) { view-transition-name: site-header; }
 .quiz[data-done] .quiz-result { display: flex; animation: ex-caption 500ms ease both; }
 .quiz-score { font-weight: 600; color: var(--color-ink); }
 .quiz[data-done='perfect'] .quiz-score { color: #116329; }
+
+/* Author links in the article's left column */
+.social { display: inline-flex; align-items: center; gap: 0.55rem; border: 1px solid var(--color-line); border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.82rem; font-weight: 500; color: var(--color-dim); transition: border-color 200ms, color 200ms, background-color 200ms, transform 200ms; }
+.social:hover { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); transform: translateY(-1px); }
 
 /* Copy-link button states */
 [data-copy] .cl-done, [data-copy][data-state='copied'] .cl-idle { display: none; }

@@ -225,17 +225,13 @@ This is the part that changed my day-to-day the most. Instead of guessing, I ask
 <!-- terminal:hubble-drops -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/hubble-drops.jpg" aria-label="Terminal recording: Recorded in my lab: a policy only lets the frontend call the api. The toolbox pod&#x27;s curl times out (exit 28) and Hubble shows why: both identities, the port, and Policy denied DROPPED."><source src="/media/terminals/hubble-drops.webm" type="video/webm"><source src="/media/terminals/hubble-drops.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- curl -s -m 3 http://api/ ; echo "curl exit co
-de: $?"
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop exec toolbox -- curl -s -m 3 http://api/ ; echo "curl exit code: $?"
 command terminated with exit code 28
 curl exit code: 28
 $ hubble observe -n shop --verdict DROPPED --last 3
-Nov 18 15:09:29.064: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:
-80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)
-Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:
-80 (ID:28215) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
-Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:
-80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)</code></pre></details>
+Nov 18 15:09:29.064: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)
+Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:80 (ID:28215) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
+Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) &lt;&gt; shop/api-74cbf7b5c-sr6zn:80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)</code></pre></details>
 <figcaption>Recorded in my lab: a policy only lets the frontend call the api. The toolbox pod's curl times out (exit 28) and Hubble shows why: both identities, the port, and Policy denied DROPPED.</figcaption>
 </figure>
 <!-- /terminal:hubble-drops -->

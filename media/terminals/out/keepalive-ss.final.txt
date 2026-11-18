@@ -1,5 +1,4 @@
 $ kubectl -n shop exec toolbox -- ss -tno '( dport = :6379 )'
 State Recv-Q Send-Q Local Address:Port   Peer Address:Port
 ESTAB 0      0       10.244.2.142:59368 10.96.214.168:6379
-ESTAB 0      0       10.244.2.142:59376 10.96.214.168:6379 timer:(keepalive,50s
-ec,0)
+ESTAB 0      0       10.244.2.142:59376 10.96.214.168:6379 timer:(keepalive,50sec,0)

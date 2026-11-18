@@ -20,6 +20,18 @@ raw = pathlib.Path(f'media/terminals/out/{name}.txt').read_text()
 frames = [f for f in re.split(r'\n─{20,}\n', raw) if f.strip()]
 last = '\n'.join(l.rstrip() for l in frames[-1].splitlines())
 last = re.sub(r'\n+\$\s*$', '', last.strip('\n'))
+def unwrap(text):
+    # VHS wraps long lines at the terminal width: a line exactly as long as the longest one continues on the next.
+    lines = text.split('\n')
+    cols = max((len(l) for l in lines), default=0)
+    out = []
+    for l in lines:
+        if out and out[-1] is not None and len(out[-1][1]) == cols:
+            out[-1] = (out[-1][0], l, out[-1][2] + l)
+        else:
+            out.append((None, l, l))
+    return '\n'.join(x[2] for x in out)
+last = unwrap(last)
 pathlib.Path(f'media/terminals/out/{name}.final.txt').write_text(last + '\n')
 PY
 done

@@ -157,8 +157,7 @@ When the kubelet starts a pod, the chain looks like this:
 <!-- terminal:lsns-pod -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="660" poster="/media/terminals/lsns-pod.jpg" aria-label="Terminal recording: Recorded on a lab node: the nginx container has its own mnt, pid and cgroup namespaces, while net, uts and ipc belong to the pod&#x27;s pause process."><source src="/media/terminals/lsns-pod.webm" type="video/webm"><source src="/media/terminals/lsns-pod.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ docker exec devlog-worker sh -c 'lsns -p $(ps -eo pid,args | awk "/nginx: master/ {print \$1; exit}")'
-        NS TYPE   NPROCS   PID USER COMMAND
+<details class="transcript"><summary>Transcript</summary><pre><code>$ docker exec devlog-worker sh -c 'lsns -p $(ps -eo pid,args | awk "/nginx: master/ {print \$1; exit}")'        NS TYPE   NPROCS   PID USER COMMAND
 4026531837 user       66     1 root /sbin/init
 4026532689 time       66     1 root /sbin/init
 4026532845 net        11  1779 1001 /pause

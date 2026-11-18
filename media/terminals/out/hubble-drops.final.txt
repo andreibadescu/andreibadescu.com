@@ -1,11 +1,7 @@
-$ kubectl -n shop exec toolbox -- curl -s -m 3 http://api/ ; echo "curl exit co
-de: $?"
+$ kubectl -n shop exec toolbox -- curl -s -m 3 http://api/ ; echo "curl exit code: $?"
 command terminated with exit code 28
 curl exit code: 28
 $ hubble observe -n shop --verdict DROPPED --last 3
-Nov 18 15:09:29.064: shop/toolbox:38538 (ID:34730) <> shop/api-74cbf7b5c-sr6zn:
-80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)
-Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) <> shop/api-74cbf7b5c-sr6zn:
-80 (ID:28215) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
-Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) <> shop/api-74cbf7b5c-sr6zn:
-80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)
+Nov 18 15:09:29.064: shop/toolbox:38538 (ID:34730) <> shop/api-74cbf7b5c-sr6zn:80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)
+Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) <> shop/api-74cbf7b5c-sr6zn:80 (ID:28215) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
+Nov 18 15:09:30.088: shop/toolbox:38538 (ID:34730) <> shop/api-74cbf7b5c-sr6zn:80 (ID:28215) Policy denied DROPPED (TCP Flags: SYN)

@@ -1,7 +1,5 @@
-$ kubectl label --dry-run=server --overwrite ns shop pod-security.kubernetes.io
-/enforce=restricted
+$ kubectl label --dry-run=server --overwrite ns shop pod-security.kubernetes.io/enforce=restricted
 Warning: existing pods in namespace "shop" violate the new PodSecurity enforce
 level "restricted:latest"
-Warning: api-74cbf7b5c-cfstp (and 10 other pods): allowPrivilegeEscalation != f
-alse, unrestricted capabilities, runAsNonRoot != true, seccompProfile
+Warning: api-74cbf7b5c-cfstp (and 10 other pods): allowPrivilegeEscalation != false, unrestricted capabilities, runAsNonRoot != true, seccompProfile
 namespace/shop labeled (server dry run)

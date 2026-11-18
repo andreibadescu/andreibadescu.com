@@ -180,30 +180,22 @@ kubectl get deploy -A -o json | jq -r '.items[] | select(.spec.replicas == 1) | 
 <details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop get pdb
 NAME    MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
 redis   1               N/A               0                     70m
-$ kubectl drain $NODE --ignore-daemonsets --delete-emptydir-data --pod-selector
-=app=redis --timeout=15s
+$ kubectl drain $NODE --ignore-daemonsets --delete-emptydir-data --pod-selector=app=redis --timeout=15s
 node/devlog-worker2 cordoned
 evicting pod shop/redis-5d85cc97f8-787lv
-error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5
-s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
 evicting pod shop/redis-5d85cc97f8-787lv
-error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5
-s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
 evicting pod shop/redis-5d85cc97f8-787lv
-error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5
-s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
 evicting pod shop/redis-5d85cc97f8-787lv
-There are pending pods in node "devlog-worker2" when an error occurred: error w
-hen evicting pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 1
-5s
+There are pending pods in node "devlog-worker2" when an error occurred: error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s
 pod/redis-5d85cc97f8-787lv
 error: unable to drain node "devlog-worker2" due to error: error when evicting
-pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s, continuin
-g command...
+pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s, continuing command...
 There are pending nodes to be drained:
  devlog-worker2
-error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout rea
-ched: 15s</code></pre></details>
+error when evicting pods/"redis-5d85cc97f8-787lv" -n "shop": global timeout reached: 15s</code></pre></details>
 <figcaption>Recorded in my lab: a single-replica Redis with minAvailable: 1. Allowed disruptions is 0, so the drain retries the eviction every 5 seconds until it gives up.</figcaption>
 </figure>
 <!-- /terminal:pdb-drain -->

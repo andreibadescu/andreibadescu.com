@@ -41,11 +41,7 @@ An ephemeral container is a temporary container added to a running pod. It share
 <!-- terminal:debug-ephemeral -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/debug-ephemeral.jpg" aria-label="Terminal recording: Recorded in my lab: a busybox debug container targeting nginx sees its processes (the nginx master is PID 1) and its files through /proc/1/root."><source src="/media/terminals/debug-ephemeral.webm" type="video/webm"><source src="/media/terminals/debug-ephemeral.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=busybox:1.36 --target=api -- sh -c 'sl
-eep 2; ps; ls /proc/1/root/etc/nginx/'
-y be because the container runtime doesn't support this feature.
-ncluding credentials and sensitive information passed through the command promp
-t.
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl -n shop debug -it $POD --image=busybox:1.36 --target=api -- sh -c 'sleep 2; ps; ls /proc/1/root/etc/nginx/'
 PID   USER     TIME  COMMAND
     1 root      0:00 nginx: master process nginx -g daemon off;
    37 101       0:00 nginx: worker process
@@ -59,8 +55,7 @@ PID   USER     TIME  COMMAND
   186 root      0:00 sh -c sleep 2; ps; ls /proc/1/root/etc/nginx/
   199 root      0:00 ps
 conf.d          fastcgi_params  modules         scgi_params
-fastcgi.conf    mime.types      nginx.conf      uwsgi_params
-if it is still running</code></pre></details>
+fastcgi.conf    mime.types      nginx.conf      uwsgi_params</code></pre></details>
 <figcaption>Recorded in my lab: a busybox debug container targeting nginx sees its processes (the nginx master is PID 1) and its files through /proc/1/root.</figcaption>
 </figure>
 <!-- /terminal:debug-ephemeral -->

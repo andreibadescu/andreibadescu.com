@@ -67,10 +67,8 @@ etcd.yaml
 kube-apiserver.yaml
 kube-controller-manager.yaml
 kube-scheduler.yaml
-$ docker exec devlog-control-plane kubeadm certs check-expiration 2&gt;/dev/null |
- sed -n '3,22p'
-&#10;CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFICATE
- AUTHORITY   EXTERNALLY MANAGED
+$ docker exec devlog-control-plane kubeadm certs check-expiration 2&gt;/dev/null | sed -n '3,22p'
+&#10;CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFICATE AUTHORITY   EXTERNALLY MANAGED
 admin.conf                 Nov 18, 2027 14:09 UTC   364d            ca
              no
 apiserver                  Nov 18, 2027 14:09 UTC   364d            ca
@@ -87,8 +85,7 @@ etcd-peer                  Nov 18, 2027 14:09 UTC   364d            etcd-ca
              no
 etcd-server                Nov 18, 2027 14:09 UTC   364d            etcd-ca
              no
-front-proxy-client         Nov 18, 2027 14:09 UTC   364d            front-proxy
--ca          no
+front-proxy-client         Nov 18, 2027 14:09 UTC   364d            front-proxy-ca          no
 scheduler.conf             Nov 18, 2027 14:09 UTC   364d            ca</code></pre></details>
 <figcaption>Recorded in my lab, on the kind control-plane node: the static pod manifests and kubeadm's certificate expiry table.</figcaption>
 </figure>

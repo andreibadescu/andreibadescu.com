@@ -1,5 +1,4 @@
-$ kubectl create deploy web --image=nginx:1.27 --replicas=3 --dry-run=client -o
- yaml | head -16
+$ kubectl create deploy web --image=nginx:1.27 --replicas=3 --dry-run=client -o yaml | head -16
 apiVersion: apps/v1
 kind: Deployment
 metadata:

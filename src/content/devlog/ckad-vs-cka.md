@@ -75,8 +75,7 @@ There's a lot of overlap: maybe half the skills are the same. CKAD tasks are sho
 <!-- terminal:kubectl-dry-run -->
 <figure class="video">
 <div class="video-scroll"><video data-autoplay muted loop playsinline controls preload="none" width="1280" height="780" poster="/media/terminals/kubectl-dry-run.jpg" aria-label="Terminal recording: Recorded in my lab: generating a Deployment skeleton instead of typing YAML from memory."><source src="/media/terminals/kubectl-dry-run.webm" type="video/webm"><source src="/media/terminals/kubectl-dry-run.mp4" type="video/mp4"></video></div>
-<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl create deploy web --image=nginx:1.27 --replicas=3 --dry-run=client -o
- yaml | head -16
+<details class="transcript"><summary>Transcript</summary><pre><code>$ kubectl create deploy web --image=nginx:1.27 --replicas=3 --dry-run=client -o yaml | head -16
 apiVersion: apps/v1
 kind: Deployment
 metadata:

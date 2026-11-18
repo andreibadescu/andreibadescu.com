@@ -227,12 +227,20 @@ document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((quiz) => {
   const left = document.querySelector<HTMLElement>('[data-read-left]');
   const article = document.querySelector<HTMLElement>('.prose');
   const native = CSS.supports('animation-timeline: scroll()');
+  // "On this page": the current section is the last heading that has passed 30% of the viewport.
+  const toc = [...document.querySelectorAll<HTMLAnchorElement>('.toc-link')];
+  const heads = toc.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   let ticking = false;
   const paint = () => {
     ticking = false;
     const doc = document.documentElement;
     const page = Math.min(1, doc.scrollTop / Math.max(1, doc.scrollHeight - innerHeight));
     if (bar && !native) bar.style.transform = `scaleX(${page})`;
+    if (toc.length) {
+      let current = -1;
+      heads.forEach((h, i) => h && h.getBoundingClientRect().top < innerHeight * 0.3 && (current = i));
+      toc.forEach((a, i) => a.setAttribute('aria-current', String(i === current)));
+    }
     if (article && (meter || left)) {
       const r = article.getBoundingClientRect();
       const read = Math.min(1, Math.max(0, (innerHeight * 0.4 - r.top) / r.height));
@@ -240,7 +248,7 @@ document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((quiz) => {
       if (left) left.textContent = String(Math.max(0, Math.ceil(Number(left.dataset.minutes) * (1 - read))));
     }
   };
-  if (bar || meter) {
+  if (bar || meter || toc.length) {
     addEventListener('scroll', () => ticking || ((ticking = true), requestAnimationFrame(paint)), { passive: true });
     paint();
   }

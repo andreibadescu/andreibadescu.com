@@ -1,7 +1,8 @@
 // Plays <Scene> figures: one clock, a frame loop that asks the engine for the exact state at time t, and
 // controls to play, scrub anywhere, jump to any chapter (gliding there), use the keyboard or swipe.
 import { chapterAt, type Scene, settleAt, stateAt } from '@/scenes/engine';
-import { fmtTime, packetPoint, polyPoints, project, type Theme, wirePoints } from '@/scenes/render';
+import { fmtTime, metricsOf, packetPoint, polyPoints, project, type Theme, wirePoints } from '@/scenes/render';
+import { type TokenKind, tokenFrame, tokenMotion } from '@/scenes/token3d';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const glide = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
@@ -59,6 +60,32 @@ document.querySelectorAll<HTMLElement>('[data-scene]').forEach((fig) => {
       }
       setText(el.querySelector('[data-label]'), v.label);
       setText(el.querySelector('[data-sub]'), v.sub);
+      // 3D symbols: recompute faces, lighting and the glyph decal for this moment
+      const kind = el.dataset.token as TokenKind | undefined;
+      if (kind) {
+        const mo = tokenMotion(scene, id, t, kind);
+        const fr = tokenFrame(kind, (n.size ?? 56) * metricsOf(theme).scale, mo.theta, v.tone, mo.hop);
+        const polys = el.querySelectorAll('.tok3d > polygon');
+        fr.faces.forEach((f, i) => {
+          const p = polys[i];
+          if (!p) return;
+          if (f.visible) {
+            p.removeAttribute('display');
+            p.setAttribute('points', f.points);
+            p.setAttribute('fill', f.fill);
+          } else p.setAttribute('display', 'none');
+        });
+        const glyph = el.querySelector('.tok-glyph');
+        if (glyph) {
+          glyph.setAttribute('transform', fr.glyph.transform);
+          if (fr.glyph.visible) glyph.removeAttribute('display');
+          else glyph.setAttribute('display', 'none');
+        }
+        const sh = el.querySelector('.tok-shadow');
+        sh?.setAttribute('rx', fr.shadow.rx.toFixed(1));
+        sh?.setAttribute('ry', fr.shadow.ry.toFixed(1));
+        sh?.setAttribute('opacity', fr.shadow.opacity.toFixed(2));
+      }
     }
     for (const el of zoneLabels) {
       const v = s.nodes[el.dataset.zoneLabel!]!;

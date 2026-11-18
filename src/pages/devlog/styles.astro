@@ -8,11 +8,9 @@ import Base from '@/layouts/Base.astro';
 import type { Theme } from '@/scenes/render';
 
 const styles: { theme: Theme; name: string; note: string }[] = [
-  { theme: 'day-badge', name: 'A. Standing symbols', note: 'Each Kubernetes symbol stands upright as a thick 3D badge, with its shadow on the platform.' },
-  { theme: 'day-puck', name: 'B. Symbols on the floor', note: 'Each symbol lies on the platform as a thick puck, painted in perspective like the floor.' },
-  { theme: 'day-float', name: 'C. Floating symbols', note: 'Each symbol hovers above a ring on the platform and bobs gently; its shadow breathes with it.' },
-  { theme: 'day-stand', name: 'D. Symbols on stands', note: 'Each symbol stands on a small round pedestal, like a piece on a board.' },
-  { theme: 'iso-day', name: 'Earlier: daylight cubes', note: 'The previous version with cubes, for comparison.' },
+  { theme: 'day-coin', name: 'A. 3D symbols, standing', note: 'The Kubernetes heptagon built as a real 3D object: lit faces, thickness, the resource glyph on its face. Each one sways gently, spins in when it appears and flips when its state changes.' },
+  { theme: 'day-turn', name: 'B. 3D symbols, lying and turning', note: 'The same 3D symbols lying on the platform like tokens on a board, turning slowly, and hopping with a spin when their state changes.' },
+  { theme: 'day-badge', name: 'Earlier: standing badges', note: 'The previous attempt (flat icons with a stacked edge), for comparison.' },
 ]
 ---
 
@@ -20,8 +18,8 @@ const styles: { theme: Theme; name: string; note: string }[] = [
   <Nav devlog />
   <main id="main" class="mx-auto max-w-4xl px-6 pt-32 pb-24 sm:pt-40">
     <p class="eyebrow">Style comparison</p>
-    <h1 class="rise-lcp display mt-4 text-4xl">Daylight, with 3D Kubernetes symbols</h1>
-    <p class="mt-4 text-dim">The daylight palette with the Kubernetes symbols themselves made 3D, four ways (A–D), then the cube version for comparison. The same scene in each. Each one plays, scrubs and jumps to any chapter the same way: try dragging the timeline, clicking a chapter, the arrow keys or swiping on a phone.</p>
+    <h1 class="rise-lcp display mt-4 text-4xl">Real 3D Kubernetes symbols</h1>
+    <p class="mt-4 text-dim">The Kubernetes symbol rebuilt as a real 3D object and animated, in the daylight style, two ways (A and B), then the earlier attempt. The same scene in each. Each one plays, scrubs and jumps to any chapter the same way: try dragging the timeline, clicking a chapter, the arrow keys or swiping on a phone.</p>
     {
       styles.map((s) => (
         <section class="mt-16">

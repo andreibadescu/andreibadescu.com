@@ -578,6 +578,11 @@ html:not(.js) .scene-chapters li { margin-top: 0.8rem; }
 .scene[data-palette='day'] .scene-chapters li.is-current button { color: var(--color-ink); }
 
 
+/* ───── Real 3D Kubernetes symbols (src/scenes/token3d.ts) ───── */
+.scene[data-3d] .tok3d polygon { stroke: rgb(255 255 255 / 55%); stroke-width: 1; stroke-linejoin: round; }
+.scene[data-3d] .tok3d polygon:first-child, .scene[data-3d] .tok3d polygon:nth-child(2) { stroke: #ffffff; stroke-width: 2.2; }
+.scene[data-3d] .tok-glyph { fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ───── Kubernetes symbols as 3D objects (day-badge / day-puck / day-float / day-stand) ───── */
 .scene[data-3d] .tok-extrude { filter: brightness(0.5) saturate(1.25); }
 .scene[data-3d] .tok { transition: filter 400ms; }

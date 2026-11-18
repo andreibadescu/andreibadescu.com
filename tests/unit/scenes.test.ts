@@ -24,7 +24,7 @@ describe('scenes', () => {
         });
         expect(s.chapters[0]!.at).toBe(0);
       });
-      for (const theme of [...new Set<Theme>([DEFAULT_THEME, 'day-badge', 'day-puck', 'day-float', 'day-stand'])])
+      for (const theme of [...new Set<Theme>([DEFAULT_THEME, 'day-coin', 'day-turn', 'day-badge'])])
         it(`has a clean layout in the ${theme} style at every chapter`, () => {
           const issues = checkTimes(s).flatMap((t) => checkLayout(s, theme, t).map((i) => `t=${t.toFixed(1)}s ${i}`));
           expect(issues).toEqual([]);

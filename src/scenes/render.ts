@@ -1,18 +1,18 @@
 import { along, edgeDistance, type Pt, type Scene, type SceneLink, type SceneState, trimEnds } from './engine';
 
-export type Theme = 'day-badge' | 'day-puck' | 'day-float' | 'day-stand' | 'iso-deep' | 'iso-dusk' | 'iso-day' | 'iso-neon' | 'isoblue' | 'flat' | 'iso' | 'sketch' | 'blueprint';
+export type Theme = 'day-coin' | 'day-turn' | 'day-badge' | 'day-puck' | 'day-float' | 'day-stand' | 'iso-deep' | 'iso-dusk' | 'iso-day' | 'iso-neon' | 'isoblue' | 'flat' | 'iso' | 'sketch' | 'blueprint';
 /** The isometric variations with real 3D objects (cubes on platforms); they differ only in palette. */
 export const VARIANTS: Theme[] = ['iso-deep', 'iso-dusk', 'iso-day', 'iso-neon'];
 /** Daylight variations where the Kubernetes symbols themselves are 3D objects. */
-export const BADGES: Theme[] = ['day-badge', 'day-puck', 'day-float', 'day-stand'];
+export const BADGES: Theme[] = ['day-coin', 'day-turn', 'day-badge', 'day-puck', 'day-float', 'day-stand'];
 export const THEMES: Theme[] = [...BADGES, ...VARIANTS, 'isoblue', 'flat', 'iso', 'sketch', 'blueprint'];
 /** The site's scene style (one of the variations, until Andrei picks). */
-export const DEFAULT_THEME: Theme = 'day-badge';
+export const DEFAULT_THEME: Theme = 'day-coin';
 
 /** A theme is a projection (flat or isometric) plus a palette (light, sketch or blueprint). */
 export const projectionOf = (t: Theme) => (t === 'iso' || t === 'isoblue' || VARIANTS.includes(t) || BADGES.includes(t) ? 'iso' : 'flat');
 export const paletteOf = (t: Theme) => (BADGES.includes(t) ? 'day' : VARIANTS.includes(t) ? t.slice(4) : t === 'sketch' ? 'sketch' : t === 'blueprint' || t === 'isoblue' ? 'blueprint' : 'light');
-export type Objects = 'card' | 'cube' | 'badge' | 'puck' | 'float' | 'stand';
+export type Objects = 'card' | 'cube' | 'badge' | 'puck' | 'float' | 'stand' | 'coin' | 'turn';
 /** How pods and services are drawn: round cards, cubes, or the Kubernetes symbol itself as a 3D object. */
 export const objectsOf = (t: Theme): Objects => (BADGES.includes(t) ? (t.slice(4) as Objects) : VARIANTS.includes(t) ? 'cube' : 'card');
 export const solid = (t: Theme) => objectsOf(t) !== 'card';
@@ -128,6 +128,18 @@ export const shape3d = (t: Theme, S: number) => {
   if (o === 'cube') {
     const c = cube(S);
     return { I: c.icon, body: { cx: 0, cy: -c.H / 2, r: Math.max(c.rw, (c.H + 2 * c.rh) / 2) }, right: { x: c.lx, y: c.ly }, below: { x: 0, y: c.rh + m.label + 8 }, base: { rx: c.rw, ry: c.rh, rhombus: true } };
+  }
+  if (o === 'coin') {
+    // a real 3D symbol standing upright (src/scenes/token3d.ts)
+    const R = S * 0.56;
+    const cy = -(R * 0.95 + 4);
+    return { I: S, body: { cx: 0, cy, r: R + 8 }, right: { x: R + 18, y: cy - 4 }, below: { x: 0, y: R * 0.36 + m.label + 10 }, base: { rx: R * 0.95, ry: R * 0.36, rhombus: false } };
+  }
+  if (o === 'turn') {
+    // a real 3D symbol lying on the floor, turning slowly
+    const R = S * 0.56;
+    const d = S * 0.24;
+    return { I: S, body: { cx: 0, cy: -d / 2, r: 1.225 * R }, right: { x: 1.225 * R + 12, y: -d - 2 }, below: { x: 0, y: 0.707 * R + d + m.label }, base: { rx: 1.1 * R, ry: 0.64 * R, rhombus: false } };
   }
   if (o === 'puck') {
     const L = S * 1.05;

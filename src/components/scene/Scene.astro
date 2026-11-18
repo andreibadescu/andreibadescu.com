@@ -6,6 +6,7 @@
  */
 import { chapterAt, poolSize, posterTime, radius, stateAt } from '@/scenes/engine';
 import { scenes } from '@/scenes';
+import { GLYPHS, tokenFrame, tokenMotion } from '@/scenes/token3d';
 import { cube, DEFAULT_THEME, fmtTime, labelSpot, PUCK, metricsOf, objectsOf, packetPoint, paletteOf, planeTransform, platform, polyPoints, project, projectionOf, shape3d, solid, type Theme, wirePoints } from '@/scenes/render';
 
 interface Props {
@@ -123,6 +124,22 @@ const things = scene.nodes.filter((n) => n.shape !== 'zone').sort((a, b) => dept
             </>
           );
           const href = `/devlog/icons/k8s/${n.icon}.svg`;
+          if (kind === 'coin' || kind === 'turn') {
+            const mo = tokenMotion(scene, n.id, t0, kind);
+            const fr = tokenFrame(kind, size, mo.theta, s.tone, mo.hop);
+            return (
+              <g class:list={['scene-node', 'is-token', tone(s.tone)]} data-node={n.id} data-token={kind} data-glyph={n.icon} transform={transform} opacity={s.opacity.toFixed(3)}>
+                <ellipse class="tok-shadow" rx={fr.shadow.rx.toFixed(1)} ry={fr.shadow.ry.toFixed(1)} opacity={fr.shadow.opacity.toFixed(2)} fill={`url(#shadow-${uid})`} />
+                <g class="tok3d">
+                  {fr.faces.map((f) => (
+                    <polygon points={f.points} fill={f.fill} display={f.visible ? undefined : 'none'} />
+                  ))}
+                  <path class="tok-glyph" d={GLYPHS[n.icon ?? ''] ?? GLYPHS.default} transform={fr.glyph.transform} display={fr.glyph.visible ? undefined : 'none'} vector-effect="non-scaling-stroke" />
+                </g>
+                {labels}
+              </g>
+            );
+          }
           if (kind === 'badge' || kind === 'float' || kind === 'stand') {
             const g = shape3d(theme, size) as ReturnType<typeof shape3d> & { H?: number; P?: number; ry?: number; T?: number };
             const I = g.I;

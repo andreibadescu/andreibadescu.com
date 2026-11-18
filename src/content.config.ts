@@ -9,6 +9,8 @@ const devlog = defineCollection({
     title: z.string(),
     description: z.string().max(220),
     date: z.coerce.date(),
+    /** Set when a post is meaningfully revised; shown on the page and used for dateModified and the sitemap. */
+    updated: z.coerce.date().optional(),
     tags: z.array(z.string()).min(1),
     series: z.object({ name: z.string(), part: z.number().int().positive() }).optional(),
   }),

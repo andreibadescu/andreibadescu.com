@@ -9,18 +9,21 @@ Draw the path of a request into almost any production Kubernetes cluster and you
 
 It's not redundancy. The two layers do different jobs.
 
-```text
-client
-  │  TCP
-  ▼
-L4 load balancer (Azure Load Balancer, AWS NLB)   ← stable IP, TCP/UDP, cheap, very fast
-  │  TCP
-  ▼
-L7 proxies in the cluster (Envoy, NGINX, HAProxy) ← TLS, hosts, paths, retries, auth
-  │  HTTP / gRPC
-  ▼
-Service → application pods
-```
+<figure class="flow" data-reveal aria-label="Clients connect to an L4 cloud load balancer, which forwards TCP to L7 proxies in the cluster, which route HTTP and gRPC requests to Services and pods">
+<div class="flow-row">
+<div class="flow-node">Clients<small>browsers · APIs · devices</small></div>
+<div class="flow-edge" aria-hidden="true"><i></i><em>TCP</em></div>
+<div class="flow-node is-accent">L4 load balancer<small>Azure LB · AWS NLB · stable IP</small></div>
+<div class="flow-edge" aria-hidden="true"><i></i><em>TCP</em></div>
+<div class="flow-node is-accent">L7 proxies<small>Envoy · NGINX · TLS · routing</small></div>
+<div class="flow-edge" aria-hidden="true"><i></i><em>HTTP / gRPC</em></div>
+<div class="flow-col">
+<div class="flow-node">Service A<small>pods</small></div>
+<div class="flow-node">Service B<small>pods</small></div>
+</div>
+</div>
+<figcaption>Layer 1 gives a stable address and raw TCP at scale; layer 2 understands requests.</figcaption>
+</figure>
 
 ## Layer 1: the L4 load balancer
 

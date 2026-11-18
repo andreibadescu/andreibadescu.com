@@ -24,7 +24,7 @@ Andrei Badescu's DevOps portfolio, used to market him for senior DevOps, platfor
 
 **Only true and public.** Content comes from the public LinkedIn profile and public GitHub. Never invent roles, numbers, clients, quotes or skills. Nothing from internal systems, tickets, logs or customer data, even if it is on this machine. When in doubt, leave it out and ask.
 
-**Devlog.** Articles in `src/content/devlog/` are Andrei's own writing. Profile facts still come only from `src/data/profile.ts`; don't add new claims about employers, customers or numbers to articles without asking, and never use anything from internal systems. Keep technical statements checkable, link related posts with `/devlog/<slug>`, and avoid Markdown table alignment (it renders as a `style` attribute). `pnpm test` checks slugs, internal links, series numbering and table alignment.
+**Devlog.** Articles in `src/content/devlog/` are Andrei's own writing. Profile facts still come only from `src/data/profile.ts`; don't add new claims about employers, customers or numbers to articles without asking, and never use anything from internal systems. Keep technical statements checkable, link related posts with `/devlog/<slug>`, and avoid Markdown table alignment (it renders as a `style` attribute). `pnpm test` checks slugs, internal links, series numbering and table alignment. Diagrams and charts follow the patterns in README → Devlog.
 
 **Little JavaScript.** No UI framework. `src/scripts/motion.ts` is the only script; it adds classes, numbers and CSS variables to HTML that is already complete, so the page must read fine without it (an e2e test checks this). Reach for HTML and CSS first (`popover`, `<details>`, CSS animations); extend `motion.ts` only when CSS cannot do it.
 

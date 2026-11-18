@@ -9,6 +9,8 @@ export const profileSchema = (p: Profile, imageUrl: string) => {
     '@id': `${p.url}/#page`,
     url: p.url,
     name: `${p.name} – ${p.role}`,
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', '@id': `${p.url}/#website`, name: p.siteTitle, url: p.url, inLanguage: 'en' },
     mainEntity: {
       '@type': 'Person',
       '@id': `${p.url}/#person`,
@@ -35,3 +37,24 @@ export const profileSchema = (p: Profile, imageUrl: string) => {
     },
   };
 };
+
+type Crumb = { name: string; path: string };
+
+/** schema.org BreadcrumbList for a trail of pages, home first. */
+export const breadcrumbSchema = (base: string, crumbs: Crumb[]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.path, base).href })),
+});
+
+/** The author as a reference to the Person described on the home page, with enough detail to stand alone. */
+export const authorSchema = (p: Profile) => ({
+  '@type': 'Person',
+  '@id': `${p.url}/#person`,
+  name: p.name,
+  url: p.url,
+  jobTitle: p.role,
+  sameAs: [p.links.linkedin, p.links.github],
+});
+
+/** The devlog as a schema.org Blog. */
+export const blogRef = (p: Profile) => ({ '@type': 'Blog', '@id': `${p.url}/devlog#blog`, name: `${p.name} – Devlog`, url: `${p.url}/devlog` });

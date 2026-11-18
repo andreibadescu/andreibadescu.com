@@ -10,7 +10,10 @@ import LinkedIn from '@/components/icons/LinkedIn.astro';
 import Nav from '@/components/Nav.astro';
 import { profile } from '@/data/profile';
 import Base from '@/layouts/Base.astro';
-import { formatDate, getPosts, type Post, postUrl, readingMinutes, tagUrl } from '@/lib/devlog';
+import PostList from '@/components/PostList.astro';
+import { formatDate, getPosts, modified, type Post, postUrl, readingMinutes, relatedPosts, tagUrl } from '@/lib/devlog';
+import { authorSchema, blogRef, breadcrumbSchema } from '@/lib/schema';
+import { topicIcon } from '@/lib/topics';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
@@ -20,37 +23,70 @@ export const getStaticPaths = (async () => {
 const { post, newer, older, all } = Astro.props as { post: Post; newer?: Post; older?: Post; all: Post[] };
 const { Content, headings } = await render(post);
 const { title, description, date, tags, series } = post.data;
+const updated = modified(post);
+const minutes = readingMinutes(post.body);
+const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const related = relatedPosts(post, all);
+const Icon = topicIcon(tags);
 const toc = headings.filter((h) => h.depth === 2);
 const seriesPosts = series ? all.filter((p) => p.data.series?.name === series.name).sort((a, b) => a.data.series!.part - b.data.series!.part) : [];
 const url = new URL(postUrl(post), profile.url).href;
 const image = `${postUrl(post)}.png`;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Devlog', path: '/devlog' },
+  { name: title, path: postUrl(post) },
+];
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: title,
-  description,
-  datePublished: date.toISOString(),
-  url,
-  mainEntityOfPage: url,
-  image: new URL(image, profile.url).href,
-  keywords: tags.join(', '),
-  author: { '@type': 'Person', '@id': `${profile.url}/#person`, name: profile.name, url: profile.url },
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${url}#article`,
+      headline: title,
+      description,
+      datePublished: date.toISOString(),
+      dateModified: updated.toISOString(),
+      url,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+      image: { '@type': 'ImageObject', url: new URL(image, profile.url).href, width: 1200, height: 630 },
+      keywords: tags,
+      articleSection: tags[0],
+      wordCount: words,
+      timeRequired: `PT${minutes}M`,
+      inLanguage: 'en',
+      author: authorSchema(profile),
+      publisher: { '@id': `${profile.url}/#person` },
+      isPartOf: blogRef(profile),
+    },
+    breadcrumbSchema(profile.url, crumbs),
+  ],
 };
 ---
 
-<Base title={`${title} – ${profile.name}`} description={description} path={postUrl(post)} image={image} imageAlt={title} schema={schema} article={{ published: date, tags }}>
+<Base title={`${title} – ${profile.name}`} description={description} path={postUrl(post)} image={image} imageAlt={title} schema={schema} article={{ published: date, modified: updated, tags, minutes }}>
   <Nav devlog />
   <main id="main" class="mx-auto max-w-6xl px-6 pt-32 pb-24 sm:pt-40">
     <div class="grid gap-14 lg:grid-cols-[minmax(0,1fr)_15rem]">
       <article class="min-w-0">
         <header id="top" class="max-w-3xl">
-          <a href="/devlog" class="inline-flex items-center gap-2 font-mono text-[11px] text-muted hover:text-accent" data-print-hide><ArrowLeft class="size-3.5" aria-hidden="true" />Devlog</a>
-          <p class="mt-8 font-mono text-[11px] text-muted">
-            <time datetime={date.toISOString()}>{formatDate(date)}</time> · {readingMinutes(post.body)} min read
-          </p>
-          <h1 class="display mt-4 text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.06] text-balance">{title}</h1>
-          <p class="mt-5 text-lg leading-relaxed text-pretty text-dim">{description}</p>
-          <ul class="mt-6 flex flex-wrap gap-2" aria-label="Tags">
+          <nav aria-label="Breadcrumb" class="breadcrumbs rise" data-print-hide>
+            <ol>
+              <li><a href="/">Home</a></li>
+              <li><a href="/devlog">Devlog</a></li>
+              <li><a href={tagUrl(tags[0]!)}>{tags[0]}</a></li>
+            </ol>
+          </nav>
+          <div class="rise d-1 mt-8 flex items-center gap-3 font-mono text-[11px] text-muted">
+            <span class="topic-icon" aria-hidden="true"><Icon class="size-4" stroke-width="1.75" /></span>
+            <p>
+              <time datetime={date.toISOString()}>{formatDate(date)}</time>
+              {updated > date && <span> · Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></span>} · {minutes} min read
+            </p>
+          </div>
+          <h1 class="rise d-2 display mt-5 text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.06] text-balance">{title}</h1>
+          <p class="rise d-3 mt-5 text-lg leading-relaxed text-pretty text-dim">{description}</p>
+          <ul class="rise d-4 mt-6 flex flex-wrap gap-2" aria-label="Tags">
             {
               tags.map((t) => (
                 <li>
@@ -95,6 +131,17 @@ const schema = {
               <a href={profile.links.github} rel="me" aria-label="GitHub" class="btn btn-secondary w-11 px-0"><GitHub class="size-4" /></a>
             </div>
           </div>
+
+          {
+            related.length > 0 && (
+              <section aria-labelledby="related-title" class="mt-14" data-print-hide>
+                <h2 id="related-title" class="eyebrow">Keep reading</h2>
+                <div class="mt-4">
+                  <PostList posts={related} />
+                </div>
+              </section>
+            )
+          }
 
           <nav aria-label="More posts" class="mt-10 grid gap-4 sm:grid-cols-2" data-print-hide>
             {

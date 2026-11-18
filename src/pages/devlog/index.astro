@@ -5,19 +5,48 @@ import Nav from '@/components/Nav.astro';
 import PostList from '@/components/PostList.astro';
 import { profile } from '@/data/profile';
 import Base from '@/layouts/Base.astro';
-import { getPosts, tagsOf, tagUrl } from '@/lib/devlog';
+import { getPosts, modified, postUrl, tagsOf, tagUrl } from '@/lib/devlog';
+import { authorSchema, blogRef, breadcrumbSchema } from '@/lib/schema';
 
 const posts = await getPosts();
 const tags = tagsOf(posts);
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
-const description = 'Articles on Kubernetes, Linux, networking, cloud and the certifications behind them, by Andrei Badescu.';
+const description = `${posts.length} in-depth articles on Kubernetes, Linux, networking, observability, SRE and cloud platforms, from a Senior DevOps Engineer and Golden Kubestronaut.`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      ...blogRef(profile),
+      description,
+      inLanguage: 'en',
+      author: authorSchema(profile),
+      blogPost: posts.map((p) => ({
+        '@type': 'BlogPosting',
+        headline: p.data.title,
+        url: new URL(postUrl(p), profile.url).href,
+        datePublished: p.data.date.toISOString(),
+        dateModified: modified(p).toISOString(),
+        keywords: p.data.tags,
+      })),
+    },
+    breadcrumbSchema(profile.url, [
+      { name: 'Home', path: '/' },
+      { name: 'Devlog', path: '/devlog' },
+    ]),
+  ],
+};
 ---
 
-<Base title={`Devlog – ${profile.name}`} description={description} path="/devlog">
+<Base title={`DevOps & Kubernetes Devlog – ${profile.name}`} description={description} path="/devlog" schema={schema}>
   <Nav devlog />
   <main id="main">
     <header id="top" class="mx-auto max-w-6xl px-6 pt-36 pb-12 sm:pt-44">
-      <p class="rise eyebrow">Devlog</p>
+      <nav aria-label="Breadcrumb" class="breadcrumbs rise">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-current="page">Devlog</li>
+        </ol>
+      </nav>
       <h1 class="rise d-1 display mt-6 max-w-3xl text-[clamp(2.6rem,6vw,4.5rem)] leading-[1.02]">Notes from <span class="em">production.</span></h1>
       <p class="rise d-2 mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-dim">
         Kubernetes, Linux, networking and cloud: the things I keep explaining, debugging and relearning, written down once. {posts.length} posts so far.

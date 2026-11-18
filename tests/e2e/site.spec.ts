@@ -193,6 +193,9 @@ test.describe('devlog', () => {
       const res = await page.goto(href);
       expect(res?.status(), href).toBe(200);
       await expect(page.locator('h1'), href).toHaveCount(1);
+      // SEO tags must be in the head: stray markup before <html> pushes them into the body.
+      await expect(page.locator('head meta[name="description"]'), href).toHaveCount(1);
+      await expect(page.locator('head link[rel="canonical"]'), href).toHaveAttribute('href', `https://andreibadescu.com${href}`);
       await expect(page.locator('.prose h2').first(), href).toBeVisible();
       expect(await page.locator('meta[property="og:image"]').getAttribute('content'), href).toContain(`${href}.png`);
     }
@@ -204,7 +207,11 @@ test.describe('devlog', () => {
     await expect(page.locator('.prose pre code .token').first()).toBeVisible();
     await expect(page.locator('header nav a[href="/#expertise"]')).toHaveCount(1);
     const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
-    expect(data['@type']).toBe('BlogPosting');
+    const types = data['@graph'].map((n: { '@type': string }) => n['@type']);
+    expect(types).toEqual(['BlogPosting', 'BreadcrumbList']);
+    expect(data['@graph'][0].author.name).toBe('Andrei Badescu');
+    await expect(page.locator('nav[aria-label="Breadcrumb"] a[href="/devlog"]')).toHaveCount(1);
+    await expect(page.locator('#related-title')).toBeVisible();
   });
 
   test('tag pages, the RSS feed and the article preview images are served', async ({ page, request }) => {
@@ -217,4 +224,30 @@ test.describe('devlog', () => {
     const png = await request.get('/devlog/graceful-termination.png');
     expect(png.headers()['content-type']).toContain('image/png');
   });
+});
+
+test.describe('devlog graphics', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('diagrams reveal and their arrows animate once in view', async ({ page }) => {
+    await page.goto('/devlog/opentelemetry-from-zero-to-production');
+    const figure = page.locator('figure.flow').first();
+    await figure.scrollIntoViewIfNeeded();
+    await expect(figure).toHaveClass(/is-in/);
+    await expect(figure.locator('.flow-node').first()).toHaveCSS('opacity', '1', { timeout: 3000 });
+    expect(await figure.locator('.flow-edge i').first().evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('running');
+  });
+});
+
+test('under reduced motion, diagrams are complete and the toolkit is a plain list', async ({ page }) => {
+  await page.goto('/devlog/opentelemetry-from-zero-to-production');
+  await expect(page.locator('figure.flow .flow-node').first()).toHaveCSS('opacity', '1');
+  await page.goto('/');
+  await expect(page.locator('.marquee-track[aria-hidden="true"]')).toBeHidden();
+  await expect(page.locator('.marquee-track').first()).toHaveCSS('animation-name', 'none');
+});
+
+test('the sitemap carries last-modified dates for devlog posts', async ({ request }) => {
+  const xml = await (await request.get('/sitemap-0.xml')).text();
+  expect(xml).toMatch(/<loc>https:\/\/andreibadescu\.com\/devlog\/cluster-api<\/loc><lastmod>2026-10-10/);
 });

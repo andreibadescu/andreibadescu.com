@@ -106,6 +106,9 @@ Long-running workers (video processing, big batch messages) may need minutes. Be
 
 ## How I test it
 
+The metric to watch is the error side of your SLI; see [SRE without the buzzwords](/devlog/sre-slos-error-budgets-and-incidents) for why every dropped request counts against the error budget.
+
+
 Run a load generator (`hey`, `k6`, `vegeta`) against the Service, roll the Deployment a few times, and count non-2xx responses. The target is zero. Then do the same while draining a node. It takes ten minutes and finds these problems before customers do.
 
 ## The short version

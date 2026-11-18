@@ -36,6 +36,10 @@ Articles live in `src/content/devlog/`, one Markdown file per post; the file nam
 
 The index (`/devlog`), tag pages, RSS feed (`/devlog/rss.xml`), each article's link-preview image (`/devlog/<slug>.png`, from `articleOgSvg` in `src/lib/brand.ts`) and the four latest posts on the home page are all generated from those files. Code blocks are highlighted by Prism, which uses classes; don't use column alignment in Markdown tables, because it renders as a `style` attribute that the CSP build check rejects.
 
+**Diagrams** are plain HTML inside the Markdown: a `<figure class="flow" data-reveal>` with `.flow-row`, `.flow-node` (`is-accent`, `is-dashed`), `.flow-col`, `.flow-group` (with a `<b>` title) and `.flow-edge` (`<i></i>` for the moving dot, optional `<em>` label). Keep each figure free of blank lines so Markdown passes it through untouched. Charts are inline SVG inside `<figure class="chart" data-reveal>`, using presentation attributes and `.chart-series` groups; never `style` attributes. Both animate only when scrolled into view and are static under reduced motion. Each post gets a topic icon from `src/lib/topics.ts` and up to three related posts by shared tags.
+
+**SEO**: each article emits a `BlogPosting` + `BreadcrumbList` graph, the index a `Blog` with every post, tag pages a `CollectionPage`; the sitemap gets `lastmod` from each post's `updated` or `date` (see `astro.config.mjs`). Add `updated: YYYY-MM-DD` to a post's frontmatter when you revise it meaningfully.
+
 The articles are written in Andrei's voice. Some include illustrative anecdotes that are his to edit; the technical content was checked against public sources in November 2026.
 
 ## Changing the content

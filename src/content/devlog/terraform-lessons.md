@@ -123,7 +123,7 @@ Exit code 2 opens a ticket or posts to the team channel. Fix drift by updating c
 
 ## 9. Know where to stop
 
-I use Terraform for **cloud infrastructure**: networks, clusters, databases, identities, DNS, the GitOps bootstrap. I don't use it for what runs **inside** Kubernetes: application manifests, Helm releases for apps, CRDs. That's GitOps territory (Argo CD), which reconciles continuously instead of only when someone runs apply. The Terraform/GitOps boundary is one of the best decisions I've made on platform work.
+I use Terraform for **cloud infrastructure**: networks, clusters, databases, identities, DNS, the GitOps bootstrap. I don't use it for what runs **inside** Kubernetes: application manifests, Helm releases for apps, CRDs. That's GitOps territory (Argo CD), which reconciles continuously instead of only when someone runs apply. Self-service cloud resources for app teams fit the same model with [Crossplane](/devlog/crossplane-v2), and fleets of clusters with [Cluster API](/devlog/cluster-api). The Terraform/GitOps boundary is one of the best decisions I've made on platform work.
 
 ## A note on licensing
 

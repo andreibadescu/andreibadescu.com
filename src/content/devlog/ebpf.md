@@ -70,7 +70,7 @@ Run `bpftool prog list` on a node with Cilium and you'll see dozens of programs.
 - **Cilium**: CNI, NetworkPolicy, kube-proxy replacement, load balancing, Gateway API, transparent encryption. I wrote about how far that goes in [Cilium killed service meshes and ingress controllers](/devlog/cilium-killed-service-meshes-and-ingress-controllers).
 - **Hubble**: flow visibility on top of Cilium. Every connection, every drop, with the policy that caused it.
 - **Tetragon** and **Falco**: runtime security, watching process execution, file access and network calls, and blocking with LSM hooks.
-- **Profilers and APM agents**: continuous CPU profiling without instrumenting the code.
+- **Profilers and APM agents**: continuous CPU profiling without instrumenting the code, feeding the same pipelines I describe in [OpenTelemetry from zero to production](/devlog/opentelemetry-from-zero-to-production).
 
 ## Limits worth knowing
 

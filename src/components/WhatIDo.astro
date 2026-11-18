@@ -43,9 +43,14 @@ const icons = [Boxes, GitBranch, Terminal, Activity, ShieldCheck, Workflow, Wren
 
     <div data-reveal class="mt-8 border-t border-line pt-8">
       <h3 class="eyebrow">My everyday toolkit</h3>
-      <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tools">
-        {profile.toolkit.map((t) => <li class="chip">{t}</li>)}
-      </ul>
+      <div class="marquee mt-5">
+        <ul class="marquee-track" aria-label="Tools">
+          {profile.toolkit.map((t) => <li class="chip bg-paper">{t}</li>)}
+        </ul>
+        <ul class="marquee-track" aria-hidden="true">
+          {profile.toolkit.map((t) => <li class="chip bg-paper">{t}</li>)}
+        </ul>
+      </div>
     </div>
   </div>
 </section>

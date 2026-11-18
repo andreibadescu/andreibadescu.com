@@ -22,3 +22,15 @@ export const tagsOf = (posts: Post[]) => {
   for (const p of posts) for (const t of p.data.tags) map.set(t, [...(map.get(t) ?? []), p]);
   return [...map].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
 };
+
+export const modified = (p: Post) => p.data.updated ?? p.data.date;
+
+/** Up to `count` posts sharing the most tags with `post` (series siblings excluded), newest first on ties. */
+export const relatedPosts = (post: Post, all: Post[], count = 3) =>
+  all
+    .filter((p) => p.id !== post.id && (!post.data.series || p.data.series?.name !== post.data.series.name))
+    .map((p) => ({ p, score: p.data.tags.filter((t) => post.data.tags.includes(t)).length }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || b.p.data.date.valueOf() - a.p.data.date.valueOf())
+    .slice(0, count)
+    .map((x) => x.p);

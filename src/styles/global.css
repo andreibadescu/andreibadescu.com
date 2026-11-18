@@ -180,6 +180,83 @@
   .token.deleted { color: #b91c1c; }
 }
 
+/* Diagrams in articles: plain HTML boxes and arrows written in the Markdown, so the text stays real text.
+   A dot travels along each arrow once the figure scrolls into view; it is decoration only. */
+@layer components {
+  .flow { margin-block: 2.25em; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); padding: 1.4rem 1.1rem 1rem; }
+  .flow > figcaption { margin-top: 1rem; font-size: 0.85rem; line-height: 1.55; color: var(--color-muted); text-align: center; }
+  .flow-row { display: flex; align-items: stretch; justify-content: center; }
+  .flow-row + .flow-row { margin-top: 0.75rem; }
+  .flow-node { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; border: 1px solid var(--color-line-strong); border-radius: 8px; background: var(--color-paper); padding: 0.65rem 0.7rem; text-align: center; font-family: var(--font-display); font-size: 0.9rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--color-ink); overflow-wrap: anywhere; }
+  .flow-node small { display: block; font-family: var(--font-mono); font-size: 0.64rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--color-muted); }
+  .flow-node.is-accent { border-color: var(--color-accent); background: var(--color-accent-soft); }
+  .flow-node.is-dashed { border-style: dashed; background: transparent; }
+  .flow-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; }
+  .flow-group { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; border: 1px dashed var(--color-line-strong); border-radius: 10px; padding: 1.7rem 0.6rem 0.6rem; }
+  .flow-group > b { position: absolute; top: 0.5rem; left: 0.7rem; font-family: var(--font-mono); font-size: 0.6rem; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+  .flow-edge { position: relative; flex: 0 0 4.75rem; align-self: center; height: 2.6rem; }
+  .flow-edge::before { content: ''; position: absolute; left: 0.3rem; right: 0.45rem; top: 50%; height: 2px; margin-top: -1px; background: var(--color-line-strong); }
+  .flow-edge::after { content: ''; position: absolute; right: 0.2rem; top: 50%; margin-top: -5px; border: 5px solid transparent; border-left: 7px solid var(--color-line-strong); border-right: 0; }
+  .flow-edge em { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-family: var(--font-mono); font-size: 0.58rem; font-style: normal; line-height: 1; white-space: nowrap; color: var(--color-muted); }
+  .flow-edge i { --travel: 3.6rem; position: absolute; left: 0.3rem; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 999px; background: var(--color-accent); opacity: 0; }
+  /* Arrows without a label can be short, leaving room for the boxes. */
+  .flow-edge:not(:has(em)) { flex-basis: 2.4rem; }
+  .flow-edge:not(:has(em)) i { --travel: 1.3rem; }
+  @media (max-width: 639px) {
+    .flow-row { flex-direction: column; }
+    .flow-node, .flow-col, .flow-group { flex: 0 0 auto; }
+    .flow-edge { flex: 0 0 2.6rem; align-self: stretch; height: auto; }
+    .flow-edge::before { left: 50%; right: auto; top: 0.3rem; bottom: 0.45rem; width: 2px; height: auto; margin: 0 0 0 -1px; }
+    .flow-edge::after { left: 50%; right: auto; top: auto; bottom: 0.2rem; margin: 0 0 0 -5px; border: 5px solid transparent; border-top: 7px solid var(--color-line-strong); border-bottom: 0; }
+    .flow-edge em { left: calc(50% + 0.6rem); top: 50%; transform: translateY(-50%); }
+    .flow-edge i { left: 50%; top: 0.3rem; margin: 0 0 0 -3.5px; }
+  }
+
+  /* A chart drawn as inline SVG with presentation attributes and classes (no style attributes). */
+  .chart { margin-block: 2.25em; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); padding: 1.25rem; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-mono); }
+  .chart > figcaption { margin-top: 0.9rem; font-size: 0.85rem; line-height: 1.55; color: var(--color-muted); text-align: center; }
+
+  /* Topic glyph next to devlog posts. */
+  .topic-icon { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-accent-soft); color: var(--color-accent); }
+
+  /* Toolkit marquee: two copies of the list slide left; the copy is hidden from assistive tech. */
+  .marquee { display: flex; gap: 0.5rem; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .marquee-track { display: flex; flex: none; gap: 0.5rem; min-width: 100%; animation: marquee 60s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  .breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.7rem; color: var(--color-muted); }
+  .breadcrumbs li + li::before { content: '/'; margin-right: 0.4rem; color: var(--color-line-strong); }
+  .breadcrumbs a:hover { color: var(--color-accent); }
+}
+
+@keyframes marquee { to { transform: translateX(calc(-100% - 0.5rem)); } }
+@keyframes flow-x {
+  0% { transform: translateX(0); opacity: 0; }
+  15%, 80% { opacity: 1; }
+  100% { transform: translateX(var(--travel)); opacity: 0; }
+}
+@keyframes flow-y {
+  0% { transform: translateY(0); opacity: 0; }
+  15%, 80% { opacity: 1; }
+  100% { transform: translateY(1.6rem); opacity: 0; }
+}
+.flow-edge i { animation: flow-x 2.4s linear infinite paused; }
+.flow-row > .flow-edge:nth-child(4) i { animation-delay: 0.6s; }
+.flow-row > .flow-edge:nth-child(6) i { animation-delay: 1.2s; }
+.flow-row > .flow-edge:nth-child(8) i { animation-delay: 1.8s; }
+.flow.is-in .flow-edge i { animation-play-state: running; }
+@media (max-width: 639px) { .flow-edge i { animation-name: flow-y; } }
+/* Nodes come in one after another when the figure is revealed. */
+.js .flow[data-reveal] .flow-node, .js .chart[data-reveal] .chart-series { opacity: 0; transform: translateY(8px); transition: opacity 500ms var(--ease-out-expo), transform 600ms var(--ease-out-expo); }
+.js .flow[data-reveal].is-in .flow-node, .js .chart[data-reveal].is-in .chart-series { opacity: 1; transform: none; }
+.js .flow[data-reveal] .flow-row > :nth-child(3) .flow-node, .js .flow[data-reveal] .flow-row > .flow-node:nth-child(3) { transition-delay: 150ms; }
+.js .flow[data-reveal] .flow-row > :nth-child(5) .flow-node, .js .flow[data-reveal] .flow-row > .flow-node:nth-child(5) { transition-delay: 300ms; }
+.js .flow[data-reveal] .flow-row > :nth-child(7) .flow-node, .js .flow[data-reveal] .flow-row > .flow-node:nth-child(7) { transition-delay: 450ms; }
+.js .flow[data-reveal] .flow-row > :nth-child(9) .flow-node, .js .flow[data-reveal] .flow-row > .flow-node:nth-child(9) { transition-delay: 600ms; }
+.js .chart[data-reveal] .chart-series:nth-of-type(2) { transition-delay: 200ms; }
+.js .chart[data-reveal] .chart-series:nth-of-type(3) { transition-delay: 400ms; }
+
 @keyframes rise {
   from { opacity: 0.01; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
@@ -206,11 +283,18 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js [data-reveal] { opacity: 1; transform: none; }
+  .js .flow[data-reveal] .flow-node, .js .chart[data-reveal] .chart-series { opacity: 1; transform: none; }
+  .marquee { flex-wrap: wrap; mask-image: none; }
+  .marquee-track { flex-wrap: wrap; min-width: 0; }
+  .marquee-track[aria-hidden='true'] { display: none; }
 }
 @media print {
   @page { margin: 14mm 14mm 16mm; }
   html { font-size: 10.5pt; color-scheme: light; }
   [data-print-hide] { display: none !important; }
+  .marquee-track[aria-hidden='true'] { display: none !important; }
+  .marquee, .marquee-track { flex-wrap: wrap; mask-image: none; animation: none !important; }
+  .flow .flow-node, .chart .chart-series { opacity: 1 !important; transform: none !important; }
   .js [data-reveal], [data-reveal] { opacity: 1 !important; transform: none !important; }
   section { padding-block: 0.6rem !important; }
   #top > div { padding-top: 0 !important; }

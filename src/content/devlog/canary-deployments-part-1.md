@@ -39,6 +39,8 @@ A canary is only as good as the signal you use to judge it. I want, at minimum:
 - **Saturation**: CPU, memory and, if relevant, queue depth or connection count. A memory leak won't show up as errors for an hour.
 - **A business metric** if you have one: orders placed, messages processed, logins. Some bugs return 200 OK with wrong content.
 
+If you already have SLOs, judge the canary against the same SLIs; I explain how in [SRE without the buzzwords](/devlog/sre-slos-error-budgets-and-incidents).
+
 The metrics must be **labelled by version** (pod template hash, image tag or a `version` label), otherwise you're averaging canary and stable together and the canary hides in the noise.
 
 And each step needs enough traffic to be statistically meaningful. Five requests at 1% for two minutes proves nothing. Low-traffic services need longer steps or bigger percentages.

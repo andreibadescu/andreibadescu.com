@@ -22,6 +22,8 @@ export type SceneNode = {
   tone?: Tone;
   opacity?: number;
   scale?: number;
+  /** Where the label goes in 3D styles: beside the object (default), in front of it, or on its left. */
+  place?: 'right' | 'below' | 'left';
 };
 /** `via`: route as an elbow along the floor, x first ('x') or y first ('y'); straight when omitted. */
 export type SceneLink = { id: string; from: string; to: string; via?: 'x' | 'y'; dashed?: boolean; tone?: Tone; opacity?: number };
@@ -150,13 +152,13 @@ export const settleAt = (scene: Scene, i: number) => {
 };
 
 /** Shorten a polyline at both ends so it meets each node's edge instead of its centre. */
-export function trimEnds(raw: Pt[], from: SceneNode, fromScale: number, to: SceneNode, toScale: number): Pt[] {
+export function trimEnds(raw: Pt[], from: SceneNode, fromScale: number, to: SceneNode, toScale: number, dist: (n: SceneNode, ux: number, uy: number, scale: number) => number = (n, ux, uy, scale) => edgeDistance(n, ux, uy) * scale): Pt[] {
   const pts = raw.map((p) => [...p] as Pt);
   const cut = (i: number, j: number, n: SceneNode, scale: number) => {
     const dx = pts[j]![0] - pts[i]![0];
     const dy = pts[j]![1] - pts[i]![1];
     const len = Math.hypot(dx, dy) || 1;
-    const d = Math.min(len - 1, edgeDistance(n, dx / len, dy / len) * scale);
+    const d = Math.min(len - 1, dist(n, dx / len, dy / len, scale));
     pts[i] = [pts[i]![0] + (dx / len) * d, pts[i]![1] + (dy / len) * d];
   };
   cut(0, 1, from, fromScale);

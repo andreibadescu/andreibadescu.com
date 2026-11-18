@@ -4,7 +4,7 @@
  * are estimated), so it runs in unit tests for every scene, theme and chapter.
  */
 import { posterTime, type Scene, settleAt, stateAt } from './engine';
-import { project, projectionOf, type Theme, wirePoints } from './render';
+import { cube, labelSpot, metricsOf, objectsOf, platform, project, projectionOf, type Theme, wirePoints } from './render';
 
 type Box = { l: number; t: number; r: number; b: number; what: string };
 const SANS = 0.58;
@@ -43,7 +43,10 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
     if (!seen(v.opacity)) continue;
     if (n.shape === 'zone') {
       if (!v.label) continue;
-      if (iso) {
+      if (objectsOf(theme) === 'cube') {
+        const [x, y] = platform(theme, scene, v.x, v.y, n.w!, n.h!).labelAt;
+        labels.push(textBox(x, y, v.label, 14, MONO, 'start', `${n.id} label`));
+      } else if (iso) {
         const [x, y] = project(theme, scene, v.x + n.w! / 2, v.y - n.h! / 2);
         labels.push(textBox(x + 8, y + 4, v.label, 13, MONO, 'start', `${n.id} label`));
       } else labels.push(textBox(v.x - n.w! / 2 + 16, v.y - n.h! / 2 + 26, v.label, 13, MONO, 'start', `${n.id} label`));
@@ -53,14 +56,25 @@ export function checkLayout(scene: Scene, theme: Theme, t: number): string[] {
       solids.push({ l: v.x - n.w! / 2, r: v.x + n.w! / 2, t: v.y - n.h! / 2, b: v.y + n.h! / 2, what: `${n.id} badge` });
       continue;
     }
-    const size = (n.size ?? 56) * v.scale;
+    const m = metricsOf(theme);
+    const size = (n.size ?? 56) * m.scale * v.scale;
     const [x, y] = project(theme, scene, v.x, v.y);
+    if (objectsOf(theme) === 'cube') {
+      // a cube: its body as an 'icon' circle around its middle, labels beside it
+      const c = cube(size);
+      icons.push({ id: n.id, x, y: y - c.H / 2, r: Math.max(c.rw, (c.H + 2 * c.rh) / 2) });
+      const ls = labelSpot(theme, size, n.place);
+      if (v.label) labels.push(textBox(x + ls.x, y + ls.y, v.label, m.label, SANS, ls.anchor, `${n.id} label`));
+      if (v.sub) labels.push(textBox(x + ls.x, y + ls.y + ls.gap, v.sub, m.sub, MONO, ls.anchor, `${n.id} sub`));
+      continue;
+    }
     icons.push({ id: n.id, x, y, r: size / 2 + 10 });
     if (iso) {
       // the visible part of the pedestal: below the card and out to its side corners
       solids.push({ l: x - size * 0.86, r: x + size * 0.86, t: y + size * 0.29, b: y + size * 0.77 + 12, what: `${n.id} pedestal` });
-      if (v.label) labels.push(textBox(x + size / 2 + 26, y - 4, v.label, 15, SANS, 'start', `${n.id} label`));
-      if (v.sub) labels.push(textBox(x + size / 2 + 26, y + 14, v.sub, 12.5, MONO, 'start', `${n.id} sub`));
+      const ls = labelSpot(theme, size, n.place);
+      if (v.label) labels.push(textBox(x + ls.x, y + ls.y, v.label, 15, SANS, ls.anchor, `${n.id} label`));
+      if (v.sub) labels.push(textBox(x + ls.x, y + ls.y + ls.gap, v.sub, 12.5, MONO, ls.anchor, `${n.id} sub`));
     } else {
       if (v.label) labels.push(textBox(x, y + size / 2 + 30, v.label, 15, SANS, 'middle', `${n.id} label`));
       if (v.sub) labels.push(textBox(x, y + size / 2 + 50, v.sub, 12.5, MONO, 'middle', `${n.id} sub`));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { scenes } from '../../src/scenes';
 import { checkLayout, checkTimes } from '../../src/scenes/layout-check';
-import { DEFAULT_THEME } from '../../src/scenes/render';
+import { DEFAULT_THEME, type Theme } from '../../src/scenes/render';
 
 describe('scenes', () => {
   const all = Object.values(scenes);
@@ -24,10 +24,11 @@ describe('scenes', () => {
         });
         expect(s.chapters[0]!.at).toBe(0);
       });
-      it(`has a clean layout in the site style (${DEFAULT_THEME}) at every chapter`, () => {
-        const issues = checkTimes(s).flatMap((t) => checkLayout(s, DEFAULT_THEME, t).map((i) => `t=${t.toFixed(1)}s ${i}`));
-        expect(issues).toEqual([]);
-      });
+      for (const theme of [...new Set<Theme>([DEFAULT_THEME, 'iso-deep', 'isoblue'])])
+        it(`has a clean layout in the ${theme} style at every chapter`, () => {
+          const issues = checkTimes(s).flatMap((t) => checkLayout(s, theme, t).map((i) => `t=${t.toFixed(1)}s ${i}`));
+          expect(issues).toEqual([]);
+        });
     });
   }
 });

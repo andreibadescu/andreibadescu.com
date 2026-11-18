@@ -50,9 +50,9 @@ document.querySelectorAll<HTMLElement>('[data-scene]').forEach((fig) => {
       el.setAttribute('opacity', v.opacity.toFixed(3));
       setTone(el, v.tone);
       if (n.shape === 'zone') {
-        const r = el.querySelector('rect')!;
-        r.setAttribute('x', String(v.x - n.w! / 2));
-        r.setAttribute('y', String(v.y - n.h! / 2));
+        const r = el.querySelector('rect');
+        r?.setAttribute('x', String(v.x - n.w! / 2));
+        r?.setAttribute('y', String(v.y - n.h! / 2));
       } else {
         const [x, y] = n.shape === 'chip' ? [v.x, v.y] : project(theme, scene, v.x, v.y);
         el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${v.scale.toFixed(3)})`);

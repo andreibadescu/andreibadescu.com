@@ -9,3 +9,9 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/cv.pdf
+  Content-Disposition: inline; filename="Andrei_Badescu_CV.pdf"
+
+/cv.docx
+  Content-Disposition: attachment; filename="Andrei_Badescu_CV.docx"

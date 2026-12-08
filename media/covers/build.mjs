@@ -15,6 +15,7 @@ const brands = {
   prometheus: ['Prometheus', si.siPrometheus], grafana: ['Grafana', si.siGrafana], terraform: ['Terraform', si.siTerraform], rabbitmq: ['RabbitMQ', si.siRabbitmq],
   wireshark: ['Wireshark', si.siWireshark], linux: ['Linux', si.siLinux], containerd: ['containerd', si.siContainerd], cncf: ['CNCF', si.siCncf],
   entra: ['Microsoft Entra ID', { hex: '3B9BFF', lucide: cloud }], crossplane: ['Crossplane', si.siCncf], capi: ['Cluster API', si.siKubernetes],
+  azure: ['Microsoft Azure', { hex: '3B9BFF', lucide: cloud }], istio: ['Istio', si.siIstio], envoy: ['Envoy', si.siEnvoyproxy],
 };
 const brandOf = {
   'cilium-in-practice': 'cilium', 'cilium-killed-service-meshes-and-ingress-controllers': 'cilium', 'canary-deployments-argo-rollouts-part-2': 'argo',
@@ -23,6 +24,9 @@ const brandOf = {
   'ss-vs-lsof': 'linux', 'sys-ptrace': 'linux', 'localhost-is-not-127-0-0-1': 'linux', 'tcp-hanging-keepalive-timeouts': 'linux', 'nc-vs-telnet': 'linux',
   'ping-is-usually-useless': 'linux', 'azure-linux-vs-amazon-linux': 'linux', 'how-containers-are-created': 'containerd', 'kcna-vs-kcsa': 'cncf',
   'azure-entra-id-explained': 'entra', 'crossplane-v2': 'crossplane', 'cluster-api': 'capi',
+  'azure-front-door-regional-failover': 'azure', 'avs-vs-native-vms-vs-aks': 'azure', 'five-nines-on-a-four-nines-cloud': 'azure',
+  'fail-over-fast-fail-back-slow': 'azure', 'default-deny-network-policies-at-scale': 'cilium', 'network-policy-vs-istio': 'istio',
+  'from-alert-to-root-cause': 'envoy',
 };
 // Prefer a specific source where the default pick isn't the most telling one.
 const prefer = { 'cluster-api': 'explainer' };
@@ -101,7 +105,13 @@ for (const f of (await readdir(posts)).filter((f) => /\.mdx?$/.test(f))) {
         await fig.locator('.ex-steps li').last().evaluate((el) => el.click());
         await site.waitForTimeout(300);
         image = await fig.locator('.ex-stage').screenshot();
-      } else image = await site.locator('figure.flow').first().screenshot();
+      } else {
+        // Sections below the first screen render on demand (content-visibility), so let the layout settle first.
+        const fig = site.locator('figure.flow').first();
+        await fig.scrollIntoViewIfNeeded();
+        await site.waitForTimeout(500);
+        image = await fig.screenshot();
+      }
       kind = k;
       break;
     }

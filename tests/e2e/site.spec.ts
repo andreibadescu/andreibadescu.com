@@ -332,6 +332,8 @@ test('scenes play, scrub and jump to any chapter; terminal steppers type real se
   await page.goto('/devlog/poddisruptionbudget');
   const scene = page.locator('figure[data-scene]');
   await scene.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  // players load when their figure comes near the viewport
+  await expect(scene).toHaveClass(/is-ready/);
   // reduced motion (the default in these tests): no autoplay, but play works
   await expect(scene).not.toHaveClass(/is-playing/);
   await scene.locator('[data-act="play"]').click();
@@ -348,6 +350,7 @@ test('scenes play, scrub and jump to any chapter; terminal steppers type real se
 
   const term = page.locator('figure[data-term]');
   await term.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(term).toHaveClass(/is-ready/);
   await expect(term.locator('.tl-cmd').first()).toHaveClass(/is-on/);
   await term.locator('[data-goto="1"]').click();
   await expect(term.locator('.tl-out').last()).toHaveClass(/is-on/, { timeout: 5000 });

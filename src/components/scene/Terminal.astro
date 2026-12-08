@@ -25,5 +25,6 @@ const data = { duration: tl.duration, steps: tl.steps, chapters: tl.chapters.map
 </figure>
 
 <script>
-  import '@/scripts/terminals';
+  import { whenNear } from '@/scripts/lazy';
+  whenNear('[data-term]', () => import('@/scripts/terminals'));
 </script>

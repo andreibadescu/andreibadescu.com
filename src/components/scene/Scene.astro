@@ -36,4 +36,4 @@ const json = still ? undefined : JSON.stringify({ ...scene, chapters });
   {!still && <TimelineControls duration={scene.duration} t0={t0} label={scene.title} chapters={scene.chapters} />}
 </figure>
 
-{!still && <script>import '@/scripts/scenes';</script>}
+{!still && <script>import { whenNear } from '@/scripts/lazy'; whenNear('[data-scene]', () => import('@/scripts/scenes'));</script>}

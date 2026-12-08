@@ -1,5 +1,5 @@
 # Type-check, unit tests, build, end-to-end tests and a Lighthouse check on every push and pull request.
-# On main, a commit that passes them all is then deployed: Cloudflare Pages builds it from the deploy hook.
+# Cloudflare Pages builds and deploys every push to main on its own (README → Deployment); this workflow reports.
 name: CI
 
 on:
@@ -37,15 +37,3 @@ jobs:
       # every page runs locally before publishing: pnpm perf:assert --all.
       - name: Lighthouse 100 on key pages
         run: pnpm perf:assert / /devlog /devlog/cilium-in-practice /devlog/graceful-termination
-
-  deploy:
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Trigger the Cloudflare Pages production build
-        env:
-          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
-        # Print Cloudflare's reply (a small JSON document, no secrets) so a refusal explains itself.
-        run: curl --fail-with-body --silent --show-error -X POST "$DEPLOY_HOOK" -w '\nCloudflare answered %{http_code}\n'

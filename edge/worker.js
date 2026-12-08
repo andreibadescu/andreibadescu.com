@@ -1,13 +1,13 @@
 /**
- * Serves andreibadescu.com from the Cloudflare Pages project `andreibadescu-portfolio`.
+ * Serves andreibadescu.com from the Cloudflare Pages project `andreibadescu-site`.
  *
  * A zone route runs this Worker for every request to the apex and passes it to the Pages production
  * deployment, so a push to main still goes live on andreibadescu.com without redeploying this Worker.
  * It exists because attaching the apex to the Pages project directly needs its DNS record pointed at
- * andreibadescu-portfolio.pages.dev. Once that is done (Pages → Custom domains), delete the route and
+ * andreibadescu-site.pages.dev. Once that is done (Pages → Custom domains), delete the route and
  * this Worker.
  */
-const ORIGIN = 'andreibadescu-portfolio.pages.dev';
+const ORIGIN = 'andreibadescu-site.pages.dev';
 
 export default {
   /** @param {Request} request */

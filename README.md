@@ -92,22 +92,21 @@ tests/unit, tests/e2e     Vitest and Playwright
 
 ## Deployment
 
-Cloudflare Pages project `andreibadescu-portfolio` (build `pnpm build`, output `dist`, linked to this repository):
+Cloudflare Pages project `andreibadescu-site` (build `pnpm build`, output `dist`, `NODE_VERSION=24`, `PNPM_VERSION=10.33.0`), connected to this repository through Cloudflare's GitHub app:
 
-- GitHub Actions (`.github/workflows/ci.yml`) runs check, unit tests, build and browser tests on every push and pull request, with actions pinned to commit SHAs.
-- On `main`, once they all pass, the `deploy` job calls the Pages deploy hook (repository secret `CLOUDFLARE_DEPLOY_HOOK`). Cloudflare then builds the commit and publishes it; andreibadescu.com serves it a minute later. A commit that fails CI never reaches production.
-- Cloudflare's GitHub app does not have access to this repository, so there are no automatic preview URLs. To get them for branches and pull requests, add the repository to the app (GitHub → Settings → Applications → Cloudflare Workers and Pages → Configure). The app would then also build `main` on push, alongside the hook.
+- Every push to `main` is built and published by Cloudflare on its own; andreibadescu.com serves it a minute or two later. Other branches and pull requests get preview URLs.
+- GitHub Actions (`.github/workflows/ci.yml`) runs check, unit tests, build, browser tests and a Lighthouse check on every push and pull request, with actions pinned to commit SHAs. It reports; it does not gate the deploy, so keep `main` green.
 - Dependabot opens grouped dependency updates monthly, after a 7-day cooldown. TypeScript stays on 6 until `astro check` supports 7.
 
 How andreibadescu.com reaches the Pages project:
 
-- **Apex:** a Worker route, `andreibadescu.com/*` → Worker `andreibadescu-apex` (`edge/`), passes every request to the Pages production deployment, headers and status codes unchanged. It is there because attaching the apex to the Pages project directly needs the zone's CNAME for `andreibadescu.com` pointed at `andreibadescu-portfolio.pages.dev`, which takes DNS edit rights. The Worker never needs redeploying; content changes go through Pages. Redeploy after editing it: `pnpm exec wrangler deploy --config edge/wrangler.jsonc`.
+- **Apex:** a Worker route, `andreibadescu.com/*` → Worker `andreibadescu-apex` (`edge/`), passes every request to the Pages production deployment, headers and status codes unchanged. It is there because attaching the apex to the Pages project directly needs the zone's CNAME for `andreibadescu.com` pointed at `andreibadescu-site.pages.dev`, which takes DNS edit rights. The Worker never needs redeploying; content changes go through Pages. Redeploy after editing it: `pnpm exec wrangler deploy --config edge/wrangler.jsonc`.
 - **www:** a zone Redirect Rule sends `www.andreibadescu.com` to the apex (301).
-- **To remove the Worker:** in the dashboard, open DNS → Records, point the `andreibadescu.com` CNAME at `andreibadescu-portfolio.pages.dev` (or remove and re-add the domain under Pages → `andreibadescu-portfolio` → Custom domains, which does it for you). Once the custom domain shows Active, run `pnpm exec wrangler delete --config edge/wrangler.jsonc`.
+- **To remove the Worker:** in the dashboard, open DNS → Records, point the `andreibadescu.com` CNAME at `andreibadescu-site.pages.dev` (or add the domain under Pages → `andreibadescu-site` → Custom domains, which does it for you). Once the custom domain shows Active, run `pnpm exec wrangler delete --config edge/wrangler.jsonc`.
 
 The andreibadescu.com zone is on Cloudflare DNS (mail stays on Zoho). Keep Email Address Obfuscation off; `Base.astro` also wraps the page in `<!--email_off-->`. Cloudflare Web Analytics is enabled on the zone and allowed by the CSP.
 
-The old Pages project `andreibadescu` (the B2B site, now `b2b-andreibadescu.com`) has no custom domains left and only answers on `andreibadescu.pages.dev`.
+The old Pages project `andreibadescu` (the B2B site, now `b2b-andreibadescu.com`) has no custom domains left and only answers on `andreibadescu.pages.dev`. `andreibadescu-portfolio` (direct uploads until December 2026) and `andreibadescu-com` (2025) are earlier projects for this site, no longer used.
 
 ## Security
 

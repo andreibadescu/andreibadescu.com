@@ -1,0 +1,17 @@
+Copyright (c) 2026 Andrei Badescu. All rights reserved.
+
+This repository is public so that its source can be read. It is not open source.
+
+No licence is granted to copy, modify, publish, distribute, sublicense or sell any part of it, including
+the code, the articles in src/content/devlog, the diagrams, scenes, covers, images, recordings and the
+design of the site, in whole or in part, without the prior written permission of the copyright holder.
+
+Viewing the repository and forking it on GitHub are allowed only as far as GitHub's Terms of Service
+require for public repositories; a fork grants no further rights. Short quotations with attribution and
+a link to the original are allowed where the law permits them (for example as fair use or for quotation).
+
+Third-party material keeps its own licence and is not covered by this notice: the fonts (SIL Open Font
+Licence), the Kubernetes icons (Apache-2.0 or CC BY 4.0), the Simple Icons glyphs (CC0), Lucide icons (ISC)
+and the npm dependencies listed in package.json. See https://andreibadescu.com/devlog/credits.
+
+For permission, contact andrei@andreibadescu.com.

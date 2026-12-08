@@ -114,3 +114,7 @@ The old Pages project `andreibadescu` (the B2B site, now `b2b-andreibadescu.com`
 - CSP: `default-src 'none'`, scripts only from this origin, Cloudflare Web Analytics and the hashed head snippet; styles only by hash. No `'unsafe-inline'`. A `style=""` attribute fails the build; the script sets CSS variables through the CSSOM instead, which the CSP allows.
 - HSTS (preload), `X-Frame-Options: DENY`, `nosniff`, strict referrer policy, COOP, a locked-down Permissions-Policy.
 - No forms, no cookies, no third-party fonts or scripts, no secrets in the repository or the build. The clipboard is only written when the visitor presses the copy button.
+
+## Licence
+
+All rights reserved: the repository is public to read, not to reuse. See `LICENSE`.

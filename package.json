@@ -3,6 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Portfolio of Andrei Badescu, Senior DevOps Engineer and Golden Kubestronaut.",
   "engines": {
     "node": ">=22"

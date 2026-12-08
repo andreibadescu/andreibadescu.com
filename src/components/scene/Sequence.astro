@@ -16,6 +16,7 @@ const { laneX, height, msgs } = layout(seq);
 const uid = `seq-${seq.id}`;
 const data = { duration: seq.duration, chapters: seq.chapters.map((c) => ({ at: c.at })), msgs: msgs.map((m) => ({ at: m.at, dur: m.dur, from: m.from, to: m.to, points: m.points })) };
 const pts = (p: [number, number][]) => p.map(([x, y]) => `${x},${y}`).join(' ');
+import '@/styles/scenes.css';
 ---
 
 <figure class="scene seq" data-seq={seq.id} data-json={JSON.stringify(data)} tabindex="0" aria-label={`Sequence diagram: ${seq.title}`}>

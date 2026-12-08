@@ -11,6 +11,7 @@ interface Props {
 const { duration, t0, label, chapters } = Astro.props;
 let current = 0;
 chapters.forEach((c, i) => t0 >= c.at - 1e-6 && (current = i));
+import '@/styles/scenes.css';
 ---
 
 <div class="scene-bar" data-print-hide>

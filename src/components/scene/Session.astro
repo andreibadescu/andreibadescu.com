@@ -22,6 +22,7 @@ const tl = timeline(term);
 const scene = session.build(term, tl);
 const theme = DEFAULT_THEME;
 const data = { scene, term: { duration: tl.duration, steps: tl.steps, chapters: tl.chapters.map((c) => ({ at: c.at })) } };
+import '@/styles/scenes.css';
 ---
 
 <figure class="scene session" data-session={session.id} data-theme={theme} data-projection={projectionOf(theme)} data-palette={paletteOf(theme)} data-objects={objectsOf(theme)} data-3d={solid(theme) ? '' : undefined} data-json={JSON.stringify(data)} tabindex="0" aria-label={`Terminal session and picture: ${scene.title}`}>

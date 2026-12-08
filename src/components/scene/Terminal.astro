@@ -16,6 +16,7 @@ const term = terminals[Astro.props.id];
 if (!term) throw new Error(`Unknown terminal "${Astro.props.id}"`);
 const tl = timeline(term);
 const data = { duration: tl.duration, steps: tl.steps, chapters: tl.chapters.map((c) => ({ at: c.at })) };
+import '@/styles/scenes.css';
 ---
 
 <figure class="scene term" data-term={term.id} data-json={JSON.stringify(data)} tabindex="0" aria-label={`Terminal session: ${term.caption ?? term.title}`}>

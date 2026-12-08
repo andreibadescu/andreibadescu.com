@@ -10,6 +10,7 @@ interface Props {
   label: string;
 }
 const { name, value, min = 0, max = 99, options, suffix = '', label } = Astro.props;
+import '@/styles/scenes.css';
 ---
 
 <span class="num" data-num={name} data-value={value} data-min={min} data-max={max} data-options={options?.join(',')} data-suffix={suffix}>

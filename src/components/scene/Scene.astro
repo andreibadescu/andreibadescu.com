@@ -27,6 +27,7 @@ const t0 = posterTime(scene);
 const uid = `${id}-${theme}${still ? '-still' : ''}${predict ? '-predict' : ''}`;
 const chapters = scene.chapters.map((c) => ({ at: c.at, title: c.title, caption: c.caption, settle: c.settle, ask: predict ? c.ask : undefined }));
 const json = still ? undefined : JSON.stringify({ ...scene, chapters });
+import '@/styles/scenes.css';
 ---
 
 <figure class:list={['scene', cls]} data-scene={still ? undefined : id} data-theme={theme} data-projection={projectionOf(theme)} data-palette={paletteOf(theme)} data-objects={objectsOf(theme)} data-3d={solid(theme) ? '' : undefined} data-json={json} aria-label={scene.title} tabindex={still ? undefined : 0}>

@@ -1,0 +1,149 @@
+---
+title: 'One shared dev cluster, ten developers: testing your version without breaking everyone else'
+description: 'Per-developer sandboxes on a shared Kubernetes cluster: route by request, propagate the routing key across every hop, isolate queues and data, and clean up automatically. No second cluster.'
+date: 2026-12-10
+tags: ['Kubernetes', 'Platform Engineering', 'Networking']
+scene: sandbox-routing
+quiz:
+  - q: "Why isn't a second Deployment and Service enough to test a new version of service C?"
+    options:
+      - "Kubernetes can't run two versions at once"
+      - "Requests reach C through A and B, so every hop must know to send this request to the new version"
+      - "Services can't select pods by version label"
+      - "The new pods would get the same IP"
+    answer: 1
+    why: "The developer calls A, not C. Unless the routing decision travels with the request through A and B, C's callers keep using the stable version."
+  - q: "What carries the routing key from service to service?"
+    options:
+      - "A Kubernetes label on the pod"
+      - "A header propagated on every outgoing call, for example OpenTelemetry baggage"
+      - "The client IP address"
+      - "A DNS search domain"
+    answer: 1
+    why: "Each service must copy the key from the incoming request to its outgoing requests. Tracing libraries already do this for baggage, so reuse them."
+  - q: "How do you stop the stable consumer from processing the sandbox's messages?"
+    options:
+      - "You can't, queues are shared"
+      - "Put the routing key on the message and have consumers skip keys that aren't theirs, with a separate consumer group for the sandbox"
+      - "Delete the stable consumer while testing"
+      - "Use a bigger partition count"
+    answer: 1
+    why: "Message headers carry the key like HTTP headers do. The sandbox consumer reads only its key in its own group; the stable consumers ignore it."
+---
+
+import Scene from '@/components/scene/Scene.astro';
+
+A post went around LinkedIn with a problem I like because I've had it: a dev cluster running 20 microservices, ten developers, and one of them wants to test a new version of one service without the other nine noticing. Both versions run at the same time, only that developer reaches the new one, the other 19 services stay shared, it works across the whole call chain, it disappears afterwards, and there's no second cluster.
+
+Here's how I'd build it, and where it gets hard.
+
+## Why another Deployment and Service isn't the answer
+
+Deploying `orders-v2` next to `orders` is the easy part. The developer doesn't call `orders` directly, though. They call the frontend, which calls the API gateway, which calls `checkout`, which calls `orders`. `checkout` has no idea this particular request should go to `orders-v2`, so it uses the stable Service like it always does.
+
+So the real problem is **routing per request, at every hop**: one request is "Andrei's", and every service that handles it must send it on to the sandboxed version where one exists, and to the shared version everywhere else.
+
+## The pattern: a routing key that travels with the request
+
+Three pieces make it work:
+
+1. **A sandbox** is only the services that changed: `orders-v2` running as its own Deployment with a label like `sandbox: andrei-orders`. The other 19 services are the shared baseline.
+2. **A routing key** enters at the edge. The developer's requests carry a header, for example `baggage: sandbox=andrei-orders`, set by a browser extension, a CLI flag or a test client.
+3. **Routing at every hop**: whatever sends traffic to `orders` (a mesh sidecar, a gateway, or the client library) checks the key and sends the request to the sandbox version if one exists for that key.
+
+The key has to be **propagated** by each service: copied from the incoming request to every outgoing one. You almost certainly already do this for tracing. OpenTelemetry propagates `traceparent` and `baggage` automatically in most HTTP and gRPC instrumentations, so put the sandbox name in baggage and you get propagation for free.
+
+<Scene id="sandbox-routing" />
+
+## Routing with Gateway API (or a mesh)
+
+With a mesh that supports Gateway API for east-west traffic (GAMMA), an `HTTPRoute` attached to the `orders` Service sends matching requests to the sandbox. Istio, Linkerd and Cilium all support this.
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: orders-sandbox-andrei
+  namespace: shop
+  labels:
+    sandbox: andrei-orders
+spec:
+  parentRefs:
+    - group: ""
+      kind: Service
+      name: orders
+      port: 8080
+  rules:
+    - matches:
+        - headers:
+            - type: RegularExpression
+              name: baggage
+              value: ".*sandbox=andrei-orders.*"
+      backendRefs:
+        - name: orders-andrei
+          port: 8080
+    - backendRefs:
+        - name: orders
+          port: 8080
+```
+
+The second rule keeps everyone else on the stable `orders`. Matching on the whole `baggage` header with a regex is crude but works; if your mesh can match on a single baggage entry, or you promote the key to its own header at the edge (`x-sandbox`), prefer that.
+
+Without a mesh, the same decision can live in a shared client library or in a small routing sidecar. That's what the commercial tools do for you, which I'll come back to.
+
+## Async: queues and brokers
+
+HTTP is the easy half. If `checkout` publishes an `OrderPlaced` event and `orders` consumes it, the stable `orders` will happily process the developer's test events, and `orders-v2` will never see them.
+
+The fix is the same idea applied to messages:
+
+- **Put the routing key on the message** as a header (Kafka record headers, AMQP message properties). The publisher copies it from the request's baggage, which OpenTelemetry messaging instrumentations already do for trace context.
+- **The sandbox consumer** uses its own consumer group (Kafka) or its own queue bound to the exchange (RabbitMQ) and only handles messages with its key.
+- **Stable consumers skip messages with a sandbox key** for a service that has a sandbox. That's the part people forget, and it needs a small check in a shared consumer library, or a routing layer in front of the consumers.
+
+For RabbitMQ, a headers exchange can do the split in the broker: bind the sandbox queue on `sandbox=andrei-orders` and the stable queue on "no sandbox header". With Kafka, the filtering happens in the consumers.
+
+## The database
+
+This is where I stop pretending there's one answer:
+
+- **Backward-compatible changes** (new columns, new tables): share the dev database. The new version and the old one can read and write the same rows. This covers most changes, and it's the discipline you need for zero-downtime production deploys anyway.
+- **Breaking schema changes**: give the sandbox its own schema or a short-lived database cloned from a seed. Postgres makes this cheap with `CREATE DATABASE ... TEMPLATE`, or with a managed branch feature if your provider has one.
+- **Data written by the test** should be tagged or namespaced (a test tenant, a test customer) so it doesn't pollute what others look at.
+
+## Lifecycle: created by CI, removed by itself
+
+Nobody cleans up sandboxes by hand, so don't rely on it:
+
+```console
+$ kubectl -n shop get deploy,svc,httproute -l sandbox=andrei-orders
+$ kubectl -n shop delete deploy,svc,httproute -l sandbox=andrei-orders
+```
+
+- A pipeline job (or an Argo CD ApplicationSet with a pull-request generator) creates the sandbox from a branch or pull request: the changed Deployment, its Service and the route, all labelled with the sandbox name.
+- Closing or merging the pull request deletes everything with that label.
+- A TTL annotation plus a small cleanup CronJob removes anything older than, say, two days, for the sandboxes that slipped through.
+
+## Tools that do this for you
+
+You can build the pattern yourself with a mesh and OpenTelemetry, and I'd start there to understand it. These do the heavy lifting:
+
+- **Signadot**: sandboxes on a shared cluster with request routing, including message queues; closest to the full requirement list.
+- **mirrord** and **Telepresence**: run the changed service on your laptop and have cluster traffic for your key routed to it. Great for the inner loop, less so for a shared test that colleagues can hit.
+- **Istio, Linkerd or Cilium** with Gateway API: the routing layer, if you build the rest yourself.
+
+## Where it goes wrong
+
+- **A service that doesn't propagate the header** breaks the chain silently: everything after it falls back to stable. Check propagation with traces: the sandbox span should appear where you expect.
+- **Caches** keyed only by URL serve the stable response to the sandbox (and the reverse). Include the routing key in cache keys in dev, or bypass caches for sandbox traffic.
+- **Cron jobs and background workers** have no incoming request, so they have no key. They run as stable unless you deploy a sandboxed copy explicitly.
+- **External callbacks** (webhooks from a payment provider) don't carry your header. Route them by test account instead.
+
+## The short version
+
+- Deploy only what changed, labelled with a sandbox name; share everything else.
+- Put a routing key in OpenTelemetry baggage at the edge and make sure every service propagates it.
+- Route on that key at every hop with Gateway API, a mesh or a client library.
+- Carry the key on messages too, and give sandbox consumers their own group.
+- Share the database for compatible changes; give breaking ones their own schema.
+- Create sandboxes from pull requests and delete them automatically.

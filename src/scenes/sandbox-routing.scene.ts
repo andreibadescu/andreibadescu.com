@@ -1,0 +1,61 @@
+import { defineScene } from './engine';
+
+// Per-developer sandboxes on a shared dev cluster: only the changed service is duplicated, and a routing key in the
+// request decides, at every hop, who reaches it. Times are in seconds.
+export default defineScene({
+  id: 'sandbox-routing',
+  title: 'One shared dev cluster: a routing key sends one developer to the sandboxed version, everyone else to the shared one',
+  width: 900,
+  height: 480,
+  duration: 30,
+  poster: 20,
+  nodes: [
+    { id: 'zone', shape: 'zone', label: 'dev cluster', x: 470, y: 190, w: 700, h: 380 },
+    { id: 'andrei', icon: 'user', label: 'Andrei', sub: 'tests orders v2', x: 110, y: 340, place: 'left' },
+    { id: 'team', icon: 'user', label: '9 other devs', sub: 'stable versions', x: 200, y: 560, place: 'below' },
+    { id: 'frontend', icon: 'pod', label: 'frontend', sub: 'shared', x: 260, y: 150, place: 'left' },
+    { id: 'checkout', icon: 'pod', label: 'checkout', sub: 'shared', x: 520, y: 230, place: 'left' },
+    { id: 'orders', icon: 'pod', label: 'orders', sub: 'shared v1', x: 740, y: 280, place: 'below' },
+    { id: 'sandbox', icon: 'pod', label: 'orders-andrei', sub: 'sandbox v2', x: 640, y: 60, place: 'right', opacity: 0, tone: 'accent' },
+    { id: 'key', shape: 'chip', label: 'baggage: sandbox=andrei-orders', x: 450, y: 440, w: 330, h: 40, tone: 'accent', opacity: 0 },
+  ],
+  links: [
+    { id: 'a1', from: 'andrei', to: 'frontend' },
+    { id: 't1', from: 'team', to: 'frontend' },
+    { id: 'fc', from: 'frontend', to: 'checkout' },
+    { id: 'co', from: 'checkout', to: 'orders' },
+    { id: 'cs', from: 'checkout', to: 'sandbox', tone: 'accent', opacity: 0 },
+  ],
+  chapters: [
+    { at: 0, title: 'One shared baseline', caption: 'Ten developers use one dev cluster. Every request goes frontend → checkout → orders, all shared versions.' },
+    { at: 6, title: 'Deploy only what changed', caption: 'Andrei deploys his new orders as its own Deployment, labelled sandbox=andrei-orders. The other 19 services stay shared; nobody else is affected yet.' },
+    { at: 11, title: 'A routing key at the edge', caption: 'Andrei\'s requests carry a header, OpenTelemetry baggage sandbox=andrei-orders. Everyone else\'s requests carry nothing.' },
+    { at: 16, title: 'Every hop routes on the key', caption: 'Each service copies the baggage to its outgoing calls. Where a sandbox exists for the key, the route sends the request there: checkout calls orders-andrei for Andrei, orders for everyone else.' },
+    { at: 24, title: 'Merged, then removed', caption: 'When the pull request closes, everything labelled sandbox=andrei-orders is deleted. The cluster is back to the shared baseline.' },
+  ],
+  steps: [
+    { at: 6, node: 'sandbox', set: { opacity: 1 }, dur: 0.8 },
+    { at: 11, node: 'key', set: { opacity: 1 }, dur: 0.6 },
+    { at: 11, link: 'a1', set: { tone: 'accent' } },
+    { at: 11, node: 'andrei', set: { tone: 'accent' } },
+    { at: 16, link: 'cs', set: { opacity: 1 }, dur: 0.6 },
+    { at: 16, node: 'checkout', set: { sub: 'routes on the key' } },
+    { at: 16.5, node: 'sandbox', set: { tone: 'good', sub: 'gets Andrei only' } },
+    { at: 24, node: 'sandbox', set: { tone: 'warn', sub: 'deleting' } },
+    { at: 24, link: 'cs', set: { opacity: 0 }, dur: 0.8 },
+    { at: 24, node: 'key', set: { opacity: 0 }, dur: 0.8 },
+    { at: 24, link: 'a1', set: { tone: 'default' } },
+    { at: 24, node: 'andrei', set: { tone: 'default', sub: 'merged' } },
+    { at: 24, node: 'checkout', set: { sub: 'shared' } },
+    { at: 25.5, node: 'sandbox', set: { opacity: 0 }, dur: 1 },
+  ],
+  flows: [
+    { link: 't1', from: 0, to: 30, every: 1.2 },
+    { link: 'a1', from: 0.5, to: 11, every: 1.6 },
+    { link: 'a1', from: 11, to: 24, every: 1.6, tone: 'accent' },
+    { link: 'a1', from: 24, to: 30, every: 1.6 },
+    { link: 'fc', from: 0.8, to: 30, every: 0.9 },
+    { link: 'co', from: 1.4, to: 30, every: 1.1 },
+    { link: 'cs', from: 16.5, to: 24, every: 1.6, tone: 'accent' },
+  ],
+});
